@@ -9,15 +9,15 @@
 const SLIDE_TIME_SECONDS = 4.5; // har banner kitni der rukay (3 se 5 best hai)
 
 // ---------- 2) CODED BANNER KA TEXT (yahan se badlo) ----------
-// Koi bhi line dobara repeat nahi hoti: heading alag, boxes alag.
+// Koi line repeat nahi hoti: heading alag, boxes alag.
 const PROMO = {
-  line1: "Style More.",
-  line2: "Spend Less.",
-  sub: "Mix & match across the whole collection",
+  line1: "Luxe Looks,",
+  line2: "Bundle Prices.",
+  sub: "Mix & match your favourites",
   tier2: { buy: "Buy", num: "2", note: "Smart saver" },
-  tier3: { buy: "Buy", num: "3", note: "Maximum savings", ribbon: "Best value" },
-  // Chhote icons (watch, wallet, bag, gem)
-  icons: ["watch", "bag", "wallet", "gem"],
+  tier3: { buy: "Buy", num: "3", note: "Best savings", ribbon: "Most loved" },
+  // Heading ke neeche chhote icons
+  icons: ["watch", "bag", "wallet", "necklace"],
 };
 
 // ---------- 3) SLIDES ----------
@@ -29,7 +29,7 @@ const MFS_SLIDES = [
     type: "coded",
     desktopImage: "",
     mobileImage: "",
-    alt: "Style more, spend less. Buy 2 or buy 3 and save on watches, wallets, handbags and jewellery",
+    alt: "Luxe looks, bundle prices. Buy 2 or buy 3 and save on watches, wallets, handbags and jewellery",
   },
   {
     type: "image",
@@ -50,7 +50,8 @@ const ICONS: Record<string, string> = {
   watch: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 3h7l.9 3.6H7.6L8.5 3zM8.5 21h7l.9-3.6H7.6L8.5 21z"/><circle cx="12" cy="12" r="5.4"/><path d="M12 9.4V12l1.9 1.2"/></svg>`,
   wallet: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.2V7a2.2 2.2 0 0 1 2.2-2.2H17"/><rect x="3.5" y="7" width="17" height="12.4" rx="2.6"/><path d="M20.5 11.4h-4.2a1.9 1.9 0 0 0 0 3.8h4.2"/><circle cx="16.6" cy="13.3" r=".6" fill="currentColor"/></svg>`,
   bag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 9V7.5a3.5 3.5 0 0 1 7 0V9"/><path d="M4.5 9h15l1 11h-17l1-11z"/><path d="M4.5 9c2 3 5 4 7.5 4s5.5-1 7.5-4"/></svg>`,
-  gem: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l3 5-9 13L3 8l3-5z"/><path d="M3 8h18M9 3L7.5 8 12 21l4.5-13L15 3"/></svg>`,
+  necklace: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 4c.4 8.5 3.6 13 8.5 13s8.1-4.5 8.5-13"/><circle cx="12" cy="19.6" r="2.1"/><path d="M12 17v.5"/></svg>`,
+  ring: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15.2" r="5.6"/><path d="M9.2 6.6L10.8 3.8h2.4l1.6 2.8-2.8 2.2-2.8-2.2z"/></svg>`,
 };
 
 const slides = MFS_SLIDES.filter(
@@ -94,9 +95,9 @@ const firstIsCoded = slides[0]?.type === "coded";
               {s.type === "coded" ? (
                 <div class="mfs-promo" role="img" aria-label={s.alt}>
                   <div class="mfs-float mfs-float-watch" aria-hidden="true" set:html={ICONS.watch} />
-                  <div class="mfs-float mfs-float-gem" aria-hidden="true" set:html={ICONS.gem} />
                   <div class="mfs-float mfs-float-bag" aria-hidden="true" set:html={ICONS.bag} />
-                  <div class="mfs-float mfs-float-wallet" aria-hidden="true" set:html={ICONS.wallet} />
+                  <div class="mfs-float mfs-float-necklace" aria-hidden="true" set:html={ICONS.necklace} />
+                  <div class="mfs-float mfs-float-ring" aria-hidden="true" set:html={ICONS.ring} />
 
                   <div class="mfs-promo-inner">
                     <div class="mfs-copy">
@@ -185,10 +186,10 @@ const firstIsCoded = slides[0]?.type === "coded";
 <style is:global>
   :root {
     --mfs-pink: #e6007e;
+    --mfs-magenta: #c4046e;
     --mfs-maroon: #8e0b3f;
-    --mfs-deep: #3d031b;
-    --mfs-gold: #ffc93c;
-    --mfs-gold-soft: #ffe39a;
+    --mfs-deep: #4a0422;
+    --mfs-blush: #ffc6e4;
   }
 
   .mfs-hero-wrap {
@@ -220,11 +221,10 @@ const firstIsCoded = slides[0]?.type === "coded";
     max-height: 280px;
   }
   /* Coded slide: har device pe same design, sirf height auto-adjust.
-     Height kam/zyada karni ho to clamp(MIN, AUTO, MAX) ke numbers badlo:
-     MIN = mobile ki height, MAX = bari screen ki height */
+     Height aur kam/zyada karni ho: clamp(MOBILE, AUTO, DESKTOP-MAX) ke numbers badlo */
   .mfs-viewport.is-coded {
     aspect-ratio: auto;
-    height: clamp(138px, 14vw, 230px);
+    height: clamp(118px, 11.5vw, 190px);
     max-height: none;
   }
 
@@ -257,9 +257,8 @@ const firstIsCoded = slides[0]?.type === "coded";
   }
 
   /* =====================================================
-     CODED PROMO BANNER  (ek hi layout: mobile, tab, iPhone, desktop)
-     Sab sizes cqw + clamp me hain, is liye design wahi rehta hai,
-     sirf size screen ke hisab se auto-adjust hota hai.
+     CODED PROMO BANNER (mobile, tab, iPhone, desktop: ek hi layout)
+     Sab sizes cqw + clamp me hain: design same, size auto-adjust.
      ===================================================== */
   .mfs-promo {
     position: relative;
@@ -270,16 +269,15 @@ const firstIsCoded = slides[0]?.type === "coded";
     color: #ffffff;
     font-family: "Bricolage Grotesque", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     background:
-      radial-gradient(38cqw 38cqw at 92% 50%, rgba(230, 0, 126, 0.55), transparent 70%),
-      radial-gradient(30cqw 30cqw at 0% 0%, rgba(255, 201, 60, 0.12), transparent 70%),
-      linear-gradient(115deg, #1f0110 0%, var(--mfs-deep) 35%, #7a0a38 72%, #b00a5c 100%);
+      radial-gradient(36cqw 36cqw at 94% 50%, rgba(255, 70, 170, 0.5), transparent 70%),
+      linear-gradient(115deg, #3a0219 0%, var(--mfs-maroon) 40%, var(--mfs-magenta) 76%, var(--mfs-pink) 100%);
   }
-  /* patli gold frame line: luxury feel */
+  /* patli soft frame line */
   .mfs-promo::after {
     content: "";
     position: absolute;
-    inset: clamp(4px, 0.55cqw, 9px);
-    border: 1px solid rgba(255, 201, 60, 0.38);
+    inset: clamp(4px, 0.5cqw, 8px);
+    border: 1px solid rgba(255, 198, 228, 0.35);
     border-radius: clamp(2px, 0.4cqw, 6px);
     pointer-events: none;
     z-index: 3;
@@ -297,12 +295,13 @@ const firstIsCoded = slides[0]?.type === "coded";
     padding: 0 clamp(16px, 6cqw, 140px);
   }
 
-  /* peeche halke chhote icons (watch / handbag / wallet / jewellery) */
+  /* Halke watermark icons: watch, handbag, necklace, ring.
+     Ye heading aur boxes ke BEECH ki khali jagah me hain, boxes ke neeche kabhi nahi aate. */
   .mfs-float {
     position: absolute;
     z-index: 1;
-    width: clamp(22px, 3.6cqw, 62px);
-    color: rgba(255, 214, 120, 0.2);
+    width: clamp(18px, 3cqw, 50px);
+    color: rgba(255, 198, 228, 0.22);
     pointer-events: none;
   }
   .mfs-float svg {
@@ -310,10 +309,10 @@ const firstIsCoded = slides[0]?.type === "coded";
     width: 100%;
     height: auto;
   }
-  .mfs-float-watch  { left: 44cqw; top: 14%;    transform: rotate(-12deg); }
-  .mfs-float-gem    { left: 53cqw; bottom: 14%; transform: rotate(8deg); }
-  .mfs-float-bag    { left: 61cqw; top: 12%;    transform: rotate(10deg); }
-  .mfs-float-wallet { left: 38cqw; bottom: 12%; transform: rotate(-8deg); }
+  .mfs-float-watch    { left: 43cqw; top: 14%;    transform: rotate(-12deg); }
+  .mfs-float-bag      { left: 55cqw; top: 14%;    transform: rotate(10deg); }
+  .mfs-float-necklace { left: 49cqw; bottom: 14%; transform: rotate(-6deg); }
+  .mfs-float-ring     { left: 59cqw; bottom: 14%; transform: rotate(12deg); }
 
   .mfs-copy {
     flex: 1 1 0;
@@ -322,9 +321,9 @@ const firstIsCoded = slides[0]?.type === "coded";
 
   .mfs-title {
     margin: 0;
-    font-size: clamp(24px, 3.9cqw, 62px);
+    font-size: clamp(21px, 3.5cqw, 56px);
     font-weight: 800;
-    line-height: 1.02;
+    line-height: 1.04;
     letter-spacing: -0.025em;
   }
   .mfs-title span {
@@ -334,19 +333,19 @@ const firstIsCoded = slides[0]?.type === "coded";
     color: #ffffff;
   }
   .mfs-t2 {
-    background: linear-gradient(95deg, var(--mfs-gold-soft) 0%, var(--mfs-gold) 45%, #ffa800 100%);
+    background: linear-gradient(95deg, #ffe3f2 0%, #ffa6d6 50%, #ff6cba 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    color: var(--mfs-gold);
+    color: #ffb3dc;
   }
 
   .mfs-subrow {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: clamp(4px, 0.8cqw, 12px) clamp(6px, 1cqw, 16px);
-    margin-top: clamp(6px, 1cqw, 16px);
+    gap: clamp(3px, 0.6cqw, 10px) clamp(6px, 1cqw, 16px);
+    margin-top: clamp(5px, 0.9cqw, 14px);
   }
   .mfs-icons {
     list-style: none;
@@ -359,13 +358,13 @@ const firstIsCoded = slides[0]?.type === "coded";
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: clamp(19px, 2.1cqw, 34px);
-    height: clamp(19px, 2.1cqw, 34px);
-    padding: clamp(3px, 0.4cqw, 6px);
+    width: clamp(17px, 1.9cqw, 30px);
+    height: clamp(17px, 1.9cqw, 30px);
+    padding: clamp(3px, 0.35cqw, 6px);
     border-radius: 50%;
-    color: var(--mfs-gold);
-    border: 1px solid rgba(255, 201, 60, 0.55);
-    background: rgba(255, 201, 60, 0.08);
+    color: var(--mfs-blush);
+    border: 1px solid rgba(255, 198, 228, 0.5);
+    background: rgba(255, 255, 255, 0.08);
   }
   .mfs-icon svg {
     width: 100%;
@@ -373,85 +372,84 @@ const firstIsCoded = slides[0]?.type === "coded";
   }
   .mfs-sub {
     margin: 0;
-    font-size: clamp(9px, 1cqw, 15px);
+    font-size: clamp(9px, 0.95cqw, 14px);
     font-weight: 600;
     line-height: 1.25;
-    color: rgba(255, 255, 255, 0.82);
-    letter-spacing: 0.01em;
+    color: rgba(255, 255, 255, 0.85);
   }
 
-  /* Buy 2 / Buy 3 cards */
+  /* Buy 2 / Buy 3 cards: chhote aur soft */
   .mfs-tiers {
     flex: none;
     display: flex;
     align-items: flex-end;
-    gap: clamp(6px, 1.2cqw, 20px);
+    gap: clamp(5px, 1cqw, 16px);
   }
   .mfs-tier {
     position: relative;
     overflow: hidden;
-    width: clamp(72px, 9.5cqw, 170px);
+    width: clamp(56px, 7.4cqw, 128px);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    border-radius: clamp(8px, 1.3cqw, 22px);
+    border-radius: clamp(8px, 1.1cqw, 18px);
   }
   .mfs-buy {
-    font-size: clamp(9px, 1.05cqw, 16px);
+    font-size: clamp(8px, 0.9cqw, 13px);
     font-weight: 600;
     line-height: 1;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
   }
   .mfs-num {
-    font-size: clamp(32px, 4.8cqw, 80px);
+    font-size: clamp(22px, 3.5cqw, 58px);
     font-weight: 800;
     line-height: 1;
-    margin: clamp(0px, 0.15cqw, 3px) 0 clamp(3px, 0.5cqw, 9px);
+    margin: clamp(0px, 0.1cqw, 2px) 0 clamp(2px, 0.4cqw, 7px);
     letter-spacing: -0.03em;
   }
   .mfs-note {
-    padding: 0 clamp(3px, 0.6cqw, 10px);
-    font-size: clamp(8.5px, 0.95cqw, 14px);
+    padding: 0 clamp(2px, 0.4cqw, 8px);
+    font-size: clamp(7.5px, 0.8cqw, 12px);
     font-weight: 700;
     line-height: 1.15;
   }
 
-  /* Buy 2: dark glass + gold border */
+  /* Buy 2: soft glass */
   .mfs-tier-2 {
-    height: clamp(86px, 9.2cqw, 160px);
-    color: var(--mfs-gold-soft);
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
-    border: 1.5px solid rgba(255, 201, 60, 0.7);
-    box-shadow: 0 1cqw 2.4cqw rgba(0, 0, 0, 0.35);
+    height: clamp(62px, 7.2cqw, 124px);
+    color: #ffffff;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.06));
+    border: 1px solid rgba(255, 198, 228, 0.6);
+    box-shadow: 0 0.6cqw 1.6cqw rgba(60, 0, 30, 0.25);
     backdrop-filter: blur(4px);
   }
-  /* Buy 3: solid gold, thoda ooncha, hero card */
+  /* Buy 3: soft pearl-pink, thoda ooncha */
   .mfs-tier-3 {
-    height: clamp(98px, 10.6cqw, 184px);
-    padding-top: clamp(8px, 1.3cqw, 22px);
-    color: var(--mfs-deep);
-    background: linear-gradient(160deg, #fff0bd 0%, var(--mfs-gold) 52%, #ffab00 100%);
-    box-shadow: 0 1.2cqw 3cqw rgba(0, 0, 0, 0.45), 0 0 0 0.22cqw rgba(255, 255, 255, 0.6);
+    height: clamp(72px, 8.4cqw, 144px);
+    padding-top: clamp(7px, 1cqw, 17px);
+    color: var(--mfs-maroon);
+    background: linear-gradient(160deg, #ffffff 0%, #ffd6ec 50%, #ff9ccf 100%);
+    box-shadow: 0 0.8cqw 2cqw rgba(60, 0, 30, 0.32);
   }
   .mfs-ribbon {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    padding: clamp(1.5px, 0.25cqw, 4px) 0;
-    font-size: clamp(7.5px, 0.8cqw, 12px);
+    padding: clamp(1.5px, 0.2cqw, 3px) 0;
+    font-size: clamp(6.5px, 0.7cqw, 10px);
     font-weight: 800;
     line-height: 1.2;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: #ffffff;
     background: var(--mfs-maroon);
   }
 
-  /* Ek hi halki chamak, sirf "Buy 3" card pe */
+  /* Ek halki chamak, sirf "Buy 3" card pe */
   .mfs-tier-3::after {
     content: "";
     position: absolute;
@@ -459,7 +457,7 @@ const firstIsCoded = slides[0]?.type === "coded";
     left: -70%;
     width: 40%;
     height: 100%;
-    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.7), transparent);
     transform: skewX(-20deg);
     animation: mfs-shine 3.4s ease-in-out infinite;
     pointer-events: none;

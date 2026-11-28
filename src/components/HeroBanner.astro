@@ -13,12 +13,13 @@ const SLIDE_TIME_SECONDS = 4.5; // har banner kitni der rukay (3 se 5 best hai)
 // Sirf wahi likho jo sach me offer ho. Band karna ho to SHOW_BAR = false kar do.
 const SHOW_BAR = true;
 const BAR_SPEED_SECONDS = 28; // zyada number = slow (20 se 40 best)
+// bold: true  -> wo line extra bold + door se nazar aane wali
 const BAR_MESSAGES = [
-  "Free delivery across the UAE",
-  "Made to adore",
-  "Buy 2 or 3 & enjoy bundle savings",
-  "Handbags, watches, wallets & jewellery",
-  "Cash on delivery available",
+  { text: "Free delivery across the UAE", bold: true },
+  { text: "Made to adore", bold: false },
+  { text: "Cash on delivery available", bold: true },
+  { text: "Buy 2 or 3 & enjoy bundle savings", bold: false },
+  { text: "Handbags, watches, wallets & jewellery", bold: false },
 ];
 
 // ---------- 2) CODED BANNER KA TEXT (yahan se badlo) ----------
@@ -89,8 +90,8 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
   <div class="mfs-bar-track">
     {
       barLoop.map((m, i) => (
-        <span class="mfs-bar-item" aria-hidden={i >= BAR_MESSAGES.length ? "true" : undefined}>
-          <span>{m}</span>
+        <span class={`mfs-bar-item${m.bold ? " is-bold" : ""}`} aria-hidden={i >= BAR_MESSAGES.length ? "true" : undefined}>
+          <span>{m.text}</span>
           <svg class="mfs-bar-gem" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z" fill="currentColor"/></svg>
         </span>
       ))
@@ -581,9 +582,9 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     position: relative;
     width: 100%;
     overflow: hidden;
-    background: linear-gradient(90deg, #fff3f9 0%, #ffe2f1 50%, #fff3f9 100%);
-    border-bottom: 1px solid rgba(230, 0, 126, 0.14);
-    color: #8e0b3f;
+    background: linear-gradient(90deg, #7a0a38 0%, #9a0d48 50%, #7a0a38 100%);
+    border-bottom: 1px solid rgba(255, 120, 190, 0.45);
+    color: #ffffff;
     font-family: "Bricolage Grotesque", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
     mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
@@ -602,16 +603,25 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     align-items: center;
     gap: clamp(14px, 2.4vw, 34px);
     padding-right: clamp(14px, 2.4vw, 34px);
-    padding-block: clamp(6px, 0.7vw, 9px);
-    font-size: clamp(11px, 0.95vw, 14px);
+    padding-block: clamp(3px, 0.35vw, 5px);
+    font-size: clamp(10px, 0.82vw, 12.5px);
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     white-space: nowrap;
   }
+  /* Extra bold lines: door se nazar aayen */
+  .mfs-bar-item.is-bold {
+    font-size: clamp(11px, 0.95vw, 14px);
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #ffffff;
+    text-shadow: 0 0 10px rgba(255, 124, 196, 0.85), 0 0 2px rgba(255, 255, 255, 0.6);
+  }
   .mfs-bar-gem {
-    width: 8px;
-    height: 8px;
-    color: #e6007e;
+    width: 7px;
+    height: 7px;
+    color: #ff7cc4;
     flex: none;
   }
   @keyframes mfs-bar-scroll {

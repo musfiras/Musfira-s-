@@ -8,6 +8,19 @@
 // ---------- 1) SLIDER SETTINGS ----------
 const SLIDE_TIME_SECONDS = 4.5; // har banner kitni der rukay (3 se 5 best hai)
 
+// ---------- 1b) TOP ANNOUNCEMENT BAR (banner ke upar, soft scrolling line) ----------
+// Ye bar hamesha fixed rehti hai, banner slide change hone se ispe koi farq nahi parta.
+// Sirf wahi likho jo sach me offer ho. Band karna ho to SHOW_BAR = false kar do.
+const SHOW_BAR = true;
+const BAR_SPEED_SECONDS = 28; // zyada number = slow (20 se 40 best)
+const BAR_MESSAGES = [
+  "Free delivery across the UAE",
+  "Made to adore",
+  "Buy 2 or 3 & enjoy bundle savings",
+  "Handbags, watches, wallets & jewellery",
+  "Cash on delivery available",
+];
+
 // ---------- 2) CODED BANNER KA TEXT (yahan se badlo) ----------
 // Koi line repeat nahi hoti: heading alag, boxes alag.
 const PROMO = {
@@ -63,12 +76,28 @@ const slides = MFS_SLIDES.filter(
 }));
 const total = slides.length;
 const firstIsCoded = slides[0]?.type === "coded";
+const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
 ---
 
 <!-- Font (optional). Agar site ke Layout me pehle se font hai to ye 3 lines hata sakte ho -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet" />
+
+{SHOW_BAR && (
+<div class="mfs-bar" role="region" aria-label="Store announcements" style={`--mfs-bar-speed:${BAR_SPEED_SECONDS}s`}>
+  <div class="mfs-bar-track">
+    {
+      barLoop.map((m, i) => (
+        <span class="mfs-bar-item" aria-hidden={i >= BAR_MESSAGES.length ? "true" : undefined}>
+          <span>{m}</span>
+          <svg class="mfs-bar-gem" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z" fill="currentColor"/></svg>
+        </span>
+      ))
+    }
+  </div>
+</div>
+)}
 
 {total > 0 && (
 <section
@@ -544,7 +573,56 @@ const firstIsCoded = slides[0]?.type === "coded";
     border: 0;
   }
 
+
+  /* =====================================================
+     TOP ANNOUNCEMENT BAR (soft scrolling line)
+     ===================================================== */
+  .mfs-bar {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: linear-gradient(90deg, #fff3f9 0%, #ffe2f1 50%, #fff3f9 100%);
+    border-bottom: 1px solid rgba(230, 0, 126, 0.14);
+    color: #8e0b3f;
+    font-family: "Bricolage Grotesque", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  }
+  .mfs-bar-track {
+    display: flex;
+    width: max-content;
+    animation: mfs-bar-scroll var(--mfs-bar-speed, 28s) linear infinite;
+    will-change: transform;
+  }
+  .mfs-bar:hover .mfs-bar-track {
+    animation-play-state: paused;
+  }
+  .mfs-bar-item {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(14px, 2.4vw, 34px);
+    padding-right: clamp(14px, 2.4vw, 34px);
+    padding-block: clamp(6px, 0.7vw, 9px);
+    font-size: clamp(11px, 0.95vw, 14px);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .mfs-bar-gem {
+    width: 8px;
+    height: 8px;
+    color: #e6007e;
+    flex: none;
+  }
+  @keyframes mfs-bar-scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .mfs-bar-track {
+      animation: none;
+    }
     .mfs-slide,
     .mfs-dot,
     .mfs-arrow {

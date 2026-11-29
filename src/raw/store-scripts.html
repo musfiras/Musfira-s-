@@ -8,6 +8,7 @@
 
      [UPDATED v2] A aur B ke delivery fix mein "change" event ab sirf tab chalta hai jab recalcTotal ban chuki ho.
      [UPDATED v3] G mein asli qty data-stock-orig mein; H (naya): color box ke neeche sold icon.
+     [UPDATED v6] Delivery wording: "Most orders 1 to 3 working days, exact time checkout par" (A, B, D mein).
 
      [FIX v4]  Language / region / order safety (design ya logic mein koi tabdeeli nahi):
        1) Script 0 mein 3 helper: __mInt (kisi bhi zaban ke digits se sahi number), __mEsc (HTML safe), __mLink (order link safe).
@@ -211,9 +212,9 @@
         sel.setAttribute('data-note-added', '1');
         var note = document.createElement('div');
         note.className = 'm-delivery-note';
-        note.innerHTML = '<span class="m-dn-main">Estimated delivery: <b>1 to 3 working days</b></span>'
+        note.innerHTML = '<span class="m-dn-main">Most orders arrive in <b>1 to 3 working days</b></span>'
                        + '<span class="m-dn-free">Free delivery all over UAE</span>'
-                       + '<span class="m-dn-sub">Carefully packed, beautifully delivered to your door.</span>';
+                       + '<span class="m-dn-sub">Exact estimated time is shown at checkout.</span>';
         if (sel.parentNode) { sel.parentNode.insertBefore(note, sel.nextSibling); }
       }
     }
@@ -827,8 +828,8 @@
                     sel.setAttribute('data-note-added', '1');
                     var note = document.createElement('div');
                     note.className = 'm-delivery-note';
-                    note.innerHTML = '<span class="m-dn-main">Estimated delivery: <b>1 to 3 working days</b></span>'
-                                   + '<span class="m-dn-sub">Carefully packed, beautifully delivered to your door.</span>';
+                    note.innerHTML = '<span class="m-dn-main">Most orders arrive in <b>1 to 3 working days</b></span>'
+                                   + '<span class="m-dn-sub">Exact estimated time is shown at checkout.</span>';
                     if (sel.parentNode) { sel.parentNode.insertBefore(note, sel.nextSibling); }
                 }
             }
@@ -959,7 +960,7 @@
   var INFO = {
     delivery: {
       label: 'Fast Delivery', title: 'Fast Delivery',
-      text: 'Estimated delivery: 1 to 3 working days. It may take a little longer during public holidays, bad weather or courier delays.',
+      text: 'Most orders arrive in 1 to 3 working days. Some items may arrive a little sooner or take a little longer, so your exact estimated delivery time is shown at checkout. It may take a little longer during public holidays, bad weather or courier delays.',
       icon: '<svg viewBox="0 0 24 24"><path d="M3 6.5h11v9H3z"/><path d="M14 9.5h4l3 3v3h-7"/><circle cx="7.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>'
     },
     returns: {

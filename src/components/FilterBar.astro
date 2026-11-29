@@ -1,0 +1,360 @@
+---
+// src/components/FilterBar.astro
+// Filters products on the page. Data comes from each card wrapper's data-f (products.js),
+// live stock comes from the Worker's public "publicStock" action (no admin key).
+import { DELIVERY_BUCKETS } from '../data/products.js';
+
+const STOCK_URL = 'https://store.musfiras.workers.dev';
+const buckets = DELIVERY_BUCKETS.map((b) => ({ key: b.key, label: b.label }));
+---
+<section class="m-fb" id="mFb" aria-label="Filter products" hidden>
+  <div class="m-fb-row">
+    <button type="button" class="m-fb-btn" id="mFbToggle" aria-expanded="false" aria-controls="mFbPanel">
+      Filters <span class="m-fb-n" id="mFbN" hidden>0</span>
+    </button>
+    <button type="button" class="m-fb-pill" id="mFbStock" aria-pressed="false">In stock only</button>
+    <button type="button" class="m-fb-pill" id="mFbOffer" aria-pressed="false">Bundle offer</button>
+    <label class="m-fb-sort">
+      <span class="m-fb-sr">Sort by</span>
+      <select id="mFbSort">
+        <option value="default">Featured</option>
+        <option value="price-asc">Price: low to high</option>
+        <option value="price-desc">Price: high to low</option>
+        <option value="fast">Fastest delivery</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="m-fb-panel" id="mFbPanel" hidden>
+    <div class="m-fb-grp" id="mFbGCat" hidden>
+      <div class="m-fb-lbl">Category</div>
+      <div class="m-fb-chips" id="mFbCat"></div>
+    </div>
+    <div class="m-fb-grp" id="mFbGDel" hidden>
+      <div class="m-fb-lbl">Delivery time</div>
+      <div class="m-fb-chips" id="mFbDel"></div>
+    </div>
+    <div class="m-fb-grp" id="mFbGCol" hidden>
+      <div class="m-fb-lbl">Colour</div>
+      <div class="m-fb-chips" id="mFbCol"></div>
+    </div>
+    <div class="m-fb-grp">
+      <div class="m-fb-lbl">Price (AED)</div>
+      <div class="m-fb-price">
+        <input type="number" id="mFbMin" inputmode="numeric" min="0" placeholder="Min" aria-label="Minimum price" />
+        <span aria-hidden="true">to</span>
+        <input type="number" id="mFbMax" inputmode="numeric" min="0" placeholder="Max" aria-label="Maximum price" />
+      </div>
+    </div>
+    <div class="m-fb-foot">
+      <button type="button" class="m-fb-link" id="mFbClear">Clear all filters</button>
+    </div>
+  </div>
+
+  <div class="m-fb-info" id="mFbInfo" aria-live="polite"></div>
+</section>
+
+<div class="m-fb-empty" id="mFbEmpty" hidden>
+  <p>No products match these filters.</p>
+  <button type="button" class="m-fb-link" id="mFbReset">Clear all filters</button>
+</div>
+
+<style is:global>
+  /* Wrapper around each card: does not change the grid layout */
+  .m-fitem { display: contents; }
+  .m-fitem.m-fb-hide { display: none; }
+  .m-home-sec.m-fb-hide { display: none; }
+
+  .m-fb {
+    --bd: #e3a6c4; --mr: #800000; --pk: #e6007e; --hd: #9c2954;
+    font-family: 'Montserrat', 'Segoe UI', sans-serif;
+    max-width: 1400px; margin: 0 auto; padding: 14px 16px 2px;
+    box-sizing: border-box; background: #fff;
+  }
+  .m-fb[hidden], .m-fb [hidden], .m-fb-empty[hidden] { display: none !important; }
+  .m-fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  .m-fb-btn, .m-fb-pill, .m-fb-chip, .m-fb-sort select, .m-fb-price input {
+    box-sizing: border-box; height: 34px; padding: 0 14px;
+    font: 600 12px/1 'Montserrat', 'Segoe UI', sans-serif;
+    color: var(--mr); background: #fff;
+    border: 1px solid var(--bd); border-radius: 999px;
+    box-shadow: 0 3px 4px -2px rgba(80, 20, 40, .24), 0 1px 1px rgba(80, 20, 40, .06);
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
+  }
+  .m-fb-btn, .m-fb-pill, .m-fb-chip { display: inline-flex; align-items: center; white-space: nowrap; }
+  .m-fb-btn[aria-expanded="true"] { border-color: var(--pk); }
+  .m-fb-pill[aria-pressed="true"], .m-fb-chip[aria-pressed="true"] {
+    background: var(--pk); border-color: var(--pk); color: #fff;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .m-fb-btn:hover, .m-fb-pill:hover, .m-fb-chip:hover { border-color: var(--pk); }
+  }
+  .m-fb :is(button, select, input):focus-visible { outline: 2px solid var(--pk); outline-offset: 2px; }
+
+  .m-fb-n {
+    margin-left: 7px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 9px; background: var(--pk); color: #fff; font-size: 10px; font-weight: 700;
+  }
+  .m-fb-sort { margin-left: auto; display: inline-flex; align-items: center; }
+  .m-fb-sort select { padding-right: 10px; cursor: pointer; }
+  .m-fb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .m-fb-panel {
+    margin-top: 10px; padding: 14px 14px 6px; border: 1px solid var(--bd);
+    border-radius: 14px; background: #fff;
+    box-shadow: 0 5px 8px -5px rgba(80, 20, 40, .25);
+  }
+  .m-fb-grp { margin-bottom: 14px; }
+  .m-fb-lbl { margin-bottom: 7px; font-size: 11px; font-weight: 700; color: var(--hd); }
+  .m-fb-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .m-fb-chip { height: 30px; padding: 0 12px; font-size: 11.5px; }
+  .m-fb-chip i {
+    width: 10px; height: 10px; margin-right: 6px; border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, .2); display: inline-block; box-sizing: border-box;
+  }
+  .m-fb-chip[aria-pressed="true"] i { border-color: #fff; }
+  .m-fb-price { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--hd); }
+  .m-fb-price input { width: 92px; height: 32px; padding: 0 12px; cursor: text; border-radius: 10px; }
+  .m-fb-foot { padding-bottom: 8px; }
+  .m-fb-link {
+    padding: 0; border: 0; background: none; cursor: pointer;
+    font: 600 12px/1.2 'Montserrat', 'Segoe UI', sans-serif; color: var(--pk); text-decoration: underline;
+  }
+  .m-fb-info { margin: 8px 2px 0; font-size: 11px; font-weight: 500; color: #a05a78; min-height: 14px; }
+
+  .m-fb-empty { text-align: center; padding: 36px 16px 44px; font-family: 'Montserrat', 'Segoe UI', sans-serif; color: var(--hd, #9c2954); font-size: 14px; font-weight: 600; }
+  .m-fb-empty p { margin: 0 0 8px; }
+
+  @media (max-width: 520px) {
+    .m-fb { padding: 12px 12px 0; }
+    .m-fb-sort { margin-left: 0; width: 100%; }
+    .m-fb-sort select { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-fb-btn, .m-fb-pill, .m-fb-chip { transition: none; }
+  }
+</style>
+
+<script is:inline define:vars={{ STOCK_URL, buckets }}>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var norm = function (s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); };
+
+  /* colour families: keyword list -> family */
+  var FAM = [
+    ['black', 'Black', '#1a1a1a', ['black']],
+    ['white', 'White', '#ffffff', ['white', 'ivory']],
+    ['beige', 'Beige', '#d9c3a5', ['beige', 'cream', 'nude', 'sand']],
+    ['brown', 'Brown', '#8b5a3c', ['brown', 'camel', 'tan', 'coffee', 'chocolate', 'khaki', 'mocha']],
+    ['pink', 'Pink', '#f2a3c0', ['pink', 'blush', 'rose']],
+    ['red', 'Red', '#c0272d', ['red', 'maroon', 'burgundy', 'wine']],
+    ['orange', 'Orange', '#e58a3c', ['orange', 'rust', 'coral']],
+    ['yellow', 'Yellow', '#e8c547', ['yellow', 'mustard']],
+    ['green', 'Green', '#6b8e4e', ['green', 'olive', 'mint', 'sage']],
+    ['blue', 'Blue', '#3b6ea8', ['blue', 'navy', 'teal', 'sky']],
+    ['purple', 'Purple', '#7a4fa3', ['purple', 'lavender', 'lilac', 'violet']],
+    ['grey', 'Grey', '#9a9a9a', ['grey', 'gray', 'charcoal']],
+    ['gold', 'Gold', '#c9a24a', ['gold']],
+    ['silver', 'Silver', '#c0c0c0', ['silver']]
+  ];
+  FAM.forEach(function (f) { f.re = new RegExp('\\b(' + f[3].join('|') + ')\\b'); });
+  function fams(color) {
+    var c = norm(color), out = [];
+    FAM.forEach(function (f) { if (f.re.test(c)) out.push(f[0]); });
+    return out.length ? out : ['other'];
+  }
+  function famMeta(k) {
+    for (var i = 0; i < FAM.length; i++) if (FAM[i][0] === k) return { label: FAM[i][1], hex: FAM[i][2] };
+    return { label: 'Other', hex: '#cfc6c9' };
+  }
+  function titleCase(s) {
+    return String(s || '').replace(/[-_]+/g, ' ').replace(/\b\w/g, function (m) { return m.toUpperCase(); });
+  }
+
+  var items = [].slice.call(document.querySelectorAll('.m-fitem')).map(function (el, i) {
+    var d = {};
+    try { d = JSON.parse(el.getAttribute('data-f') || '{}') || {}; } catch (e) { d = {}; }
+    d.i = i; d.k = norm(d.n);
+    d.cf = (d.colors || []).map(function (c) { return { n: c, k: norm(c), f: fams(c) }; });
+    return { el: el, d: d };
+  });
+  var bar = $('mFb');
+  if (!bar || items.length < 2) return;
+  bar.hidden = false;
+
+  var S = { cat: new Set(), del: new Set(), col: new Set(), min: null, max: null, stock: false, offer: false, sort: 'default' };
+  var live = null, liveState = 'loading', lastSort = 'default';
+
+  /* ---------- build the options from the real data ---------- */
+  function chip(group, val, label, dot) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'm-fb-chip';
+    b.setAttribute('data-g', group); b.setAttribute('data-v', val); b.setAttribute('aria-pressed', 'false');
+    if (dot) { var s = document.createElement('i'); s.style.background = dot; b.appendChild(s); }
+    b.appendChild(document.createTextNode(label));
+    return b;
+  }
+  var cats = [], bks = {}, famSeen = {}, pmin = Infinity, pmax = 0;
+  items.forEach(function (it) {
+    var d = it.d;
+    if (d.cat && cats.indexOf(d.cat) < 0) cats.push(d.cat);
+    if (d.b) bks[d.b] = 1;
+    d.cf.forEach(function (c) { c.f.forEach(function (f) { famSeen[f] = 1; }); });
+    if (d.price < pmin) pmin = d.price;
+    if (d.price > pmax) pmax = d.price;
+  });
+  if (cats.length > 1) {
+    cats.forEach(function (c) { $('mFbCat').appendChild(chip('cat', c, titleCase(c))); });
+    $('mFbGCat').hidden = false;
+  }
+  var bl = buckets.filter(function (b) { return bks[b.key]; });
+  if (bl.length > 1) {
+    bl.forEach(function (b) { $('mFbDel').appendChild(chip('del', b.key, b.label)); });
+    $('mFbGDel').hidden = false;
+  }
+  var fl = FAM.map(function (f) { return f[0]; }).filter(function (k) { return famSeen[k]; });
+  if (famSeen.other) fl.push('other');
+  if (fl.length > 1) {
+    fl.forEach(function (k) { var m = famMeta(k); $('mFbCol').appendChild(chip('col', k, m.label, m.hex)); });
+    $('mFbGCol').hidden = false;
+  }
+  if (isFinite(pmin)) { $('mFbMin').placeholder = 'Min ' + pmin; $('mFbMax').placeholder = 'Max ' + pmax; }
+
+  /* ---------- matching ---------- */
+  function avail(d, c) {
+    var l = live && live[d.k];
+    if (!l) return true;                         /* not tracked in dashboard: do not hide */
+    var v = l[c.k];
+    if (v === undefined && l['-'] !== undefined) v = l['-'];
+    return v === undefined ? true : v > 0;
+  }
+  function inStock(d) { return !d.cf.length || d.cf.some(function (c) { return avail(d, c); }); }
+  function match(d) {
+    if (S.cat.size && !S.cat.has(d.cat)) return false;
+    if (S.del.size && !S.del.has(d.b)) return false;
+    if (S.min !== null && d.price < S.min) return false;
+    if (S.max !== null && d.price > S.max) return false;
+    if (S.offer && !d.offer) return false;
+    if (S.col.size) {
+      var ok = d.cf.some(function (c) {
+        return c.f.some(function (f) { return S.col.has(f); }) && (!S.stock || avail(d, c));
+      });
+      if (!ok) return false;
+    }
+    if (S.stock && !inStock(d)) return false;
+    return true;
+  }
+  function cmp(a, b) {
+    var x = a.d, y = b.d, r = 0;
+    if (S.sort === 'price-asc') r = x.price - y.price;
+    else if (S.sort === 'price-desc') r = y.price - x.price;
+    else if (S.sort === 'fast') r = (x.dMax - y.dMax) || (x.dMin - y.dMin);
+    return r || (x.i - y.i);
+  }
+  function reorder() {
+    var parents = [];
+    items.forEach(function (it) { if (parents.indexOf(it.el.parentNode) < 0) parents.push(it.el.parentNode); });
+    parents.forEach(function (p) {
+      items.filter(function (it) { return it.el.parentNode === p; }).sort(cmp)
+        .forEach(function (it) { p.appendChild(it.el); });
+    });
+  }
+
+  /* ---------- apply ---------- */
+  function apply() {
+    var vis = 0;
+    items.forEach(function (it) {
+      var ok = match(it.d);
+      it.el.classList.toggle('m-fb-hide', !ok);
+      if (ok) vis++;
+    });
+    if (S.sort !== lastSort) { reorder(); lastSort = S.sort; }
+    var secs = [];
+    items.forEach(function (it) {
+      var s = it.el.closest('.m-home-sec');
+      if (s && secs.indexOf(s) < 0) secs.push(s);
+    });
+    secs.forEach(function (s) {
+      s.classList.toggle('m-fb-hide', !s.querySelector('.m-fitem:not(.m-fb-hide)'));
+    });
+
+    var n = S.cat.size + S.del.size + S.col.size + (S.min !== null ? 1 : 0) + (S.max !== null ? 1 : 0);
+    $('mFbN').textContent = n; $('mFbN').hidden = !n;
+    document.querySelectorAll('.m-fb-chip').forEach(function (b) {
+      b.setAttribute('aria-pressed', S[b.getAttribute('data-g')].has(b.getAttribute('data-v')) ? 'true' : 'false');
+    });
+    $('mFbStock').setAttribute('aria-pressed', S.stock ? 'true' : 'false');
+    $('mFbOffer').setAttribute('aria-pressed', S.offer ? 'true' : 'false');
+
+    var info = 'Showing ' + vis + ' of ' + items.length + ' products';
+    if (S.stock && liveState === 'fail') info += ' · live stock could not be loaded, showing all';
+    if (S.stock && liveState === 'loading') info += ' · checking live stock…';
+    $('mFbInfo').textContent = info;
+    $('mFbEmpty').hidden = vis !== 0;
+  }
+
+  /* ---------- events ---------- */
+  $('mFbToggle').addEventListener('click', function () {
+    var open = $('mFbPanel').hidden;
+    $('mFbPanel').hidden = !open;
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  $('mFbPanel').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.m-fb-chip') : null;
+    if (!b) return;
+    var set = S[b.getAttribute('data-g')], v = b.getAttribute('data-v');
+    if (set.has(v)) set.delete(v); else set.add(v);
+    apply();
+  });
+  $('mFbStock').addEventListener('click', function () { S.stock = !S.stock; apply(); });
+  $('mFbOffer').addEventListener('click', function () { S.offer = !S.offer; apply(); });
+  $('mFbSort').addEventListener('change', function () { S.sort = this.value; apply(); });
+  function num(v) { var n = parseFloat(v); return isNaN(n) ? null : n; }
+  $('mFbMin').addEventListener('input', function () { S.min = num(this.value); apply(); });
+  $('mFbMax').addEventListener('input', function () { S.max = num(this.value); apply(); });
+  function clearAll() {
+    S.cat.clear(); S.del.clear(); S.col.clear();
+    S.min = null; S.max = null; S.stock = false; S.offer = false; S.sort = 'default';
+    $('mFbMin').value = ''; $('mFbMax').value = ''; $('mFbSort').value = 'default';
+    apply();
+  }
+  $('mFbClear').addEventListener('click', clearAll);
+  $('mFbReset').addEventListener('click', clearAll);
+
+  /* ---------- live stock from the Worker (public, read-only) ---------- */
+  var KEY = 'mFbStock_v1', TTL = 45000;
+  function useLive(j) {
+    var out = {}, it = (j && j.items) || {};
+    Object.keys(it).forEach(function (p) {
+      var o = {};
+      Object.keys(it[p] || {}).forEach(function (c) { o[norm(c)] = Number(it[p][c]); });
+      out[norm(p)] = o;
+    });
+    live = out; liveState = 'ok'; apply();
+  }
+  function fail() { liveState = 'fail'; apply(); }
+  function loadLive() {
+    var now = Date.now();
+    try {
+      var c = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (c && c.j && now - c.t < TTL) { useLive(c.j); return; }
+    } catch (e) {}
+    fetch(STOCK_URL + '?action=publicStock', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.status === 'success' && j.items) {
+          try { sessionStorage.setItem(KEY, JSON.stringify({ t: now, j: { items: j.items } })); } catch (e) {}
+          useLive(j);
+        } else fail();
+      })
+      .catch(fail);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) loadLive(); });
+
+  apply();
+  loadLive();
+})();
+</script>

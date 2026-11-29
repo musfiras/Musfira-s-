@@ -1,0 +1,44 @@
+---
+// src/components/DeliveryMap.astro
+// Put <DeliveryMap /> once on the order / checkout page.
+// It exposes window.MusfiraDelivery so the page can show the real delivery time
+// for the items in the bag (data comes straight from products.js).
+import { products } from '../data/products.js';
+
+const norm = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+const map = {};
+products.forEach((p) => {
+  map[norm(p.name)] = { min: p.deliveryMin, max: p.deliveryMax, text: p.deliveryText };
+});
+---
+<script is:inline define:vars={{ map }}>
+(function () {
+  var DEF = { min: 1, max: 3 };
+  var norm = function (s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); };
+
+  function fmt(min, max) {
+    if (min === max) return max + (max === 1 ? ' working day' : ' working days');
+    return min + '\u2013' + max + ' working days';
+  }
+  function one(name) { return map[norm(name)] || null; }
+
+  /* items: array of product names, or objects with name / product / pname / title.
+     The slowest item decides the order's delivery time. */
+  function forItems(items) {
+    var mins = 0, maxs = 0, found = false;
+    (items || []).forEach(function (it) {
+      var n = typeof it === 'string' ? it : (it && (it.name || it.product || it.pname || it.title));
+      var r = one(n);
+      if (!r) return;
+      found = true;
+      if (r.min > mins) mins = r.min;
+      if (r.max > maxs) maxs = r.max;
+    });
+    if (!found) return { min: DEF.min, max: DEF.max, text: fmt(DEF.min, DEF.max), known: false };
+    if (mins > maxs) mins = maxs;
+    return { min: mins, max: maxs, text: fmt(mins, maxs), known: true };
+  }
+
+  window.MusfiraDelivery = { map: map, one: one, forItems: forItems, fmt: fmt };
+})();
+</script>

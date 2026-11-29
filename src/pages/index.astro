@@ -5,7 +5,8 @@ import EliteDivider from '../components/EliteDivider.astro';
 import MusfirasChoice from '../components/MusfirasChoice.astro';
 import MusfirasChoiceBanner from '../components/MusfirasChoiceBanner.astro';
 import ProductCard from '../components/ProductCard.astro';
-import { productsFor, headingFor, CHECKOUT_URL } from '../data/products.js';
+import FilterBar from '../components/FilterBar.astro';
+import { productsFor, headingFor, filterMeta, CHECKOUT_URL } from '../data/products.js';
 
 // ---------------------------------------------------------------------
 //  HOME PAGE PLACEMENTS (products.js me placements: [...] me ye likho)
@@ -119,6 +120,9 @@ const homeProducts = productsFor('home');
     <EliteDivider />
   </div>
 
+  {/* FILTER BAR: banner ke neeche, products se pehle */}
+  <FilterBar />
+
   {/* TOP BANNER KE NEECHE: placements 'home-top' wale products */}
   {homeTop.length > 0 && (
     <section class="m-home-sec">
@@ -129,7 +133,11 @@ const homeProducts = productsFor('home');
         </div>
       )}
       <div class="m-super-grid">
-        {homeTop.map((p) => <ProductCard p={p} checkoutUrl={CHECKOUT_URL} />)}
+        {homeTop.map((p) => (
+          <div class="m-fitem" data-f={JSON.stringify(filterMeta(p))}>
+            <ProductCard p={p} checkoutUrl={CHECKOUT_URL} />
+          </div>
+        ))}
       </div>
     </section>
   )}
@@ -144,7 +152,11 @@ const homeProducts = productsFor('home');
         </div>
       )}
       <div class="m-super-grid">
-        {homeSecond.map((p) => <ProductCard p={p} checkoutUrl={CHECKOUT_URL} />)}
+        {homeSecond.map((p) => (
+          <div class="m-fitem" data-f={JSON.stringify(filterMeta(p))}>
+            <ProductCard p={p} checkoutUrl={CHECKOUT_URL} />
+          </div>
+        ))}
       </div>
     </section>
   )}
@@ -160,7 +172,11 @@ const homeProducts = productsFor('home');
         </div>
       )}
       <div class="m-super-grid">
-        {homeProducts.map((p) => <ProductCard p={p} checkoutUrl={CHECKOUT_URL} />)}
+        {homeProducts.map((p) => (
+          <div class="m-fitem" data-f={JSON.stringify(filterMeta(p))}>
+            <ProductCard p={p} checkoutUrl={CHECKOUT_URL} />
+          </div>
+        ))}
       </div>
     </section>
   )}

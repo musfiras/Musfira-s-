@@ -42,6 +42,16 @@ export const pageFor = (place) => PLACES[place]?.page ?? '';
 const DEFAULT_IMAGE = '/handbag.jpeg';   // agar product me images na do to ye lagegi
 const OLD_PRICE_MULTIPLIER = 2;          // oldPrice na likho to: price x 2 (50 -> cut 100)
 const DEFAULT_PLACEMENTS = ['shop-all']; // placements na likho to sirf store page
+const DEFAULT_CATEGORY = 'handbags';        // category na likho to ye
+const DEFAULT_DELIVERY = { min: 1, max: 3 }; // delivery na likho to 1-3 working days (jaisa abhi hai)
+
+// Filter ke delivery buckets (max din ke hisaab se). Yahin se badal sakte ho.
+export const DELIVERY_BUCKETS = [
+  { key: '1-3', label: '1–3 working days', max: 3 },
+  { key: '3-5', label: '3–5 working days', max: 5 },
+  { key: '5-7', label: '5–7 working days', max: 7 },
+  { key: '7+',  label: '7+ working days',  max: Infinity },
+];
 
 // Default description (product me overview / highlights / why na likho to ye aayega)
 const DEFAULT_OVERVIEW =
@@ -88,6 +98,27 @@ export const offerDetails = (p) => {
   };
   return d.o2 || d.o3 ? d : null;
 };
+
+// ---- delivery helpers ----
+const toDays = (v) => { const n = Math.round(Number(v)); return n >= 1 && n <= 60 ? n : 0; };
+
+// delivery: { min: 2, max: 4 }  ya  delivery: 3  (= 3 working days)
+const readDelivery = (d) => {
+  let min = 0, max = 0;
+  if (d && typeof d === 'object') { min = toDays(d.min); max = toDays(d.max); }
+  else { max = toDays(d); min = max; }
+  if (!min && !max) return { ...DEFAULT_DELIVERY };
+  if (!max) max = min;
+  if (!min) min = max;
+  if (min > max) [min, max] = [max, min];
+  return { min, max };
+};
+
+export const deliveryText = (min, max) =>
+  min === max ? `${max} working day${max === 1 ? '' : 's'}` : `${min}–${max} working days`;
+
+const bucketOf = (max) =>
+  (DELIVERY_BUCKETS.find((b) => max <= b.max) || DELIVERY_BUCKETS[DELIVERY_BUCKETS.length - 1]).key;
 
 // Product list aur offer list yahan bharti hain (add() khud bharta hai)
 export const products = [];
@@ -141,6 +172,8 @@ const make = (p) => {
     }
   });
 
+  const del = readDelivery(p.delivery);
+
   return {
     ...p,
     slug,
@@ -158,6 +191,12 @@ const make = (p) => {
     image: images[0],
     gallery: images.slice(1),
     placements,
+    category: p.category ? String(p.category).trim().toLowerCase() : DEFAULT_CATEGORY,
+    delivery: del,
+    deliveryMin: del.min,
+    deliveryMax: del.max,
+    deliveryText: deliveryText(del.min, del.max),
+    deliveryBucket: bucketOf(del.max),
     descriptionHtml: p.descriptionHtml ?? buildDesc(p, colors),
   };
 };
@@ -187,6 +226,18 @@ export const productsFor = (place) => products.filter((p) => p.placements?.inclu
 // Slug se product (details page ke liye)
 export const productBySlug = (slug) => products.find((p) => p.slug === slug);
 
+// Filter bar ke liye: har card ke wrapper par data-f me ye JSON jata hai
+export const filterMeta = (p) => ({
+  n: p.name,
+  price: p.price,
+  cat: p.category,
+  b: p.deliveryBucket,
+  dMin: p.deliveryMin,
+  dMax: p.deliveryMax,
+  offer: !!offerDetails(p),
+  colors: p.colors,
+});
+
 // ============================================================================
 //  PRODUCTS
 //
@@ -203,13 +254,13 @@ const STOCK = { 'Classic Black': 6, 'Warm Beige': 7 };
 //  placements: ['home-top']
 // ############################################################################
 
-add({ id: 'PROD_001', name: 'Two-Tone Structured Tote', price: 110, oldPrice: 160, offer2: 215, offer3: 320, stock: { 'Beige Brown': 5, 'Beige Pink': 5 }, colorImages: { 'Beige Brown': '/tonebag (3).jpg', 'Beige Pink': '/tonebag (4).jpg' }, images: ['/products/nw (2).jpg', '/tonebag (3).jpg', '/tonebag (1).jpg', '/tonebag (2).jpg', '/tonebag (4).jpg', '/tonebag (5).jpg'], placements: ['shop-all', 'home-top'], overview: 'A stylish blend of modern elegance and everyday utility. Crafted from high-quality synthetic leather with a two-tone panel design and soft pom-pom charm, this structured shoulder tote is ideal for office, shopping, travel, and daily outings.', highlights: ['Two-Tone Panel Design: Contrasting panels with a minimal, elegant finish suitable for all outfits.', 'Material & Build: Crafted from high-quality synthetic leather with durable stitching and a structured shape.', 'Comfort & Closure: Dual long shoulder handles for easy carrying with a spacious open-top interior for daily essentials.', 'Signature Charm: Includes a soft pom-pom charm accessory for a chic, trendy touch.'], why: 'Gives you the polished look and spacious organization needed for office, travel, and daily use without feeling bulky or plain.' });
+add({ id: 'PROD_001', name: 'Two-Tone Structured Tote', price: 110, delivery: { min: 1, max: 3 }, oldPrice: 160, offer2: 215, offer3: 320, stock: { 'Beige Brown': 5, 'Beige Pink': 5 }, colorImages: { 'Beige Brown': '/tonebag (3).jpg', 'Beige Pink': '/tonebag (4).jpg' }, images: ['/products/nw (2).jpg', '/tonebag (3).jpg', '/tonebag (1).jpg', '/tonebag (2).jpg', '/tonebag (4).jpg', '/tonebag (5).jpg'], placements: ['shop-all', 'home-top'], overview: 'A stylish blend of modern elegance and everyday utility. Crafted from high-quality synthetic leather with a two-tone panel design and soft pom-pom charm, this structured shoulder tote is ideal for office, shopping, travel, and daily outings.', highlights: ['Two-Tone Panel Design: Contrasting panels with a minimal, elegant finish suitable for all outfits.', 'Material & Build: Crafted from high-quality synthetic leather with durable stitching and a structured shape.', 'Comfort & Closure: Dual long shoulder handles for easy carrying with a spacious open-top interior for daily essentials.', 'Signature Charm: Includes a soft pom-pom charm accessory for a chic, trendy touch.'], why: 'Gives you the polished look and spacious organization needed for office, travel, and daily use without feeling bulky or plain.' });
 
-add({ id: 'PROD_002', name: 'Slouchy Suede Totes', price: 120, oldPrice: 170, offer2: 232, offer3: 345, stock: { 'Dark Brown': 5, 'Camel Brown': 5 }, colorImages: { 'Dark Brown': '/products/sue (1).jpg', 'Camel Brown': '/products/nw (1).jpg' }, images: ['/products/nw (1).jpg', '/products/sue (4).jpg', '/products/sue (1).jpg', '/products/sue (2).jpg', '/products/sue (3).jpg', '/products/sue (5).jpg', '/products/sue (6).jpg'], placements: ['shop-all', 'home-top'], overview: 'Designed for everyday sophistication and practicality, this elegant brown suede-style tote handbag features a soft textured finish, classic silhouette, and a decorative belt-style strap with buckle for refined style.', highlights: ['Material & Texture: Premium suede-style synthetic leather with a soft, luxurious texture and durable stitching.', 'Design & Details: Classic tote silhouette paired with a decorative belt-style strap and buckle accent.', 'Closure & Capacity: Secure top zipper closure opening to a spacious main compartment for daily essentials.', 'Carry Style: Built with long, comfortable shoulder handles for easy shoulder or hand carry.'], why: 'Brings a refined, seasonal suede look with practical daily organization and zipper security for office, shopping, and casual outings.' });
+add({ id: 'PROD_002', name: 'Slouchy Suede Totes', price: 120, delivery: { min: 1, max: 3 }, oldPrice: 170, offer2: 232, offer3: 345, stock: { 'Dark Brown': 5, 'Camel Brown': 5 }, colorImages: { 'Dark Brown': '/products/sue (1).jpg', 'Camel Brown': '/products/nw (1).jpg' }, images: ['/products/nw (1).jpg', '/products/sue (4).jpg', '/products/sue (1).jpg', '/products/sue (2).jpg', '/products/sue (3).jpg', '/products/sue (5).jpg', '/products/sue (6).jpg'], placements: ['shop-all', 'home-top'], overview: 'Designed for everyday sophistication and practicality, this elegant brown suede-style tote handbag features a soft textured finish, classic silhouette, and a decorative belt-style strap with buckle for refined style.', highlights: ['Material & Texture: Premium suede-style synthetic leather with a soft, luxurious texture and durable stitching.', 'Design & Details: Classic tote silhouette paired with a decorative belt-style strap and buckle accent.', 'Closure & Capacity: Secure top zipper closure opening to a spacious main compartment for daily essentials.', 'Carry Style: Built with long, comfortable shoulder handles for easy shoulder or hand carry.'], why: 'Brings a refined, seasonal suede look with practical daily organization and zipper security for office, shopping, and casual outings.' });
 
-add({ id: 'PROD_003', name: 'Royal Trends Tote Bags', price: 150, oldPrice: 230, offer2: 288, offer3: 432, stock: { 'Tea Pink': 5, 'Black': 5 }, colorImages: { 'Tea Pink': '/products/ry (4).jpg', 'Black': '/products/ry (7).jpg' }, images: ['/products/ry (1).jpg', '/products/ry (2).jpg', '/products/ry (3).jpg', '/products/ry (4).jpg', '/products/ry (5).jpg', '/products/ry (6).jpg', '/products/ry (7).jpg'], placements: ['shop-all', 'home-top'], overview: 'A stylish and practical choice for everyday elegance. Crafted from high-quality synthetic leather with an all-over RT monogram embossing, this structured tote offers a premium look with ample space for daily essentials.', highlights: ['Monogram Design: Features an all-in-one stylish RT embossed pattern for a chic appearance.', 'Material & Build: Crafted from high-quality synthetic leather with a sturdy base to maintain shape.', 'Storage & Closure: Spacious main compartment with secure top closure and a convenient front pocket with snap detail.', 'Carry Style: Built with durable dual shoulder handles for comfortable office, travel, and daily carry.'], why: 'Gives you high-end luxury branding and spacious daily organization without compromising on elegance or durability.' });
+add({ id: 'PROD_003', name: 'Royal Trends Tote Bags', price: 150, delivery: { min: 1, max: 3 }, oldPrice: 230, offer2: 288, offer3: 432, stock: { 'Tea Pink': 5, 'Black': 5 }, colorImages: { 'Tea Pink': '/products/ry (4).jpg', 'Black': '/products/ry (7).jpg' }, images: ['/products/ry (1).jpg', '/products/ry (2).jpg', '/products/ry (3).jpg', '/products/ry (4).jpg', '/products/ry (5).jpg', '/products/ry (6).jpg', '/products/ry (7).jpg'], placements: ['shop-all', 'home-top'], overview: 'A stylish and practical choice for everyday elegance. Crafted from high-quality synthetic leather with an all-over RT monogram embossing, this structured tote offers a premium look with ample space for daily essentials.', highlights: ['Monogram Design: Features an all-in-one stylish RT embossed pattern for a chic appearance.', 'Material & Build: Crafted from high-quality synthetic leather with a sturdy base to maintain shape.', 'Storage & Closure: Spacious main compartment with secure top closure and a convenient front pocket with snap detail.', 'Carry Style: Built with durable dual shoulder handles for comfortable office, travel, and daily carry.'], why: 'Gives you high-end luxury branding and spacious daily organization without compromising on elegance or durability.' });
 
-add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, oldPrice: 270, offer2: 285, offer3: 430, stock: { 'Green': 5, 'Black': 5 }, colorImages: { 'Green': '/products/sm (1).jpg', 'Black': '/products/sm (3).jpg' }, images: ['/products/sm (1).jpg', '/products/sm (2).jpg', '/products/sm (3).jpg', '/products/sm (4).jpg', '/products/sm (5).jpg', '/products/sm (6).jpg'], placements: ['shop-all', 'home-top'], overview: 'Designed for women who love timeless style with a modern touch. Featuring a clean, structured silhouette with dual top handles and a sleek gold-tone accent, this bag adds effortless sophistication to both everyday and formal looks.', highlights: ['Structured Design: Clean and polished silhouette with an elegant gold-tone front accent.', 'Material & Build: Crafted from high-quality synthetic leather with a sturdy construction to maintain shape.', 'Storage & Capacity: Spacious interior with secure top zip closure to safely carry your daily essentials.', 'Carry Style: Designed with dual top handles for comfortable hand or shoulder carry.'], why: 'Brings a versatile, trendy olive green or classic black statement piece that elevates both casual and formal office outfits.' });
+add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, delivery: { min: 1, max: 3 }, oldPrice: 270, offer2: 285, offer3: 430, stock: { 'Green': 5, 'Black': 5 }, colorImages: { 'Green': '/products/sm (1).jpg', 'Black': '/products/sm (3).jpg' }, images: ['/products/sm (1).jpg', '/products/sm (2).jpg', '/products/sm (3).jpg', '/products/sm (4).jpg', '/products/sm (5).jpg', '/products/sm (6).jpg'], placements: ['shop-all', 'home-top'], overview: 'Designed for women who love timeless style with a modern touch. Featuring a clean, structured silhouette with dual top handles and a sleek gold-tone accent, this bag adds effortless sophistication to both everyday and formal looks.', highlights: ['Structured Design: Clean and polished silhouette with an elegant gold-tone front accent.', 'Material & Build: Crafted from high-quality synthetic leather with a sturdy construction to maintain shape.', 'Storage & Capacity: Spacious interior with secure top zip closure to safely carry your daily essentials.', 'Carry Style: Designed with dual top handles for comfortable hand or shoulder carry.'], why: 'Brings a versatile, trendy olive green or classic black statement piece that elevates both casual and formal office outfits.' });
 
 
 // ############################################################################
@@ -268,7 +319,10 @@ add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, oldPrice
 //  Heading badalni ho to upar PLACES me us placement ki heading badlo.
 //
 //  ZAROORI: id, name, price, stock
+//  delivery: { min: 2, max: 4 } = 2 se 4 working days (na likho to 1-3).
+//            Product page, filter aur order page sab isi se chalte hain.
+//  category: 'handbags' / 'watches' / 'wallets' / 'jewellery' (na likho to handbags)
 //  colorImages: har color ki photo. Color ka naam stock jaisa hi likho.
 //  Text me apostrophe (') na likho, ya \' likho. Har field ke baad comma.
 // ============================================================================
-// add({ id: 'PROD_34', name: 'Product Name', price: 50, oldPrice: 100, offer2: 95, offer3: 140, stock: { 'Classic Black': 5, 'Warm Beige': 5, 'Blush Pink': 3 }, colorImages: { 'Classic Black': '/black.jpeg', 'Warm Beige': '/beige.jpeg', 'Blush Pink': '/pink.jpeg' }, images: ['/main.jpeg', '/img2.jpeg', '/img3.jpeg', '/img4.jpeg'], placements: ['bags'], overview: 'Short overview text', highlights: ['Title: detail one.', 'Title: detail two.'], why: 'Why customers should buy it' });
+// add({ id: 'PROD_34', name: 'Product Name', price: 50, delivery: { min: 2, max: 4 }, category: 'handbags', oldPrice: 100, offer2: 95, offer3: 140, stock: { 'Classic Black': 5, 'Warm Beige': 5, 'Blush Pink': 3 }, colorImages: { 'Classic Black': '/black.jpeg', 'Warm Beige': '/beige.jpeg', 'Blush Pink': '/pink.jpeg' }, images: ['/main.jpeg', '/img2.jpeg', '/img3.jpeg', '/img4.jpeg'], placements: ['bags'], overview: 'Short overview text', highlights: ['Title: detail one.', 'Title: detail two.'], why: 'Why customers should buy it' });

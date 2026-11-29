@@ -553,35 +553,68 @@ body:has(.m-master-box),
 .m-back-pill:active { background: #e6007e !important; color: #ffffff !important; border-color: #e6007e !important; }
 .m-back-pill * { color: inherit !important; }
 
-/* 9c) CONTENT THORA KHULA: card/boxes hatne ke baad left-right ki khali jagah kam.
-       Kuch cut nahi hota: sab width 100% ke andar hi rehta hai */
+/* 9c) CONTENT KHULA: left-right ki khali jagah kam.
+       Gutter (kinare ki jagah) SIRF ek jagah (.m-pop-box) se aati hai, baqi sab andar ke
+       padding / max-width zero kiye hain, taake jagah do-teen baar na kate.
+       Kuch cut nahi hota: sab 100% width ke andar hi rehta hai. */
 .m-product-page-wrap {
   width: 100%;
-  max-width: min(1280px, 100%) !important;
+  max-width: min(1400px, 100%) !important;
   margin-left: auto !important; margin-right: auto !important;
+  padding-left: 0 !important; padding-right: 0 !important;
   box-sizing: border-box;
 }
 .m-page-mode .m-master-box,
-.m-page-mode .m-pop-overlay {
+.m-page-mode .m-pop-overlay,
+.m-page-mode .m-pop-layout {
   width: 100% !important;
   max-width: 100% !important;
+  margin-left: 0 !important; margin-right: 0 !important;
+  padding-left: 0 !important; padding-right: 0 !important;
   box-sizing: border-box;
 }
 .m-page-mode .m-pop-box {
   width: 100% !important;
   max-width: 100% !important;
+  margin-left: 0 !important; margin-right: 0 !important;
   box-sizing: border-box !important;
-  padding-left: clamp(12px, 3vw, 44px) !important;
-  padding-right: clamp(12px, 3vw, 44px) !important;
+  padding-left: clamp(14px, 3.6vw, 44px) !important;
+  padding-right: clamp(14px, 3.6vw, 44px) !important;
 }
-.m-page-mode .m-pop-layout { column-gap: clamp(24px, 3.2vw, 56px); }
+.m-page-mode .m-pop-left,
+.m-page-mode .m-pop-right {
+  padding-left: 0 !important; padding-right: 0 !important;
+}
+.m-page-mode .m-pop-description {
+  padding-left: 0 !important; padding-right: 0 !important;
+}
 
-/* 10) MOBILE KA "DESKTOP SITE" MODE (975px se 1023px): laptop jaisa layout */
-@media (min-width: 975px) and (max-width: 1023px) {
+/* Phone / tablet: page ke upar wale container ki apni padding bhi bypass,
+   taake screen ke kinaron tak sahi gutter mile */
+@media (max-width: 974px) {
+  .m-product-page-wrap {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin-left: calc(50% - 50vw) !important;
+    margin-right: calc(50% - 50vw) !important;
+  }
+}
+
+/* Laptop / PC: photo ki height screen se bahar na jaye (column bara hone par bhi) */
+@media (min-width: 975px) {
+  .m-page-mode .m-pop-left .m-slider-container {
+    max-width: min(100%, 79vh);
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* 10) LAPTOP / PC / MOBILE KA "DESKTOP SITE" MODE (975px se upar): 2 columns, poori width use */
+@media (min-width: 975px) {
   .m-page-mode .m-pop-layout.m-pop-layout {
     display: grid !important;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-    column-gap: 32px !important;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) !important;
+    column-gap: clamp(28px, 3.2vw, 56px) !important;
     row-gap: 0 !important;
     align-items: start !important;
     flex-direction: row !important;

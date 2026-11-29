@@ -26,6 +26,12 @@ const buckets = DELIVERY_BUCKETS.map((b) => ({ key: b.key, label: b.label }));
   </div>
 
   <div class="m-fb-panel" id="mFbPanel" hidden>
+    <div class="m-fb-phead">
+      <span class="m-fb-ptitle">Filters</span>
+      <button type="button" class="m-fb-x" id="mFbClose" aria-label="Close filters">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
     <div class="m-fb-grp" id="mFbGCat" hidden>
       <div class="m-fb-lbl">Category</div>
       <div class="m-fb-chips" id="mFbCat"></div>
@@ -66,75 +72,160 @@ const buckets = DELIVERY_BUCKETS.map((b) => ({ key: b.key, label: b.label }));
   .m-home-sec.m-fb-hide { display: none; }
 
   .m-fb {
-    --bd: #e3a6c4; --mr: #800000; --pk: #e6007e; --hd: #9c2954;
-    font-family: 'Montserrat', 'Segoe UI', sans-serif;
-    max-width: 1400px; margin: 0 auto; padding: 14px 16px 2px;
+    --bd: #efc6da; --mr: #800000; --pk: #e6007e; --hd: #9c2954;
+    --sh: 0 2px 4px -2px rgba(80, 20, 40, .16), 0 1px 1px rgba(80, 20, 40, .04);
+    font-family: 'Montserrat', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    max-width: 1400px; margin: 0 auto; padding: 12px 16px 2px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
     box-sizing: border-box; background: #fff;
+    -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
   }
   .m-fb[hidden], .m-fb [hidden], .m-fb-empty[hidden] { display: none !important; }
+
   .m-fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
+  /* ---------- soft, slim pill buttons ---------- */
   .m-fb-btn, .m-fb-pill, .m-fb-chip, .m-fb-sort select, .m-fb-price input {
-    box-sizing: border-box; height: 34px; padding: 0 14px;
-    font: 600 12px/1 'Montserrat', 'Segoe UI', sans-serif;
+    box-sizing: border-box; height: 32px; padding: 0 14px;
+    font: 600 12px/1 'Montserrat', 'Segoe UI', -apple-system, sans-serif;
+    letter-spacing: .15px;
     color: var(--mr); background: #fff;
     border: 1px solid var(--bd); border-radius: 999px;
-    box-shadow: 0 3px 4px -2px rgba(80, 20, 40, .24), 0 1px 1px rgba(80, 20, 40, .06);
-    cursor: pointer; -webkit-tap-highlight-color: transparent;
-    transition: background .2s ease, color .2s ease, border-color .2s ease;
+    box-shadow: var(--sh);
+    cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    -webkit-appearance: none; appearance: none;
+    transition: background .22s ease, color .22s ease, border-color .22s ease, box-shadow .22s ease, transform .12s ease;
   }
-  .m-fb-btn, .m-fb-pill, .m-fb-chip { display: inline-flex; align-items: center; white-space: nowrap; }
-  .m-fb-btn[aria-expanded="true"] { border-color: var(--pk); }
+  .m-fb-btn, .m-fb-pill, .m-fb-chip { display: inline-flex; align-items: center; white-space: nowrap; flex: 0 0 auto; }
+  .m-fb-btn[aria-expanded="true"] { border-color: var(--pk); color: var(--pk); }
+
+  /* pink fill: selected state */
   .m-fb-pill[aria-pressed="true"], .m-fb-chip[aria-pressed="true"] {
     background: var(--pk); border-color: var(--pk); color: #fff;
+    box-shadow: 0 3px 6px -3px rgba(230, 0, 126, .45);
   }
+
+  /* PINK HOVER (laptop / PC with a mouse) */
   @media (hover: hover) and (pointer: fine) {
-    .m-fb-btn:hover, .m-fb-pill:hover, .m-fb-chip:hover { border-color: var(--pk); }
+    .m-fb-btn:hover, .m-fb-pill:hover, .m-fb-chip:hover, .m-fb-sort select:hover {
+      background: var(--pk); border-color: var(--pk); color: #fff;
+      box-shadow: 0 4px 8px -4px rgba(230, 0, 126, .5);
+    }
+    .m-fb-chip:hover i { border-color: #fff; }
+    .m-fb-price input:hover { border-color: var(--pk); }
   }
+  /* PINK TOUCH FLASH (iPhone / Android: no real hover) */
+  .m-fb-btn:active, .m-fb-pill:active, .m-fb-chip:active {
+    background: var(--pk); border-color: var(--pk); color: #fff; transform: scale(.97);
+  }
+
   .m-fb :is(button, select, input):focus-visible { outline: 2px solid var(--pk); outline-offset: 2px; }
+  .m-fb-price input:focus { border-color: var(--pk); outline: none; box-shadow: 0 3px 8px -4px rgba(230, 0, 126, .4); }
 
   .m-fb-n {
-    margin-left: 7px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box;
+    margin-left: 7px; min-width: 17px; height: 17px; padding: 0 5px; box-sizing: border-box;
     display: inline-flex; align-items: center; justify-content: center;
     border-radius: 9px; background: var(--pk); color: #fff; font-size: 10px; font-weight: 700;
+    transition: background .2s ease, color .2s ease;
   }
-  .m-fb-sort { margin-left: auto; display: inline-flex; align-items: center; }
-  .m-fb-sort select { padding-right: 10px; cursor: pointer; }
+  .m-fb-btn:active .m-fb-n { background: #fff; color: var(--pk); }
+  @media (hover: hover) and (pointer: fine) {
+    .m-fb-btn:hover .m-fb-n { background: #fff; color: var(--pk); }
+  }
+
+  .m-fb-sort { margin-left: auto; display: inline-flex; align-items: center; position: relative; flex: 0 0 auto; }
+  .m-fb-sort select {
+    padding-right: 30px; cursor: pointer; max-width: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23800000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 11px center; background-size: 11px 11px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .m-fb-sort select:hover {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    }
+  }
+  .m-fb-sort select option { color: #333; background: #fff; }
   .m-fb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+  /* ---------- panel ---------- */
   .m-fb-panel {
-    margin-top: 10px; padding: 14px 14px 6px; border: 1px solid var(--bd);
-    border-radius: 14px; background: #fff;
-    box-shadow: 0 5px 8px -5px rgba(80, 20, 40, .25);
+    margin-top: 10px; padding: 10px 14px 4px; border: 1px solid var(--bd);
+    border-radius: 16px; background: #fff;
+    box-shadow: 0 6px 12px -8px rgba(80, 20, 40, .28);
   }
-  .m-fb-grp { margin-bottom: 14px; }
+  .m-fb-panel:not([hidden]) { animation: mFbIn .22s ease both; }
+  @keyframes mFbIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+  .m-fb-phead {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid #fbe3ee;
+  }
+  .m-fb-ptitle { font-size: 11px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; color: var(--hd); }
+
+  /* CLOSE (cross) button */
+  .m-fb-x {
+    width: 28px; height: 28px; padding: 0; box-sizing: border-box;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--mr); background: #fff; border: 1px solid var(--bd); border-radius: 50%;
+    box-shadow: var(--sh); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    transition: background .2s ease, color .2s ease, border-color .2s ease, transform .12s ease;
+  }
+  .m-fb-x:active { background: var(--pk); border-color: var(--pk); color: #fff; transform: scale(.94); }
+  @media (hover: hover) and (pointer: fine) {
+    .m-fb-x:hover { background: var(--pk); border-color: var(--pk); color: #fff; }
+  }
+
+  .m-fb-grp { margin-bottom: 13px; }
   .m-fb-lbl { margin-bottom: 7px; font-size: 11px; font-weight: 700; color: var(--hd); }
   .m-fb-chips { display: flex; flex-wrap: wrap; gap: 7px; }
   .m-fb-chip { height: 30px; padding: 0 12px; font-size: 11.5px; }
   .m-fb-chip i {
     width: 10px; height: 10px; margin-right: 6px; border-radius: 50%;
     border: 1px solid rgba(0, 0, 0, .2); display: inline-block; box-sizing: border-box;
+    transition: border-color .2s ease;
   }
-  .m-fb-chip[aria-pressed="true"] i { border-color: #fff; }
+  .m-fb-chip[aria-pressed="true"] i, .m-fb-chip:active i { border-color: #fff; }
+
   .m-fb-price { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--hd); }
-  .m-fb-price input { width: 92px; height: 32px; padding: 0 12px; cursor: text; border-radius: 10px; }
+  .m-fb-price input {
+    width: 92px; height: 32px; padding: 0 12px; cursor: text; border-radius: 10px;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  .m-fb-price input::-webkit-outer-spin-button, .m-fb-price input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .m-fb-price input::placeholder { color: #b88aa0; opacity: 1; font-weight: 500; }
+
   .m-fb-foot { padding-bottom: 8px; }
   .m-fb-link {
-    padding: 0; border: 0; background: none; cursor: pointer;
-    font: 600 12px/1.2 'Montserrat', 'Segoe UI', sans-serif; color: var(--pk); text-decoration: underline;
+    padding: 4px 0; border: 0; background: none; cursor: pointer;
+    font: 600 12px/1.2 'Montserrat', 'Segoe UI', -apple-system, sans-serif; color: var(--pk);
+    text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
   }
-  .m-fb-info { margin: 8px 2px 0; font-size: 11px; font-weight: 500; color: #a05a78; min-height: 14px; }
+  .m-fb-info { margin: 7px 2px 0; font-size: 11px; font-weight: 500; color: #a05a78; min-height: 14px; }
 
   .m-fb-empty { text-align: center; padding: 36px 16px 44px; font-family: 'Montserrat', 'Segoe UI', sans-serif; color: var(--hd, #9c2954); font-size: 14px; font-weight: 600; }
   .m-fb-empty p { margin: 0 0 8px; }
 
+  /* ---------- phones: one slim swipeable line, iOS-safe font sizes ---------- */
   @media (max-width: 520px) {
-    .m-fb { padding: 12px 12px 0; }
-    .m-fb-sort { margin-left: 0; width: 100%; }
-    .m-fb-sort select { width: 100%; }
+    .m-fb { padding: 10px 12px 0; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+    .m-fb-row {
+      flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+      -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      margin: -4px -12px; padding: 4px 12px 8px;
+    }
+    .m-fb-row::-webkit-scrollbar { display: none; }
+    .m-fb-sort { margin-left: 0; }
+    /* 16px stops iPhone Safari from zooming when a field is tapped */
+    .m-fb-sort select, .m-fb-price input { font-size: 16px; }
+    .m-fb-sort select { font-size: 12.5px; font-size: max(12.5px, 16px); }
+    .m-fb-price input { width: 100px; }
+    .m-fb-panel { padding: 10px 12px 4px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .m-fb-btn, .m-fb-pill, .m-fb-chip { transition: none; }
+    .m-fb-btn, .m-fb-pill, .m-fb-chip, .m-fb-x, .m-fb-n, .m-fb-chip i { transition: none; }
+    .m-fb-panel:not([hidden]) { animation: none; }
   }
 </style>
 
@@ -296,13 +387,31 @@ function mFbInit() {
     $('mFbEmpty').hidden = vis !== 0;
   }
 
-  /* ---------- events ---------- */
-  $('mFbToggle').addEventListener('click', function () {
-    var open = $('mFbPanel').hidden;
-    $('mFbPanel').hidden = !open;
-    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  /* ---------- panel open / close ---------- */
+  var panel = $('mFbPanel'), toggle = $('mFbToggle');
+  function setPanel(open) {
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function isOpen() { return !panel.hidden; }
+
+  toggle.addEventListener('click', function () { setPanel(!isOpen()); });
+  $('mFbClose').addEventListener('click', function () { setPanel(false); toggle.focus(); });
+
+  /* click / tap anywhere outside the panel closes it */
+  document.addEventListener('click', function (e) {
+    if (!isOpen()) return;
+    var t = e.target;
+    if (panel.contains(t) || toggle.contains(t)) return;
+    setPanel(false);
   });
-  $('mFbPanel').addEventListener('click', function (e) {
+  /* Esc key closes it */
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Escape' || e.key === 'Esc') && isOpen()) { setPanel(false); toggle.focus(); }
+  });
+
+  /* ---------- events ---------- */
+  panel.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.m-fb-chip') : null;
     if (!b) return;
     var set = S[b.getAttribute('data-g')], v = b.getAttribute('data-v');

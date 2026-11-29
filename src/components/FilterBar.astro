@@ -139,7 +139,7 @@ const buckets = DELIVERY_BUCKETS.map((b) => ({ key: b.key, label: b.label }));
 </style>
 
 <script is:inline define:vars={{ STOCK_URL, buckets }}>
-(function () {
+function mFbInit() {
   var $ = function (id) { return document.getElementById(id); };
   var norm = function (s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim(); };
 
@@ -356,5 +356,7 @@ const buckets = DELIVERY_BUCKETS.map((b) => ({ key: b.key, label: b.label }));
 
   apply();
   loadLive();
-})();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mFbInit);
+else mFbInit();
 </script>

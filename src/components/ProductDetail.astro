@@ -102,6 +102,7 @@ const SHIP_LINE = "Free UAE delivery · Estimated 1–3 working days";
    - Note ("Colors & size may vary"): text/layout overrides nahi, sirf border + shadow
    - Note ke neeche chhoti soft delivery line (SHIP_LINE)
    - Product photo card, poore card aur description box ki border/shadow khatam, pure white
+   - Description ke upar soft divider, product name extra bold, Back button pill, content thora khula
    - "You save" ki jaga pehle se reserve
    - Description box ubhra hua, icons wale boxes thore bare
    - Pure white page, tight shadows
@@ -445,13 +446,34 @@ body:has(.m-master-box),
   .m-pop-right .m-ship-line { font-size: 9.5px; letter-spacing: .03em; }
 }
 
-/* 6c) DESCRIPTION BOX: border / line / shadow khatam, text seedha white page par */
+/* 6c) DESCRIPTION: box nahi. Upar sirf ek bohot patli, soft, kinaron se fade hoti divider line */
 .m-pop-description {
+  position: relative;
   background: #ffffff !important;
   border: 0 !important;
   outline: 0 !important;
   box-shadow: none !important;
+  margin-top: 20px !important;
   margin-bottom: 16px !important;
+  padding-top: 22px !important;
+}
+.m-pop-description::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 8%; right: 8%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(230, 0, 126, 0) 0%, rgba(230, 0, 126, .34) 50%, rgba(230, 0, 126, 0) 100%);
+  pointer-events: none;
+}
+
+/* 6c-2) PRODUCT NAME: extra bold (description ki pehli line) */
+.m-pop-description > :first-child,
+.m-pop-description > :first-child * {
+  font-weight: 900 !important;
+}
+.m-pop-description > :first-child {
+  letter-spacing: .01em;
+  -webkit-text-stroke: .3px currentColor;
 }
 
 /* 6d) DESCRIPTION KE NEECHE WALE ICONS: ubhre hue, thori zyada height */
@@ -502,6 +524,58 @@ body:has(.m-master-box),
   .m-pop-description > :first-child { margin-top: 12px !important; }
 }
 
+/* 9b) BACK BUTTON: chhota elite pill, pink hover, thora header se niche.
+       (class "m-back-pill" script khud us "Back" button par laga deti hai) */
+.m-back-pill {
+  display: inline-flex !important; align-items: center; gap: 6px;
+  box-sizing: border-box;
+  padding: 6px 15px 6px 12px !important;
+  margin: 16px 0 10px !important;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 11.5px !important; font-weight: 700 !important;
+  letter-spacing: .05em; line-height: 1.2 !important;
+  color: #800000 !important;
+  background: #ffffff !important;
+  border: 1px solid #e3a6c4 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 3px 4px -2px rgba(80, 20, 40, .24), 0 1px 1px rgba(80, 20, 40, .06) !important;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .m-back-pill:hover {
+    background: #e6007e !important; color: #ffffff !important; border-color: #e6007e !important;
+    transform: translateY(-1px);
+  }
+}
+.m-back-pill:active { background: #e6007e !important; color: #ffffff !important; border-color: #e6007e !important; }
+.m-back-pill * { color: inherit !important; }
+
+/* 9c) CONTENT THORA KHULA: card/boxes hatne ke baad left-right ki khali jagah kam.
+       Kuch cut nahi hota: sab width 100% ke andar hi rehta hai */
+.m-product-page-wrap {
+  width: 100%;
+  max-width: min(1280px, 100%) !important;
+  margin-left: auto !important; margin-right: auto !important;
+  box-sizing: border-box;
+}
+.m-page-mode .m-master-box,
+.m-page-mode .m-pop-overlay {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+.m-page-mode .m-pop-box {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  padding-left: clamp(12px, 3vw, 44px) !important;
+  padding-right: clamp(12px, 3vw, 44px) !important;
+}
+.m-page-mode .m-pop-layout { column-gap: clamp(24px, 3.2vw, 56px); }
+
 /* 10) MOBILE KA "DESKTOP SITE" MODE (975px se 1023px): laptop jaisa layout */
 @media (min-width: 975px) and (max-width: 1023px) {
   .m-page-mode .m-pop-layout.m-pop-layout {
@@ -534,6 +608,24 @@ body:has(.m-master-box),
 (function () {
   var root = document.querySelector('.m-product-page-wrap .m-master-box');
   if (!root) return;
+
+  /* ================= BACK BUTTON: "Back" likha element dhoondh kar pill class laga do ================= */
+  function tagBack() {
+    var isBack = function (el) {
+      if (el.closest('.m-master-box')) return false;
+      var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      return t.length <= 12 && /^[^a-z]{0,3}back$/i.test(t);
+    };
+    var pick = [].slice.call(document.querySelectorAll('a, button, [role="button"]')).filter(isBack)[0];
+    if (!pick) {
+      var rest = [].slice.call(document.querySelectorAll('span, div, p')).filter(isBack);
+      /* sabse andar wala (jis ke andar koi aur match na ho) */
+      pick = rest.filter(function (el) { return !rest.some(function (o) { return o !== el && el.contains(o); }); })[0];
+    }
+    if (pick) pick.classList.add('m-back-pill');
+  }
+  tagBack();
+  window.addEventListener('load', tagBack);
 
   /* color -> photo number (products.js ke colorImages se aata hai) */
   var colorIndex = {};

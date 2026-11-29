@@ -4,7 +4,7 @@ const { p, checkoutUrl } = Astro.props;
 const many = p.images.length > 1;
 
 // ---------- Note ke neeche chhoti delivery line (yahan se badlo) ----------
-const SHIP_LINE = "Free UAE delivery · 1–3 working days";
+const SHIP_LINE = "Free UAE delivery · Estimated 1–3 working days";
 ---
 <div
   class="m-master-box"
@@ -101,7 +101,7 @@ const SHIP_LINE = "Free UAE delivery · 1–3 working days";
    - Color select karne par us color ki photo slider mein aati hai (script mein)
    - Note ("Colors & size may vary"): text/layout overrides nahi, sirf border + shadow
    - Note ke neeche chhoti soft delivery line (SHIP_LINE)
-   - Product photo card ki pink border/shadow khatam, pure white
+   - Product photo card, poore card aur description box ki border/shadow khatam, pure white
    - "You save" ki jaga pehle se reserve
    - Description box ubhra hua, icons wale boxes thore bare
    - Pure white page, tight shadows
@@ -148,6 +148,19 @@ body:has(.m-master-box),
   outline: 0 !important;
   box-shadow: none !important;
   background: #ffffff !important;
+}
+
+/* 0c) POORE CARD KI BORDER / SHADOW KHATAM: ab kuch dabbe jaisa nahi, seedha pure white page.
+       (Neeche ke 3 icons, color / qty / add color / plus-minus ke boxes SAME hain, unhe nahi chheda) */
+.m-master-box,
+.m-master-box .m-pop-overlay,
+.m-master-box .m-pop-box,
+.m-master-box .m-pop-layout,
+.m-master-box .m-pop-left,
+.m-master-box .m-pop-right {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
 }
 
 /* 1) Maroon line, heading, arrow, dots khatam */
@@ -432,12 +445,12 @@ body:has(.m-master-box),
   .m-pop-right .m-ship-line { font-size: 9.5px; letter-spacing: .03em; }
 }
 
-/* 6c) DESCRIPTION BOX: page se thora zyada ubhra hua, same border */
+/* 6c) DESCRIPTION BOX: border / line / shadow khatam, text seedha white page par */
 .m-pop-description {
   background: #ffffff !important;
-  border-color: var(--m-bd) !important;
-  border-radius: 12px !important;
-  box-shadow: var(--m-float-lg) !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
   margin-bottom: 16px !important;
 }
 

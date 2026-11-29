@@ -75,41 +75,43 @@ const buckets = DELIVERY_BUCKETS.map((b) => ({ key: b.key, label: b.label }));
     --bd: #efc6da; --mr: #800000; --pk: #e6007e; --hd: #9c2954;
     --sh: 0 2px 4px -2px rgba(80, 20, 40, .16), 0 1px 1px rgba(80, 20, 40, .04);
     font-family: 'Montserrat', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-    max-width: 1400px; margin: 0 auto; padding: 12px 16px 2px;
+    width: 100%; max-width: 1400px; min-width: 0; margin: 0 auto; padding: 12px 16px 2px;
     padding-left: max(16px, env(safe-area-inset-left, 0px));
     padding-right: max(16px, env(safe-area-inset-right, 0px));
     box-sizing: border-box; background: #fff;
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
   }
+  .m-fb *, .m-fb *::before, .m-fb *::after { box-sizing: border-box; }
   .m-fb[hidden], .m-fb [hidden], .m-fb-empty[hidden] { display: none !important; }
 
-  .m-fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .m-fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
 
   /* ---------- soft, slim pill buttons ---------- */
   .m-fb-btn, .m-fb-pill, .m-fb-chip, .m-fb-sort select, .m-fb-price input {
-    box-sizing: border-box; height: 32px; padding: 0 14px;
+    height: 32px; padding: 0 14px;
     font: 600 12px/1 'Montserrat', 'Segoe UI', -apple-system, sans-serif;
     letter-spacing: .15px;
-    color: var(--mr); background: #fff;
+    color: var(--mr); background-color: #fff;
     border: 1px solid var(--bd); border-radius: 999px;
     box-shadow: var(--sh);
     cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-    -webkit-appearance: none; appearance: none;
-    transition: background .22s ease, color .22s ease, border-color .22s ease, box-shadow .22s ease, transform .12s ease;
+    -webkit-appearance: none; -moz-appearance: none; appearance: none;
+    transition: background-color .22s ease, color .22s ease, border-color .22s ease, box-shadow .22s ease, transform .12s ease;
   }
   .m-fb-btn, .m-fb-pill, .m-fb-chip { display: inline-flex; align-items: center; white-space: nowrap; flex: 0 0 auto; }
   .m-fb-btn[aria-expanded="true"] { border-color: var(--pk); color: var(--pk); }
 
   /* pink fill: selected state */
   .m-fb-pill[aria-pressed="true"], .m-fb-chip[aria-pressed="true"] {
-    background: var(--pk); border-color: var(--pk); color: #fff;
+    background-color: var(--pk); border-color: var(--pk); color: #fff;
     box-shadow: 0 3px 6px -3px rgba(230, 0, 126, .45);
   }
 
-  /* PINK HOVER (laptop / PC with a mouse) */
+  /* PINK HOVER (laptop / PC with a mouse). Only background-COLOR changes, so the dropdown arrow never repeats */
   @media (hover: hover) and (pointer: fine) {
     .m-fb-btn:hover, .m-fb-pill:hover, .m-fb-chip:hover, .m-fb-sort select:hover {
-      background: var(--pk); border-color: var(--pk); color: #fff;
+      background-color: var(--pk); border-color: var(--pk); color: #fff;
       box-shadow: 0 4px 8px -4px rgba(230, 0, 126, .5);
     }
     .m-fb-chip:hover i { border-color: #fff; }
@@ -117,24 +119,25 @@ const buckets = DELIVERY_BUCKETS.map((b) => ({ key: b.key, label: b.label }));
   }
   /* PINK TOUCH FLASH (iPhone / Android: no real hover) */
   .m-fb-btn:active, .m-fb-pill:active, .m-fb-chip:active {
-    background: var(--pk); border-color: var(--pk); color: #fff; transform: scale(.97);
+    background-color: var(--pk); border-color: var(--pk); color: #fff; transform: scale(.97);
   }
 
   .m-fb :is(button, select, input):focus-visible { outline: 2px solid var(--pk); outline-offset: 2px; }
   .m-fb-price input:focus { border-color: var(--pk); outline: none; box-shadow: 0 3px 8px -4px rgba(230, 0, 126, .4); }
 
   .m-fb-n {
-    margin-left: 7px; min-width: 17px; height: 17px; padding: 0 5px; box-sizing: border-box;
+    margin-left: 7px; min-width: 17px; height: 17px; padding: 0 5px;
     display: inline-flex; align-items: center; justify-content: center;
     border-radius: 9px; background: var(--pk); color: #fff; font-size: 10px; font-weight: 700;
-    transition: background .2s ease, color .2s ease;
+    transition: background-color .2s ease, color .2s ease;
   }
   .m-fb-btn:active .m-fb-n { background: #fff; color: var(--pk); }
   @media (hover: hover) and (pointer: fine) {
     .m-fb-btn:hover .m-fb-n { background: #fff; color: var(--pk); }
   }
 
-  .m-fb-sort { margin-left: auto; display: inline-flex; align-items: center; position: relative; flex: 0 0 auto; }
+  /* sort dropdown: ONE arrow, drawn once, never repeats */
+  .m-fb-sort { margin-left: auto; display: inline-flex; align-items: center; position: relative; flex: 0 0 auto; max-width: 100%; }
   .m-fb-sort select {
     padding-right: 30px; cursor: pointer; max-width: 100%;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23800000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
@@ -143,15 +146,17 @@ const buckets = DELIVERY_BUCKETS.map((b) => ({ key: b.key, label: b.label }));
   @media (hover: hover) and (pointer: fine) {
     .m-fb-sort select:hover {
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 11px center; background-size: 11px 11px;
     }
   }
+  .m-fb-sort select::-ms-expand { display: none; }
   .m-fb-sort select option { color: #333; background: #fff; }
   .m-fb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* ---------- panel ---------- */
   .m-fb-panel {
     margin-top: 10px; padding: 10px 14px 4px; border: 1px solid var(--bd);
-    border-radius: 16px; background: #fff;
+    border-radius: 16px; background: #fff; max-width: 100%;
     box-shadow: 0 6px 12px -8px rgba(80, 20, 40, .28);
   }
   .m-fb-panel:not([hidden]) { animation: mFbIn .22s ease both; }
@@ -165,11 +170,11 @@ const buckets = DELIVERY_BUCKETS.map((b) => ({ key: b.key, label: b.label }));
 
   /* CLOSE (cross) button */
   .m-fb-x {
-    width: 28px; height: 28px; padding: 0; box-sizing: border-box;
+    width: 28px; height: 28px; padding: 0;
     display: inline-flex; align-items: center; justify-content: center;
     color: var(--mr); background: #fff; border: 1px solid var(--bd); border-radius: 50%;
     box-shadow: var(--sh); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
-    transition: background .2s ease, color .2s ease, border-color .2s ease, transform .12s ease;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .12s ease;
   }
   .m-fb-x:active { background: var(--pk); border-color: var(--pk); color: #fff; transform: scale(.94); }
   @media (hover: hover) and (pointer: fine) {
@@ -182,7 +187,7 @@ const buckets = DELIVERY_BUCKETS.map((b) => ({ key: b.key, label: b.label }));
   .m-fb-chip { height: 30px; padding: 0 12px; font-size: 11.5px; }
   .m-fb-chip i {
     width: 10px; height: 10px; margin-right: 6px; border-radius: 50%;
-    border: 1px solid rgba(0, 0, 0, .2); display: inline-block; box-sizing: border-box;
+    border: 1px solid rgba(0, 0, 0, .2); display: inline-block;
     transition: border-color .2s ease;
   }
   .m-fb-chip[aria-pressed="true"] i, .m-fb-chip:active i { border-color: #fff; }
@@ -207,21 +212,19 @@ const buckets = DELIVERY_BUCKETS.map((b) => ({ key: b.key, label: b.label }));
   .m-fb-empty { text-align: center; padding: 36px 16px 44px; font-family: 'Montserrat', 'Segoe UI', sans-serif; color: var(--hd, #9c2954); font-size: 14px; font-weight: 600; }
   .m-fb-empty p { margin: 0 0 8px; }
 
-  /* ---------- phones: one slim swipeable line, iOS-safe font sizes ---------- */
+  /* ---------- phones: buttons wrap normally, sort goes on its own full-width line ---------- */
   @media (max-width: 520px) {
     .m-fb { padding: 10px 12px 0; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
-    .m-fb-row {
-      flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
-      -webkit-overflow-scrolling: touch; scrollbar-width: none;
-      margin: -4px -12px; padding: 4px 12px 8px;
-    }
-    .m-fb-row::-webkit-scrollbar { display: none; }
-    .m-fb-sort { margin-left: 0; }
-    /* 16px stops iPhone Safari from zooming when a field is tapped */
-    .m-fb-sort select, .m-fb-price input { font-size: 16px; }
-    .m-fb-sort select { font-size: 12.5px; font-size: max(12.5px, 16px); }
+    .m-fb-row { gap: 7px; }
+    .m-fb-btn, .m-fb-pill { padding: 0 12px; }
+    .m-fb-sort { margin-left: 0; width: 100%; flex: 1 1 100%; }
+    .m-fb-sort select { width: 100%; }
     .m-fb-price input { width: 100px; }
     .m-fb-panel { padding: 10px 12px 4px; }
+  }
+  /* iPhone Safari only: 16px stops the auto-zoom when a field is tapped */
+  @supports (-webkit-touch-callout: none) {
+    .m-fb-sort select, .m-fb-price input { font-size: 16px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .m-fb-btn, .m-fb-pill, .m-fb-chip, .m-fb-x, .m-fb-n, .m-fb-chip i { transition: none; }

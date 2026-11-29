@@ -91,6 +91,11 @@ import MetaPixel from '../components/MetaPixel.astro';
                                 <span class="m-label">Delivery (<span id="displayDeliveryType" style="font-size: 10.5px; font-weight: 800;"></span>):</span>
                                 <span id="displayDeliveryCharges" class="m-value"></span>
                             </div>
+                            <!-- Estimated delivery time: product page ki delivery line se live uthta hai (script mein) -->
+                            <div class="m-summary-row m-eta-row">
+                                <span class="m-label">Estimated Delivery:</span>
+                                <span id="displayEta" class="m-value">1–3 working days</span>
+                            </div>
                             <div class="m-total-payable-row">
                                 <strong class="m-total-label">TOTAL PAYABLE:</strong>
                                 <span class="m-total-amount"><span id="displayOldTotal" class="m-old-total" style="display:none;"></span>AED <span id="displayTotal"></span></span>
@@ -272,7 +277,10 @@ import MetaPixel from '../components/MetaPixel.astro';
     .m-summary-row { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 13.5px; }
     .m-label { color: #800000; font-weight: 800; }
     .m-value { color: var(--pink); font-weight: 800; text-align: right; }
-    .m-shipping-row { border-bottom: 1px dashed var(--soft-pink); padding-bottom: 6px; margin-bottom: 6px; }
+    /* Delivery row ke neeche Estimated Delivery row: dashed line is row ke neeche */
+    .m-shipping-row { margin-bottom: 7px; }
+    .m-eta-row { border-bottom: 1px dashed var(--soft-pink); padding-bottom: 6px; margin-bottom: 6px; gap: 12px; }
+    .m-eta-row .m-value { color: #C11C84; font-weight: 700; }
 
     .m-total-payable-row { margin-top: 12px; border-top: 1.5px solid var(--maroon); padding-top: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
     .m-total-label { color: #FF007F; font-size: 12.5px; font-weight: 900; letter-spacing: 1px; }
@@ -375,6 +383,7 @@ import MetaPixel from '../components/MetaPixel.astro';
         .m-sum-title { letter-spacing: 1px; font-size: 12px; }
         .m-sum-mini { font-size: 11px; }
         .m-sum-chev-wrap { width: 26px; height: 26px; }
+        .m-eta-row { font-size: 12.5px; }
     }
 
     /* Keyboard khulne par Confirm button upar scroll ho sake */
@@ -404,7 +413,11 @@ const SCRIPT_URL = "https://store.musfiras.workers.dev";
 const ORDER_KEY = "4Zr0aVGBeRo0aqIE52k1Jq";
 const THANK_YOU_URL = "https://www.musfiras.com/thank_you";
 const SHOP_URL = "https://www.musfiras.com/store";
-const PAGE_VERSION = "order-page v12 color-wise thumbnails + elite floating look (2026-11-19)";
+const PAGE_VERSION = "order-page v13 live estimated delivery time + color-wise thumbnails + elite floating look (2026-11-29)";
+
+// Estimated delivery time: asal mein product page ki delivery line (ProductDetail.astro ka SHIP_LINE)
+// se live uthta hai. Wahan se na mile (page na khule / line na ho) tabhi ye backup text dikhta hai.
+const ETA_DEFAULT = "1–3 working days";
 
 try { console.log("Musfira's " + PAGE_VERSION); } catch (e) {}
 
@@ -705,7 +718,7 @@ async function fetchDoc(url) {
     }
 }
 
-// Ek product ka page sirf ek baar khulta hai (us ke sab colors ke liye)
+// Ek product ka page sirf ek baar khulta hai (us ke sab colors ke liye, aur delivery time ke liye bhi)
 const productDocCache = {};
 function getProductDoc(name) {
     const k = nrm(name);
@@ -776,6 +789,47 @@ function colorImgFromDoc(doc, name, color) {
             });
         });
     }
+})();
+
+// =====================================================================
+//  ESTIMATED DELIVERY TIME (LIVE)
+//  Product page ki delivery line (.m-ship-line, jo ProductDetail.astro ke SHIP_LINE se banti hai)
+//  se din uthata hai, jaise "1–3 working days". Wahan badloge to yahan khud badal jayega.
+//  Product page ka HTML pehle se thumbnails ke liye aa raha hota hai, is liye extra request nahi.
+//  Kuch na mile to ETA_DEFAULT dikhta hai.
+// =====================================================================
+function etaFromDoc(doc) {
+    try {
+        if (!doc) return '';
+        const el = doc.querySelector('.m-ship-line');
+        if (!el) return '';
+        const t = latinDigits(el.textContent || '').replace(/\s+/g, ' ').trim();
+        // "1–3 working days" / "2 - 4 business days" / "3 days"
+        const m = t.match(/(\d{1,2}\s*[\u2013\u2014\-]\s*\d{1,2}|\d{1,2})\s*((?:working|business)\s+)?days?/i);
+        if (!m) return '';
+        const range = m[1].replace(/\s*[\u2013\u2014\-]\s*/, '\u2013');
+        const kind = m[2] ? m[2].trim().toLowerCase() + ' ' : '';
+        return range + ' ' + kind + 'days';
+    } catch (e) {
+        return '';
+    }
+}
+
+(function liveEta() {
+    const out = document.getElementById('displayEta');
+    if (!out) return;
+    out.textContent = ETA_DEFAULT;   // foran backup text, phir live se update
+    if (!products.length) return;
+
+    const names = [];
+    products.forEach(function (p) { if (names.indexOf(p.name) === -1) names.push(p.name); });
+
+    Promise.all(names.map(function (n) {
+        return getProductDoc(n).then(function (d) { return etaFromDoc(d); });
+    })).then(function (list) {
+        const found = list.filter(Boolean)[0];
+        if (found) out.textContent = found;
+    }).catch(function () {});
 })();
 
 // Meta: checkout shuru hua (sirf jab cart mein items hon)

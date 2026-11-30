@@ -2,6 +2,7 @@
 // src/components/FilterBar.astro
 // Filters products on the page. Data comes from each card wrapper's data-f (products.js),
 // live stock comes from the Worker's public "publicStock" action (no admin key).
+// SMART MODE: cards marked class "m-fx" (products not shown on home) stay hidden until a filter is used.
 import { DELIVERY_BUCKETS } from '../data/products.js';
 
 const STOCK_URL = 'https://store.musfiras.workers.dev';
@@ -70,6 +71,11 @@ const buckets = DELIVERY_BUCKETS.map((b) => ({ key: b.key, label: b.label }));
   .m-fitem { display: contents; }
   .m-fitem.m-fb-hide { display: none; }
   .m-home-sec.m-fb-hide { display: none; }
+
+  /* SMART FILTER: "More from our store" section sirf filter lagne par dikhta hai */
+  .m-extra-sec { display: none !important; }
+  .m-extra-sec.m-fx-on { display: block !important; }
+  .m-extra-sec.m-fx-on.m-fb-hide { display: none !important; }
 
   .m-fb {
     --bd: #efc6da; --mr: #800000; --pk: #e6007e; --hd: #9c2954;
@@ -272,6 +278,7 @@ function mFbInit() {
     var d = {};
     try { d = JSON.parse(el.getAttribute('data-f') || '{}') || {}; } catch (e) { d = {}; }
     d.i = i; d.k = norm(d.n);
+    d.x = el.classList.contains('m-fx');   /* true = home par nahi, sirf filter lagne par dikhega */
     d.cf = (d.colors || []).map(function (c) { return { n: c, k: norm(c), f: fams(c) }; });
     return { el: el, d: d };
   });
@@ -282,7 +289,7 @@ function mFbInit() {
   var S = { cat: new Set(), del: new Set(), col: new Set(), min: null, max: null, stock: false, offer: false, sort: 'default' };
   var live = null, liveState = 'loading', lastSort = 'default';
 
-  /* ---------- build the options from the real data ---------- */
+  /* ---------- build the options from the real data (ALL products, home + baqi site) ---------- */
   function chip(group, val, label, dot) {
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'm-fb-chip';
@@ -358,11 +365,18 @@ function mFbInit() {
   }
 
   /* ---------- apply ---------- */
+  /* Koi bhi filter lagay to "active" = true, tab extra (baqi site ke) products bhi scan hote hain */
+  function isActive() {
+    return !!(S.cat.size || S.del.size || S.col.size || S.min !== null || S.max !== null || S.stock || S.offer);
+  }
   function apply() {
-    var vis = 0;
+    var active = isActive();
+    var vis = 0, total = 0;
     items.forEach(function (it) {
-      var ok = match(it.d);
+      var inScope = active || !it.d.x;          /* extra products sirf filter lagne par */
+      var ok = inScope && match(it.d);
       it.el.classList.toggle('m-fb-hide', !ok);
+      if (inScope) total++;
       if (ok) vis++;
     });
     if (S.sort !== lastSort) { reorder(); lastSort = S.sort; }
@@ -373,6 +387,7 @@ function mFbInit() {
     });
     secs.forEach(function (s) {
       s.classList.toggle('m-fb-hide', !s.querySelector('.m-fitem:not(.m-fb-hide)'));
+      if (s.classList.contains('m-extra-sec')) s.classList.toggle('m-fx-on', active);
     });
 
     var n = S.cat.size + S.del.size + S.col.size + (S.min !== null ? 1 : 0) + (S.max !== null ? 1 : 0);
@@ -383,7 +398,7 @@ function mFbInit() {
     $('mFbStock').setAttribute('aria-pressed', S.stock ? 'true' : 'false');
     $('mFbOffer').setAttribute('aria-pressed', S.offer ? 'true' : 'false');
 
-    var info = 'Showing ' + vis + ' of ' + items.length + ' products';
+    var info = 'Showing ' + vis + ' of ' + total + ' products';
     if (S.stock && liveState === 'fail') info += ' · live stock could not be loaded, showing all';
     if (S.stock && liveState === 'loading') info += ' · checking live stock…';
     $('mFbInfo').textContent = info;

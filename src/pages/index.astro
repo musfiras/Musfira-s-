@@ -6,7 +6,7 @@ import MusfirasChoice from '../components/MusfirasChoice.astro';
 import MusfirasChoiceBanner from '../components/MusfirasChoiceBanner.astro';
 import ProductCard from '../components/ProductCard.astro';
 import FilterBar from '../components/FilterBar.astro';
-import { productsFor, headingFor, filterMeta, CHECKOUT_URL } from '../data/products.js';
+import { productsFor, headingFor, filterMeta, CHECKOUT_URL, products } from '../data/products.js';
 
 // ---------------------------------------------------------------------
 //  HOME PAGE PLACEMENTS (products.js me placements: [...] me ye likho)
@@ -23,6 +23,17 @@ const HOME_TITLE = headingFor('home');
 const homeTop = productsFor('home-top');
 const homeSecond = productsFor('home-2');
 const homeProducts = productsFor('home');
+
+// ---------------------------------------------------------------------
+//  SMART FILTER: wo products jo home par nahi hain (bags, fashion, choice,
+//  shop-all waghera). Ye section normally chhupa rehta hai, aur sirf tab
+//  khulta hai jab user koi filter lagaye. Is se filter pori site ke
+//  products par chalta hai, home par rehte hue.
+// ---------------------------------------------------------------------
+const HOME_KEYS = ['home-top', 'home-2', 'home'];
+const extraProducts = products.filter(
+  (p) => !p.placements.some((pl) => HOME_KEYS.includes(pl))
+);
 ---
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -174,6 +185,23 @@ const homeProducts = productsFor('home');
       <div class="m-super-grid">
         {homeProducts.map((p) => (
           <div class="m-fitem" data-f={JSON.stringify(filterMeta(p))}>
+            <ProductCard p={p} checkoutUrl={CHECKOUT_URL} />
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {/* SMART FILTER: baqi pori site ke products. Normally chhupa, filter lagne par khulta hai */}
+  {extraProducts.length > 0 && (
+    <section class="m-home-sec m-extra-sec">
+      <div class="m-home-head">
+        <h2 class="m-home-title">More from our store</h2>
+        <div class="m-home-rule"><span></span><i>&#9670;</i><span></span></div>
+      </div>
+      <div class="m-super-grid">
+        {extraProducts.map((p) => (
+          <div class="m-fitem m-fx" data-f={JSON.stringify(filterMeta(p))}>
             <ProductCard p={p} checkoutUrl={CHECKOUT_URL} />
           </div>
         ))}

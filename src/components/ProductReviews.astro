@@ -1,6 +1,10 @@
 ---
 // Musfira's - Product page par Customer Reviews (elite look, card nahi)
 //
+// [v2] "Write a Review" button ab seedha /reviews?p=<slug> par jata hai: review form khud khulta hai aur product
+//      pehle se laga hota hai (customer ko product chunna nahi parta). Ye button reviews hone par bhi dikhta hai.
+//      "See All Reviews" pehle ki tarah sirf /reviews par jata hai.
+//
 // Kaise chalta hai:
 // 1) Review page par admin jab review "Approve" karta hai aur product select karta hai,
 //    to review mein product ka slug (prodSlug) / link save ho jata hai.
@@ -169,6 +173,8 @@ const {
     if (!slug) return;
 
     var allUrl = root.getAttribute('data-all') || '/reviews';
+    // [v2] Write Review button: review page + ?p=<slug>, taake form khud khule aur product pehle se laga ho
+    var writeUrl = allUrl + (allUrl.indexOf('?') > -1 ? '&' : '?') + 'p=' + encodeURIComponent(slug);
     var perPage = parseInt(root.getAttribute('data-per'), 10) || 4;
     var shown = perPage;
     var list = [];
@@ -214,7 +220,7 @@ const {
 
         if (!list.length) {
             wrap.innerHTML = '<div class="mpr-empty"><p>No reviews for this product yet. Be the first to share your experience ✨</p></div>';
-            foot.innerHTML = '<a class="mpr-btn fill" href="' + esc(allUrl) + '">Write a Review</a>';
+            foot.innerHTML = '<a class="mpr-btn fill" href="' + esc(writeUrl) + '">Write a Review</a>';
             return;
         }
 
@@ -238,7 +244,8 @@ const {
 
         var btns = '';
         if (list.length > shown) btns += '<button type="button" class="mpr-btn line" id="mpr-more">Show More Reviews</button>';
-        btns += '<a class="mpr-btn fill" href="' + esc(allUrl) + '">See All Reviews</a>';
+        btns += '<a class="mpr-btn fill" href="' + esc(writeUrl) + '">Write a Review</a>';
+        btns += '<a class="mpr-btn line" href="' + esc(allUrl) + '">See All Reviews</a>';
         foot.innerHTML = btns;
         var more = document.getElementById('mpr-more');
         if (more) more.onclick = function () { shown += perPage; render(); };

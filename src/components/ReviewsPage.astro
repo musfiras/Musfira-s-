@@ -1,7 +1,9 @@
 ---
 // Musfira's Customer Reviews - ported from System.io (design + logic same)
 //
-// [v12] Review form mein optional "Select Product": Category (Watches / Bags / Jewellery / Wallets / Other) -> search box -> elite suggestions.
+// [v13] Product picker aur asaan: category chunte hi us category ke SAARE products list mein aa jate hain (tap karke chunein),
+//       upar search box list ko live filter karta hai. Product list mein na ho to naam type karke "Use ... as product name" par tap.
+// [v12] Review form mein optional "Select Product": Category (Watches / Bags / Jewellery / Wallets / Other) -> search box -> list.
 //       Products poori site ke store pages se scan hote hain (30 min cache). Other = customer apna naam khud likh sakta hai.
 //       Chuna hua product review ke saath save hota hai (custSlug + custName + custPath), approve par admin ko kuch select nahi karna.
 //       Product page se aane wale link (/reviews?p=<slug>) par ye picker nahi dikhta (product pehle se maloom hai).
@@ -108,12 +110,13 @@
     .prod-link { display: inline-block; margin-top: 10px; color: #0b5ed7 !important; font-weight: 700; font-size: 14px; line-height: 1.4; text-decoration: underline; text-underline-offset: 3px; word-break: break-word; cursor: pointer; transition: color .25s ease; }
     .prod-link:hover, .prod-link:active { color: #083c9a !important; }
 
-    /* ===== [v12] Optional product picker (category + search + elite suggestions) ===== */
+    /* ===== [v13] Optional product picker (category + search + saari products ki list) ===== */
     #pick-wrap { background: #fffcfc; border: 1px solid var(--p); border-radius: 12px; padding: 10px 12px 2px; margin-bottom: 12px; }
     #pick-wrap .pk-opt { color: #999; font-weight: 600; font-size: 10px; margin-left: 4px; }
-    #pk-search-box { position: relative; display: none; }
-    #pk-q { margin-bottom: 12px; }
-    #pk-sug { display: none; position: absolute; left: 0; right: 0; top: calc(100% - 8px); background: #fff; border: 1.5px solid var(--p); border-radius: 12px; box-shadow: 0 10px 26px rgba(163,11,34,0.18); z-index: 50; overflow: hidden; max-height: 230px; overflow-y: auto; animation: zmIn .18s ease; }
+    #pk-search-box { display: none; }
+    #pk-q { margin-bottom: 8px; }
+    .pk-hint { font-size: 10px; color: #b88; font-weight: 600; margin: 0 0 6px 2px; }
+    #pk-sug { display: none; background: #fff; border: 1.5px solid var(--p); border-radius: 12px; margin-bottom: 12px; overflow: hidden; max-height: 210px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
     .pk-item { padding: 10px 12px; font-size: 13px; font-weight: 600; color: #333; cursor: pointer; border-bottom: 1px solid #f7e6e9; display: flex; align-items: center; gap: 8px; transition: background .2s ease, color .2s ease, padding-left .2s ease; }
     .pk-item:last-child { border-bottom: none; }
     .pk-item:hover, .pk-item:active { background: var(--m); color: #fff; padding-left: 16px; }
@@ -121,9 +124,9 @@
     .pk-item mark { background: #ffe3e8; color: var(--m); border-radius: 3px; padding: 0 1px; font-weight: 800; }
     .pk-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--p); flex: 0 0 auto; }
     .pk-item:hover .pk-dot { background: #fff; }
-    .pk-man { color: var(--m); font-weight: 700; }
+    .pk-man { color: var(--m); font-weight: 700; background: #fff6f8; }
     .pk-man:hover { color: #fff; }
-    .pk-note { padding: 10px 12px; font-size: 12px; color: #999; font-weight: 600; }
+    .pk-note { padding: 12px; font-size: 12px; color: #999; font-weight: 600; }
     #pk-sel { display: none; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 1.5px solid var(--g); border-radius: 10px; padding: 8px 10px; margin-bottom: 12px; font-size: 12px; font-weight: 700; color: #1d7a34; }
     #pk-sel span.pk-name { word-break: break-word; }
     .pk-x { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; background: var(--m); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1; cursor: pointer; transition: .3s; }
@@ -156,10 +159,11 @@
                         <option value="bags">Bags</option>
                         <option value="jewellery">Jewellery</option>
                         <option value="wallets">Wallets</option>
-                        <option value="other">Other (type manually)</option>
+                        <option value="other">Other</option>
                     </select>
                     <div id="pk-search-box">
-                        <input type="text" id="pk-q" class="i-box" placeholder="Type 2-3 letters of product name..." autocomplete="off" oninput="pkInput()">
+                        <input type="text" id="pk-q" class="i-box" placeholder="Search product name..." autocomplete="off" oninput="pkRender()">
+                        <div class="pk-hint">Tap your product from the list below</div>
                         <div id="pk-sug" onclick="pkClick(event)"></div>
                     </div>
                     <div id="pk-sel"><span class="pk-name" id="pk-sel-name"></span><span class="pk-x" onclick="pkClear()" title="Remove">&times;</span></div>
@@ -442,9 +446,10 @@
     function tgl(id, s) { document.getElementById(id).style.display = s ? 'flex' : 'none'; }
     function getDT() { return new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }); }
 
-    /* ===== [v12] OPTIONAL PRODUCT PICKER: category -> search -> elite suggestions =====
+    /* ===== [v13] OPTIONAL PRODUCT PICKER: category -> search + saari products ki list =====
        Products poori site ke STORE_PAGES se scan hote hain (30 min browser cache).
-       Category product ke naam ke lafzon se tay hoti hai. "Other" mein baqi sab products + apna naam khud likhna. */
+       Category chunte hi us category ke saare products list mein aa jate hain, search box list ko live filter karta hai.
+       Category product ke naam ke lafzon se tay hoti hai. Jo kisi category mein nahi aata woh "Other" mein. */
     const PK_KEY = 'musr_prods_v1';
     const PK_RX = {
         watches: /\b(watch|watches|wristwatch|timepiece|smartwatch)\b/i,
@@ -506,51 +511,56 @@
         const box = document.getElementById('pk-search-box');
         const q = document.getElementById('pk-q');
         q.value = '';
+        _pkMan = '';
         document.getElementById('pk-sug').style.display = 'none';
         if (_pick) pkClear(true);
         if (!c) { box.style.display = 'none'; return; }
         box.style.display = 'block';
-        q.placeholder = c === 'other' ? 'Type product name (suggestions or your own)...' : 'Type 2-3 letters of product name...';
-        loadAllProducts();   // pehle se load shuru
-        q.focus();
+        q.placeholder = c === 'other' ? 'Search or type product name...' : 'Search product name...';
+        pkRender();   // saari products ki list foran dikhao (aur scan shuru)
     }
 
-    async function pkInput() {
+    // Selected category ki saari products dikhata hai; search box likhne par list chhoti hoti jati hai
+    async function pkRender() {
         const c = document.getElementById('pk-cat').value;
         const sug = document.getElementById('pk-sug');
+        if (!c) { sug.style.display = 'none'; return; }
         const raw = document.getElementById('pk-q').value.replace(/\s+/g, ' ').trim();
         _pkMan = raw;
-        if (!c || raw.length < 2) { sug.style.display = 'none'; return; }
+        sug.style.display = 'block';
         if (!allProds) {
-            sug.innerHTML = '<div class="pk-note">Searching products...</div>';
-            sug.style.display = 'block';
+            sug.innerHTML = '<div class="pk-note">Loading products...</div>';
             await loadAllProducts();
+            if (document.getElementById('pk-cat').value !== c) return;
             if (document.getElementById('pk-q').value.replace(/\s+/g, ' ').trim() !== raw) return;
         }
         const toks = raw.toLowerCase().split(' ').filter(Boolean);
-        const pool = (allProds || []).filter(function (p) { return p.cat === c; });
-        let res = pool.filter(function (p) {
+        let res = (allProds || []).filter(function (p) {
+            if (p.cat !== c) return false;
             const n = p.name.toLowerCase();
             return toks.every(function (t) { return n.indexOf(t) > -1; });
         });
-        const first = toks[0];
-        res.sort(function (a, b) {
-            const A = a.name.toLowerCase().indexOf(first) === 0 ? 0 : 1;
-            const B = b.name.toLowerCase().indexOf(first) === 0 ? 0 : 1;
-            return A - B;
-        });
-        res = res.slice(0, 6);
+        if (toks.length) {
+            const first = toks[0];
+            res.sort(function (a, b) {
+                const A = a.name.toLowerCase().indexOf(first) === 0 ? 0 : 1;
+                const B = b.name.toLowerCase().indexOf(first) === 0 ? 0 : 1;
+                return A - B;
+            });
+        }
+        res = res.slice(0, 100);
         _pkRes = res;
         let html = res.map(function (p, i) {
             return '<div class="pk-item" data-i="' + i + '"><span class="pk-dot"></span><span>' + pkHl(p.name, toks) + '</span></div>';
         }).join('');
-        if (c === 'other') {
-            html += '<div class="pk-item pk-man" data-i="m"><span class="pk-dot"></span><span>Use “' + esc(raw) + '” as product name</span></div>';
-        } else if (!res.length) {
-            html = '<div class="pk-note">No product found. Choose “Other” to type the name yourself.</div>';
+        if (raw.length >= 2) {
+            html += '<div class="pk-item pk-man" data-i="m"><span class="pk-dot"></span><span>Not in list? Use “' + esc(raw) + '” as product name</span></div>';
+        }
+        if (!html) {
+            html = '<div class="pk-note">No products in this category. Type the product name above and tap to use it.</div>';
         }
         sug.innerHTML = html;
-        sug.style.display = 'block';
+        sug.scrollTop = 0;
     }
 
     function pkClick(e) {
@@ -580,11 +590,13 @@
         const c = document.getElementById('pk-cat').value;
         document.getElementById('pk-search-box').style.display = c ? 'block' : 'none';
         document.getElementById('pk-q').value = '';
-        document.getElementById('pk-sug').style.display = 'none';
+        _pkMan = '';
+        if (c) pkRender(); else document.getElementById('pk-sug').style.display = 'none';
     }
 
     function pkReset() {
         _pick = null;
+        _pkMan = '';
         document.getElementById('pk-cat').value = '';
         document.getElementById('pk-cat').style.display = '';
         document.getElementById('pk-q').value = '';
@@ -592,15 +604,6 @@
         document.getElementById('pk-search-box').style.display = 'none';
         document.getElementById('pk-sel').style.display = 'none';
     }
-
-    // Suggestions ke bahar click karne par band
-    document.addEventListener('click', function (e) {
-        const sug = document.getElementById('pk-sug');
-        if (!sug || sug.style.display === 'none') return;
-        const q = document.getElementById('pk-q');
-        if (e.target === q || sug.contains(e.target)) return;
-        sug.style.display = 'none';
-    });
 
     async function postReview() {
         if (pending > 0) return alert("Please wait, your photo is still uploading...");
@@ -1017,7 +1020,7 @@
         let linkSlug = '';
         let presetPath = '';
         if (!name && rv && rv.custPath && rv.custName) {
-            // [v12] customer ne form mein khud product chuna: naam + asli link wahi
+            // customer ne form mein khud product chuna: naam + asli link wahi
             name = rv.custName;
             presetPath = rv.custPath;
         } else if (!name && rv && rv.custSlug) {
@@ -1081,7 +1084,7 @@
             box.textContent = 'Review for: ' + window._linkSlug.replace(/-/g, ' ');
             box.style.display = 'block';
             const pw = document.getElementById('pick-wrap');
-            if (pw) pw.style.display = 'none';   // [v12] product pehle se maloom hai, picker ki zaroorat nahi
+            if (pw) pw.style.display = 'none';   // product pehle se maloom hai, picker ki zaroorat nahi
             tgl('p-form', 1);
         } catch (e) {}
     })();

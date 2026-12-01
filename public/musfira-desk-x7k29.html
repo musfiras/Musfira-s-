@@ -2428,6 +2428,20 @@ function cleanItems(details){
   }).join("\n");
 }
 
+// Delivered message ke liye: order ke har product ka apna review link (order card se khud uthta hai)
+function reviewLinks(details){
+  const seen={}, out=[];
+  parseOrderItems(details).forEach(it=>{
+    const sl=String(it.product||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+    if(!sl||seen[sl]) return;
+    seen[sl]=1;
+    out.push({n:it.product,u:'https://www.musfiras.com/reviews?p='+sl});
+  });
+  if(!out.length) return '⭐ https://www.musfiras.com/reviews';
+  if(out.length===1) return '⭐ '+out[0].u;
+  return out.slice(0,4).map(x=>'⭐ *'+x.n+'*\n'+x.u).join('\n');
+}
+
 function sendStatusWA(statusLow, name, phone, orderId, details, address, city, trackingId, courierName, trackingLink, rowNum){
   let waNumber=toWaNumber(phone);
 
@@ -2488,7 +2502,7 @@ function sendStatusWA(statusLow, name, phone, orderId, details, address, city, t
         `🆔 *Order:* #${id}\n`+
         `🛍️ *Items:*\n${items}\n\n`+
         `A quick review means a lot to us:\n`+
-        `⭐ https://www.musfiras.com/reviews\n\n`+
+        reviewLinks(details)+`\n\n`+
         `Shop again: https://www.musfiras.com/store\n\n`+
         `— *Team Musfira's* 👑`;
 
@@ -2507,6 +2521,8 @@ function sendStatusWA(statusLow, name, phone, orderId, details, address, city, t
     doSearch();
   }
 }
+
+
 
 function tryUpdate(rowNum, currentStatus, target, orderId, phone){
   let st=currentStatus.toString().trim().toLowerCase();

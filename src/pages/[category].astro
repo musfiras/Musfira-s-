@@ -1,10 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ProductCard from '../components/ProductCard.astro';
+import ProductSections from '../components/ProductSections.astro';
 import BagsCategoryBanner from '../components/BagsCategoryBanner.astro';
 import FashionCategoryBanner from '../components/FashionCategoryBanner.astro';
 import MusfirasChoiceCategoryBanner from '../components/MusfirasChoiceCategoryBanner.astro';
-import { productsFor, CHECKOUT_URL } from '../data/products.js';
+import { sectionsFor } from '../data/products.js';
 import { categories } from '../data/categories.js';
 
 export function getStaticPaths() {
@@ -12,7 +12,9 @@ export function getStaticPaths() {
 }
 
 const { c } = Astro.props;
-const list = productsFor(c.tag);
+
+// grid (c.tag) + slider (c.tag-slide-1, -slide-2 ...) ka poora layout
+const hasProducts = sectionsFor(c.tag).length > 0;
 
 // Har category ka apna banner component (naya banner banao to yahan ek line jodo)
 const bannerFor = {
@@ -36,10 +38,8 @@ const Banner = bannerFor[c.slug];
     </section>
   )}
 
-  {list.length > 0 ? (
-    <div class="m-super-grid">
-      {list.map((p) => <ProductCard p={p} checkoutUrl={CHECKOUT_URL} />)}
-    </div>
+  {hasProducts ? (
+    <ProductSections place={c.tag} title="" />
   ) : (
     <p class="cat-empty">New arrivals are coming soon. Please check back shortly.</p>
   )}

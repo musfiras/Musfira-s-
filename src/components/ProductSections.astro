@@ -1,6 +1,6 @@
 ---
 // Kisi bhi page par: <ProductSections place="bags" />
-// Ye grid + slider ka poora layout khud banata hai (products.js ke sectionsFor se).
+// Grid + slider ka poora layout khud banata hai (products.js ke sectionsFor se).
 import ProductCard from './ProductCard.astro';
 import { sectionsFor, headingFor, filterMeta, CHECKOUT_URL } from '../data/products.js';
 
@@ -48,7 +48,7 @@ const sections = sectionsFor(place);
 )}
 
 <style is:global>
-  /* Section + heading (home aur category pages dono par kaam kare) */
+  /* Section + heading */
   .m-home-sec{display:block;width:100%;clear:both;background:#ffffff;margin:0;padding:0;position:relative;z-index:2;}
   .m-home-head{text-align:center;padding:clamp(6px,1.5vw,14px) 16px clamp(6px,1.2vw,12px);background:#ffffff;}
   .m-home-title{font-family:'Bodoni Moda',Georgia,serif;font-size:clamp(22px,3.2vw,28px);font-weight:900;color:var(--heading-maroon,#9c2954);line-height:1.2;margin:0;}

@@ -11,18 +11,14 @@ import { filterMeta, baseOf, CHECKOUT_URL, products } from '../data/products.js'
 
 // ---------------------------------------------------------------------
 //  HOME PAGE PLACEMENTS (products.js me placements: [...] me ye likho)
-//    'home-top' = top banner ke neeche            (slider: 'home-top-slide-1', 2 ...)
-//    'home-2'   = 'home-top' ke neeche            (slider: 'home-2-slide-1' ...)
-//    'home'     = MusfirasChoice ke neeche        (slider: 'home-slide-1' ...)
-//  Headings aur slider ka layout products.js se aata hai (yahan kuch badalna nahi).
+//    'home-top' = top banner ke neeche      (slider: 'home-top-slide-1', 2 ...)
+//    'home-2'   = 'home-top' ke neeche      (slider: 'home-2-slide-1' ...)
+//    'home'     = MusfirasChoice ke neeche  (slider: 'home-slide-1' ...)
+//  Headings aur slide ki jagah products.js ke PLACES se aati hai.
 // ---------------------------------------------------------------------
 
-// ---------------------------------------------------------------------
-//  SMART FILTER: wo products jo home par nahi hain (bags, fashion, choice,
-//  shop-all waghera). Ye section normally chhupa rehta hai, aur sirf tab
-//  khulta hai jab user koi filter lagaye.
-//  (baseOf se slide placements bhi home ke hi maane jate hain)
-// ---------------------------------------------------------------------
+// SMART FILTER: wo products jo home par nahi hain. Ye section normally
+// chhupa rehta hai, aur sirf tab khulta hai jab user koi filter lagaye.
 const HOME_KEYS = ['home-top', 'home-2', 'home'];
 const extraProducts = products.filter(
   (p) => !p.placements.some((pl) => HOME_KEYS.includes(baseOf(pl)))
@@ -66,14 +62,14 @@ const extraProducts = products.filter(
     padding-top:clamp(6px, 1.5vw, 12px) !important;
   }
 
-  /* Desktop: gap aur kam (number bara karo = gap aur kam, chhota karo = gap thora zyada) */
+  /* Desktop */
   @media (min-width: 601px){
     .m-top-wrap + .m-home-sec{margin-top:0;}
     .m-home-sec .m-home-head{padding:32px 16px 10px;}
     .m-home-sec .m-super-grid{padding-top:6px !important;}
   }
 
-  /* Mobile: gap thora khula */
+  /* Mobile */
   @media (max-width: 600px){
     .m-home-sec .m-home-head{padding:22px 12px 12px;}
     .m-home-sec .m-home-rule{margin-top:6px;}

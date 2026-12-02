@@ -113,8 +113,9 @@ const SHIP_LINE = `Free UAE delivery · Estimated ${p.deliveryText || '1–3 wor
 
 <style is:global>
 /* =====================================================
-   PRODUCT PAGE UPDATE v20
-   - Main photo ke dono taraf arrows (thumbnail wale style), start/end par hide
+   PRODUCT PAGE UPDATE v21
+   - Main photo ke dono taraf chhote arrows (thumbnail wale style), start/end par hide
+   - Arrows image ke kinaron se door (--m-arr-gap), chhote (--m-arr-size)
    - Thumbnail / arrow se photo hamesha poori ek baar mein aati hai (gap/padding zero + snap)
    - Color select karne par us color ki photo slider mein aati hai (script mein)
    - Note ("Colors & size may vary"): text/layout overrides nahi, sirf border + shadow
@@ -198,10 +199,10 @@ body:has(.m-master-box),
 }
 
 /* 0b-3) PHOTO ARROWS: thumbnail wale style (gol, white, pink border, pink arrow, hover par pink fill).
-         Image ke kinaron se thora andar, taake image na dabe aur wahan se bhi pic change ho sake.
-         Doori badalni ho to --m-arr-gap aur --m-arr-size badlo. */
-.m-master-box { --m-arr-size: 34px; --m-arr-gap: 8px; }
-@media (max-width: 480px) { .m-master-box { --m-arr-size: 30px; --m-arr-gap: 5px; } }
+         Image ke kinaron se door, chhote size ke.
+         Doori badalni ho to --m-arr-gap, size badalna ho to --m-arr-size badlo. */
+.m-master-box { --m-arr-size: 26px; --m-arr-gap: 16px; }
+@media (max-width: 480px) { .m-master-box { --m-arr-size: 22px; --m-arr-gap: 12px; } }
 
 .m-master-box .m-img-arrow {
   position: absolute; top: 50%; transform: translateY(-50%);
@@ -223,12 +224,12 @@ body:has(.m-master-box),
 .m-master-box .m-img-prev { left: var(--m-arr-gap); }
 .m-master-box .m-img-next { right: var(--m-arr-gap); }
 .m-master-box .m-img-arrow svg {
-  width: 16px; height: 16px;
+  width: 12px; height: 12px;
   stroke: currentColor; stroke-width: 2.6; fill: none;
   stroke-linecap: round; stroke-linejoin: round;
   pointer-events: none;
 }
-@media (max-width: 480px) { .m-master-box .m-img-arrow svg { width: 14px; height: 14px; } }
+@media (max-width: 480px) { .m-master-box .m-img-arrow svg { width: 10px; height: 10px; } }
 .m-master-box .m-img-arrow:active {
   background: #e6007e; color: #ffffff; border-color: #e6007e;
 }

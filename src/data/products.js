@@ -4,30 +4,52 @@ export const CHECKOUT_URL = 'https://www.musfiras.com/check_out';
 //  PLACES  (YAHAN SE HEADING + PATA CHALTA HAI KE PRODUCT SITE PE KAHAN AAYEGA)
 //
 //  Har placement ka ek naam (key) hai. Product me placements: ['bags'] likho
-//  to wo product us page / section me aayega, aur neeche likhi heading uske
-//  upar dikhegi.
+//  to wo product us page / section me (GRID me) aayega, aur neeche likhi
+//  heading uske upar dikhegi.
+//
+//  SLIDE (scroll slider) KE LIYE:
+//    key ke aakhir me  -slide-1 , -slide-2 , -slide-3 ...  lagao.
+//    Jaise 'bags-slide-1' = bags page ka pehla slider.
+//    Slider apne grid ke andar khud aata hai (har 15 grid products ke baad
+//    pehla slider, phir 10 ke baad doosra, waghera). Order number se chalta hai.
 //
 //  key      : placements me jo likhna hai
-//  page     : sirf tumhari yaad ke liye - ye section site pe kahan hai
-//  heading  : us section ke upar dikhne wali heading ("" = koi heading nahi)
+//  page     : sirf tumhari yaad ke liye
+//  heading  : us section / slider ke upar dikhne wali heading ("" = koi nahi)
 //
-//  NAYA PAGE / SECTION BANANA HO TO: bas neeche ek line add karo, jaise
-//    'bags': { page: 'Bags & Carrying page', heading: 'Bags & Carrying' },
-//  Phir products me placements: ['bags'] likho. Bas.
+//  NAYA PAGE / SLIDE BANANA HO TO: bas neeche ek line add karo, phir
+//  products me placements: ['us-ka-naam'] likho. Bas.
 // ============================================================================
 export const PLACES = {
   // ----- HOME PAGE -----
   'home-top': { page: 'Home page: top banner ke neeche',        heading: 'Discover the Collection' },
+  'home-top-slide-1': { page: 'Home-top ka Slide 1',            heading: 'Trending Now' },
+  'home-top-slide-2': { page: 'Home-top ka Slide 2',            heading: 'New Arrivals' },
+
   'home-2':   { page: 'Home page: home-top ke neeche',          heading: '' },
+  'home-2-slide-1': { page: 'Home-2 ka Slide 1',                heading: 'Best Sellers' },
+
   'home':     { page: 'Home page: MusfirasChoice ke neeche',    heading: '' },
+  'home-slide-1': { page: 'Home ka Slide 1',                    heading: 'Just For You' },
 
   // ----- STORE PAGE -----
   'shop-all': { page: 'Store page (/store/)',                   heading: 'Shop All' },
+  'shop-all-slide-1': { page: 'Store page Slide 1',             heading: 'Best Sellers' },
+  'shop-all-slide-2': { page: 'Store page Slide 2',             heading: 'New Arrivals' },
 
   // ----- CATEGORY PAGES (tag wohi jo categories.js me hai) -----
   'bags':     { page: 'Bags & Carrying page (/bags_carrying/)',          heading: 'Bags & Carrying' },
+  'bags-slide-1': { page: 'Bags page Slide 1',                           heading: 'Bags - Best Sellers' },
+  'bags-slide-2': { page: 'Bags page Slide 2',                           heading: 'Bags - New Arrivals' },
+  'bags-slide-3': { page: 'Bags page Slide 3',                           heading: 'Bags - Special Picks' },
+
   'fashion':  { page: 'Fashion & Accessories page (/fashion_accessories/)', heading: 'Fashion & Accessories' },
+  'fashion-slide-1': { page: 'Fashion page Slide 1',                     heading: 'Fashion - Trending' },
+  'fashion-slide-2': { page: 'Fashion page Slide 2',                     heading: 'Fashion - New Arrivals' },
+
   'choice':   { page: "Musfira's Choice page (/musfiras_choice/)",       heading: "Musfira's Choice" },
+  'choice-slide-1': { page: "Musfira's Choice Slide 1",                  heading: 'Our Top Picks' },
+  'choice-slide-2': { page: "Musfira's Choice Slide 2",                  heading: 'More Picks' },
 };
 
 // Kisi placement ki heading nikalne ke liye: headingFor('home-top')
@@ -35,6 +57,21 @@ export const headingFor = (place) => PLACES[place]?.heading ?? '';
 
 // Kisi placement ka page ka naam: pageFor('bags')
 export const pageFor = (place) => PLACES[place]?.page ?? '';
+
+// ============================================================================
+//  SLIDER SETTINGS
+//  Grid me pehle GRID_FIRST products, phir Slide 1, phir GRID_NEXT products,
+//  phir Slide 2, phir GRID_NEXT, phir Slide 3 ... (har page par yahi chalega)
+// ============================================================================
+export const GRID_FIRST = 15;  // pehle slider se pehle grid ke kitne products
+export const GRID_NEXT = 10;   // uske baad har slider se pehle kitne grid products
+
+// 'bags-slide-2' -> 'bags'   (slide ka number hata kar asal page ka naam)
+const SLIDE_RE = /^(.+)-slide-(\d+)$/;
+export const baseOf = (place) => {
+  const m = SLIDE_RE.exec(String(place));
+  return m ? m[1] : String(place);
+};
 
 // ============================================================================
 //  SETTINGS (yahan se poori site ka default behaviour control hota hai)
@@ -120,6 +157,9 @@ export const deliveryText = (min, max) =>
 const bucketOf = (max) =>
   (DELIVERY_BUCKETS.find((b) => max <= b.max) || DELIVERY_BUCKETS[DELIVERY_BUCKETS.length - 1]).key;
 
+// Placement sahi hai ya nahi: PLACES me ho, ya slide ho jiska asal page PLACES me ho
+const isKnownPlace = (pl) => pl in PLACES || (SLIDE_RE.test(pl) && baseOf(pl) in PLACES);
+
 // Product list aur offer list yahan bharti hain (add() khud bharta hai)
 export const products = [];
 export const offerProducts = []; // sirf offer wale products (chat ke "Offers" button ke liye)
@@ -167,7 +207,7 @@ const make = (p) => {
 
   // Agar placement PLACES me nahi likha to warning (galti pakadne ke liye)
   placements.forEach((pl) => {
-    if (!(pl in PLACES)) {
+    if (!isKnownPlace(pl)) {
       console.warn('[products.js] placement PLACES me nahi mila (heading nahi aayegi) ->', p.name, pl);
     }
   });
@@ -221,7 +261,50 @@ const add = (p) => {
 };
 
 // Kisi bhi page ke liye: productsFor('home'), productsFor('bags'), productsFor('shop-all') waghera
+// (sirf us exact placement ke products: 'bags' me 'bags-slide-1' wale nahi aate)
 export const productsFor = (place) => products.filter((p) => p.placements?.includes(place));
+
+// ----------------------------------------------------------------------------
+//  sectionsFor('bags')  ->  page ka poora layout (grid + slider mix)
+//  [ {type:'grid', items}, {type:'slider', key:'bags-slide-1', heading, items}, ... ]
+//  Order: 15 grid, Slide 1, 10 grid, Slide 2, 10 grid, Slide 3 ...
+//  Agar grid ke products khatam ho jayen to bache hue slides end me aa jate hain.
+// ----------------------------------------------------------------------------
+export const sectionsFor = (base) => {
+  const grid = productsFor(base);
+
+  // is page ke saare slide keys (products me jo bhi -slide-N likha hai), number ke hisaab se
+  const slideNums = new Set();
+  products.forEach((p) =>
+    p.placements.forEach((pl) => {
+      const m = SLIDE_RE.exec(pl);
+      if (m && m[1] === base) slideNums.add(Number(m[2]));
+    })
+  );
+  const slides = [...slideNums]
+    .sort((a, b) => a - b)
+    .map((n) => {
+      const key = `${base}-slide-${n}`;
+      return { type: 'slider', key, heading: headingFor(key), items: productsFor(key) };
+    })
+    .filter((s) => s.items.length > 0);
+
+  const out = [];
+  let gi = 0, si = 0, first = true;
+  while (gi < grid.length || si < slides.length) {
+    const size = first ? GRID_FIRST : GRID_NEXT;
+    first = false;
+    if (gi < grid.length) {
+      out.push({ type: 'grid', items: grid.slice(gi, gi + size) });
+      gi += size;
+    }
+    if (si < slides.length) {
+      out.push(slides[si]);
+      si++;
+    }
+  }
+  return out;
+};
 
 // Slug se product (details page ke liye)
 export const productBySlug = (slug) => products.find((p) => p.slug === slug);
@@ -251,7 +334,7 @@ const STOCK = { 'Classic Black': 6, 'Warm Beige': 7 };
 
 // ############################################################################
 //  HOME PAGE  >  TOP BANNER KE NEECHE  >  heading: "Discover the Collection"
-//  placements: ['home-top']
+//  placements: ['home-top']   (slider: 'home-top-slide-1', 'home-top-slide-2')
 // ############################################################################
 
 add({ id: 'PROD_001', name: 'Two-Tone Structured Tote', price: 110, delivery: { min: 1, max: 2 }, oldPrice: 160, offer2: 215, offer3: 320, stock: { 'Beige Brown': 5, 'Beige Pink': 5 }, colorImages: { 'Beige Brown': '/tonebag (3).jpg', 'Beige Pink': '/tonebag (4).jpg' }, images: ['/products/nw (2).jpg', '/tonebag (3).jpg', '/tonebag (1).jpg', '/tonebag (2).jpg', '/tonebag (4).jpg', '/tonebag (5).jpg'], placements: ['shop-all', 'home-top'], overview: 'A stylish blend of modern elegance and everyday utility. Crafted from high-quality synthetic leather with a two-tone panel design and soft pom-pom charm, this structured shoulder tote is ideal for office, shopping, travel, and daily outings.', highlights: ['Two-Tone Panel Design: Contrasting panels with a minimal, elegant finish suitable for all outfits.', 'Material & Build: Crafted from high-quality synthetic leather with durable stitching and a structured shape.', 'Comfort & Closure: Dual long shoulder handles for easy carrying with a spacious open-top interior for daily essentials.', 'Signature Charm: Includes a soft pom-pom charm accessory for a chic, trendy touch.'], why: 'Gives you the polished look and spacious organization needed for office, travel, and daily use without feeling bulky or plain.' });
@@ -265,6 +348,7 @@ add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, delivery
 
 // ############################################################################
 //  HOME PAGE  >  HOME-TOP KE NEECHE  >  placements: ['home-2']
+//  (slider: 'home-2-slide-1')
 //  (naya product yahan paste karo)
 // ############################################################################
 
@@ -272,6 +356,7 @@ add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, delivery
 
 // ############################################################################
 //  HOME PAGE  >  MUSFIRAS CHOICE KE NEECHE  >  placements: ['home']
+//  (slider: 'home-slide-1')
 //  (naya product yahan paste karo)
 // ############################################################################
 
@@ -279,6 +364,7 @@ add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, delivery
 
 // ############################################################################
 //  BAGS & CARRYING PAGE  >  heading: "Bags & Carrying"  >  placements: ['bags']
+//  Slider: 'bags-slide-1', 'bags-slide-2', 'bags-slide-3'
 //  (naya product yahan paste karo)
 // ############################################################################
 
@@ -286,6 +372,7 @@ add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, delivery
 
 // ############################################################################
 //  FASHION & ACCESSORIES PAGE  >  placements: ['fashion']
+//  Slider: 'fashion-slide-1', 'fashion-slide-2'
 //  (naya product yahan paste karo)
 // ############################################################################
 
@@ -293,6 +380,7 @@ add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, delivery
 
 // ############################################################################
 //  MUSFIRA'S CHOICE PAGE  >  placements: ['choice']
+//  Slider: 'choice-slide-1', 'choice-slide-2'
 //  (naya product yahan paste karo)
 // ############################################################################
 
@@ -306,6 +394,8 @@ add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, delivery
 //    1. Neeche wali line copy karo, "// " hatao.
 //    2. Bharo (id, name, price, stock zaroori hain, baqi optional).
 //    3. placements me wo naam likho jahan product dikhana hai:
+//
+//       GRID (seedhi listing):
 //         'home-top'  = Home: top banner ke neeche   ("Discover the Collection")
 //         'home-2'    = Home: home-top ke neeche
 //         'home'      = Home: MusfirasChoice ke neeche
@@ -313,10 +403,24 @@ add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, delivery
 //         'bags'      = Bags & Carrying page
 //         'fashion'   = Fashion & Accessories page
 //         'choice'    = Musfira's Choice page
+//
+//       SLIDE (scroll slider, grid ke beech me):
+//         'bags-slide-1'  = Bags page ka 1st slider
+//         'bags-slide-2'  = Bags page ka 2nd slider
+//         'bags-slide-3'  = Bags page ka 3rd slider
+//         'fashion-slide-1', 'fashion-slide-2'
+//         'choice-slide-1', 'choice-slide-2'
+//         'shop-all-slide-1', 'shop-all-slide-2'
+//         'home-top-slide-1', 'home-top-slide-2', 'home-2-slide-1', 'home-slide-1'
+//
 //       Ek se zyada jagah chahiye to: placements: ['shop-all', 'bags']
+//       Sirf slider me dikhana ho to: placements: ['bags-slide-1']
+//       Grid + slider dono: placements: ['bags', 'bags-slide-1']
+//
 //    4. Upar wale sahi HEADING BLOCK ke andar paste karo.
 //
 //  Heading badalni ho to upar PLACES me us placement ki heading badlo.
+//  Naya slide (jaise 'bags-slide-4') chahiye to PLACES me ek line add karo.
 //
 //  ZAROORI: id, name, price, stock
 //  delivery: { min: 2, max: 4 } = 2 se 4 working days (na likho to 1-3).

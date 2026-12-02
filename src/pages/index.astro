@@ -5,34 +5,27 @@ import EliteDivider from '../components/EliteDivider.astro';
 import MusfirasChoice from '../components/MusfirasChoice.astro';
 import MusfirasChoiceBanner from '../components/MusfirasChoiceBanner.astro';
 import ProductCard from '../components/ProductCard.astro';
+import ProductSections from '../components/ProductSections.astro';
 import FilterBar from '../components/FilterBar.astro';
-import { productsFor, headingFor, filterMeta, CHECKOUT_URL, products } from '../data/products.js';
+import { filterMeta, baseOf, CHECKOUT_URL, products } from '../data/products.js';
 
 // ---------------------------------------------------------------------
 //  HOME PAGE PLACEMENTS (products.js me placements: [...] me ye likho)
-//    'home-top' = top banner ke neeche (jahan pehle clickable banner tha)
-//    'home-2'   = 'home-top' ke neeche (MusfirasChoice se pehle)
-//    'home'     = MusfirasChoice ke neeche (pehle jaisa, koi change nahi)
+//    'home-top' = top banner ke neeche            (slider: 'home-top-slide-1', 2 ...)
+//    'home-2'   = 'home-top' ke neeche            (slider: 'home-2-slide-1' ...)
+//    'home'     = MusfirasChoice ke neeche        (slider: 'home-slide-1' ...)
+//  Headings aur slider ka layout products.js se aata hai (yahan kuch badalna nahi).
 // ---------------------------------------------------------------------
-//  Headings products.js ke PLACES se aati hain (yahan kuch badalna nahi).
-//  Heading badalni ho to products.js me PLACES ke andar badlo.
-const HOME_TOP_TITLE = headingFor('home-top');
-const HOME_2_TITLE = headingFor('home-2');
-const HOME_TITLE = headingFor('home');
-
-const homeTop = productsFor('home-top');
-const homeSecond = productsFor('home-2');
-const homeProducts = productsFor('home');
 
 // ---------------------------------------------------------------------
 //  SMART FILTER: wo products jo home par nahi hain (bags, fashion, choice,
 //  shop-all waghera). Ye section normally chhupa rehta hai, aur sirf tab
-//  khulta hai jab user koi filter lagaye. Is se filter pori site ke
-//  products par chalta hai, home par rehte hue.
+//  khulta hai jab user koi filter lagaye.
+//  (baseOf se slide placements bhi home ke hi maane jate hain)
 // ---------------------------------------------------------------------
 const HOME_KEYS = ['home-top', 'home-2', 'home'];
 const extraProducts = products.filter(
-  (p) => !p.placements.some((pl) => HOME_KEYS.includes(pl))
+  (p) => !p.placements.some((pl) => HOME_KEYS.includes(baseOf(pl)))
 );
 ---
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -67,42 +60,6 @@ const extraProducts = products.filter(
     padding-bottom:0 !important;
   }
 
-  /* ---------- HOME SECTIONS ---------- */
-  .m-home-sec{
-    display:block;
-    width:100%;
-    clear:both;
-    background:#ffffff;
-    margin:0;
-    padding:0;
-    position:relative;
-    z-index:2;
-  }
-
-  /* Heading ka upar ka gap chhota */
-  .m-home-head{
-    text-align:center;
-    padding:clamp(6px, 1.5vw, 14px) 16px clamp(6px, 1.2vw, 12px);
-    background:#ffffff;
-  }
-  .m-home-title{
-    font-family:'Bodoni Moda',Georgia,serif;
-    font-size:clamp(22px, 3.2vw, 28px);
-    font-weight:900;
-    color:var(--heading-maroon);
-    line-height:1.2;
-    margin:0;
-  }
-  .m-home-rule{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:10px;
-    margin-top:6px;
-  }
-  .m-home-rule span{display:block;width:35px;height:1px;background:var(--pink);opacity:.4;}
-  .m-home-rule i{color:var(--pink);font-size:8px;font-style:normal;font-weight:bold;}
-
   /* Heading ke neeche products grid ka extra top space */
   .m-home-sec .m-super-grid{
     margin-top:0 !important;
@@ -112,14 +69,14 @@ const extraProducts = products.filter(
   /* Desktop: gap aur kam (number bara karo = gap aur kam, chhota karo = gap thora zyada) */
   @media (min-width: 601px){
     .m-top-wrap + .m-home-sec{margin-top:0;}
-    .m-home-head{padding:32px 16px 10px;}
+    .m-home-sec .m-home-head{padding:32px 16px 10px;}
     .m-home-sec .m-super-grid{padding-top:6px !important;}
   }
 
   /* Mobile: gap thora khula */
   @media (max-width: 600px){
-    .m-home-head{padding:22px 12px 12px;}
-    .m-home-rule{margin-top:6px;}
+    .m-home-sec .m-home-head{padding:22px 12px 12px;}
+    .m-home-sec .m-home-rule{margin-top:6px;}
     .m-home-sec .m-super-grid{padding-top:14px !important;}
   }
 </style>
@@ -134,63 +91,16 @@ const extraProducts = products.filter(
   {/* FILTER BAR: banner ke neeche, products se pehle */}
   <FilterBar />
 
-  {/* TOP BANNER KE NEECHE: placements 'home-top' wale products */}
-  {homeTop.length > 0 && (
-    <section class="m-home-sec">
-      {HOME_TOP_TITLE && (
-        <div class="m-home-head">
-          <h2 class="m-home-title">{HOME_TOP_TITLE}</h2>
-          <div class="m-home-rule"><span></span><i>&#9670;</i><span></span></div>
-        </div>
-      )}
-      <div class="m-super-grid">
-        {homeTop.map((p) => (
-          <div class="m-fitem" data-f={JSON.stringify(filterMeta(p))}>
-            <ProductCard p={p} checkoutUrl={CHECKOUT_URL} />
-          </div>
-        ))}
-      </div>
-    </section>
-  )}
+  {/* TOP BANNER KE NEECHE: 'home-top' grid + 'home-top-slide-N' sliders */}
+  <ProductSections place="home-top" />
 
-  {/* USKE NEECHE: placements 'home-2' wale products */}
-  {homeSecond.length > 0 && (
-    <section class="m-home-sec">
-      {HOME_2_TITLE && (
-        <div class="m-home-head">
-          <h2 class="m-home-title">{HOME_2_TITLE}</h2>
-          <div class="m-home-rule"><span></span><i>&#9670;</i><span></span></div>
-        </div>
-      )}
-      <div class="m-super-grid">
-        {homeSecond.map((p) => (
-          <div class="m-fitem" data-f={JSON.stringify(filterMeta(p))}>
-            <ProductCard p={p} checkoutUrl={CHECKOUT_URL} />
-          </div>
-        ))}
-      </div>
-    </section>
-  )}
+  {/* USKE NEECHE: 'home-2' grid + 'home-2-slide-N' sliders */}
+  <ProductSections place="home-2" />
 
   <MusfirasChoice />
 
-  {homeProducts.length > 0 && (
-    <section class="m-home-sec">
-      {HOME_TITLE && (
-        <div class="m-home-head">
-          <h2 class="m-home-title">{HOME_TITLE}</h2>
-          <div class="m-home-rule"><span></span><i>&#9670;</i><span></span></div>
-        </div>
-      )}
-      <div class="m-super-grid">
-        {homeProducts.map((p) => (
-          <div class="m-fitem" data-f={JSON.stringify(filterMeta(p))}>
-            <ProductCard p={p} checkoutUrl={CHECKOUT_URL} />
-          </div>
-        ))}
-      </div>
-    </section>
-  )}
+  {/* MUSFIRAS CHOICE KE NEECHE: 'home' grid + 'home-slide-N' sliders */}
+  <ProductSections place="home" />
 
   {/* SMART FILTER: baqi pori site ke products. Normally chhupa, filter lagne par khulta hai */}
   {extraProducts.length > 0 && (

@@ -34,6 +34,18 @@ const SHIP_LINE = `Free UAE delivery · Estimated ${p.deliveryText || '1–3 wor
                 <img src={src} alt={`${p.name} ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
               ))}
             </div>
+
+            {many && (
+              <button type="button" class="m-img-arrow m-img-prev m-img-hide" aria-label="Previous photo">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+              </button>
+            )}
+            {many && (
+              <button type="button" class="m-img-arrow m-img-next" aria-label="Next photo">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+            )}
+
             <!-- zaroori: script setupDots() isay dhundti hai, is liye rakha hai (CSS se chhupa hua) -->
             <div class="m-dots-wrapper"></div>
           </div>
@@ -101,7 +113,9 @@ const SHIP_LINE = `Free UAE delivery · Estimated ${p.deliveryText || '1–3 wor
 
 <style is:global>
 /* =====================================================
-   PRODUCT PAGE UPDATE v19
+   PRODUCT PAGE UPDATE v20
+   - Main photo ke dono taraf arrows (thumbnail wale style), start/end par hide
+   - Thumbnail / arrow se photo hamesha poori ek baar mein aati hai (gap/padding zero + snap)
    - Color select karne par us color ki photo slider mein aati hai (script mein)
    - Note ("Colors & size may vary"): text/layout overrides nahi, sirf border + shadow
    - Note ke neeche chhoti soft delivery line (SHIP_LINE)
@@ -147,6 +161,7 @@ body:has(.m-master-box),
 }
 .m-master-box .m-slider-container {
   border-radius: 0 !important;
+  position: relative !important; /* arrows isi ke andar rakhe hain */
 }
 .m-master-box .m-track img {
   border: 0 !important;
@@ -154,6 +169,77 @@ body:has(.m-master-box),
   box-shadow: none !important;
   background: #ffffff !important;
 }
+
+/* 0b-2) PHOTO TRACK: har photo EXACT poori width, beech mein gap/padding nahi.
+         Isi se thumbnail / arrow dabane par photo adhi nahi aati, pori ek baar mein aati hai. */
+.m-master-box .m-track {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scroll-snap-type: x mandatory !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.m-master-box .m-track::-webkit-scrollbar { display: none; }
+.m-master-box .m-track img {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  scroll-snap-align: start !important;
+  scroll-snap-stop: always;
+  object-fit: contain;
+}
+
+/* 0b-3) PHOTO ARROWS: thumbnail wale style (gol, white, pink border, pink arrow, hover par pink fill).
+         Image ke kinaron se thora andar, taake image na dabe aur wahan se bhi pic change ho sake.
+         Doori badalni ho to --m-arr-gap aur --m-arr-size badlo. */
+.m-master-box { --m-arr-size: 34px; --m-arr-gap: 8px; }
+@media (max-width: 480px) { .m-master-box { --m-arr-size: 30px; --m-arr-gap: 5px; } }
+
+.m-master-box .m-img-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  z-index: 6;
+  width: var(--m-arr-size); height: var(--m-arr-size);
+  padding: 0; margin: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #ffffff;
+  border: 1.5px solid #e6007e;
+  border-radius: 50%;
+  color: #e6007e;
+  box-shadow: 0 3px 8px -2px rgba(230, 0, 126, .35), var(--m-float-sm);
+  cursor: pointer;
+  opacity: 1;
+  transition: background .22s ease, color .22s ease, border-color .22s ease, opacity .22s ease, transform .22s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.m-master-box .m-img-prev { left: var(--m-arr-gap); }
+.m-master-box .m-img-next { right: var(--m-arr-gap); }
+.m-master-box .m-img-arrow svg {
+  width: 16px; height: 16px;
+  stroke: currentColor; stroke-width: 2.6; fill: none;
+  stroke-linecap: round; stroke-linejoin: round;
+  pointer-events: none;
+}
+@media (max-width: 480px) { .m-master-box .m-img-arrow svg { width: 14px; height: 14px; } }
+.m-master-box .m-img-arrow:active {
+  background: #e6007e; color: #ffffff; border-color: #e6007e;
+}
+@media (hover: hover) and (pointer: fine) {
+  .m-master-box .m-img-arrow:hover {
+    background: #e6007e; color: #ffffff; border-color: #e6007e;
+    transform: translateY(-50%) scale(1.08);
+  }
+}
+/* pehli photo par left arrow, aakhri par right arrow chhup jata hai */
+.m-master-box .m-img-arrow.m-img-hide { opacity: 0; pointer-events: none; }
 
 /* 0c) POORE CARD KI BORDER / SHADOW KHATAM: ab kuch dabbe jaisa nahi, seedha pure white page.
        (Neeche ke 3 icons, color / qty / add color / plus-minus ke boxes SAME hain, unhe nahi chheda) */
@@ -668,15 +754,53 @@ body:has(.m-master-box),
   var colorIndex = {};
   try { colorIndex = JSON.parse(root.getAttribute('data-colorindex') || '{}') || {}; } catch (e) { colorIndex = {}; }
 
-  /* ================= THUMBNAILS ================= */
+  /* ================= PHOTO SLIDER: thumbnails + arrows ================= */
   var track = root.querySelector('.m-track');
   var strip = root.querySelector('.m-thumbs');
   var wrap = root.querySelector('.m-thumbs-wrap');
   var next = root.querySelector('.m-thumbs-next');
+  var arrPrev = root.querySelector('.m-img-prev');
+  var arrNext = root.querySelector('.m-img-next');
   var go = null;
-  if (track && strip) {
-    var items = [].slice.call(strip.querySelectorAll('.m-thumb'));
+
+  if (track) {
+    var imgs = [].slice.call(track.querySelectorAll('img'));
+    var total = imgs.length;
+    var items = strip ? [].slice.call(strip.querySelectorAll('.m-thumb')) : [];
     var cur0 = 0;
+
+    /* photo slider ke arrows: pehli photo par left hide, aakhri par right hide */
+    var updateArrows = function (i) {
+      if (arrPrev) arrPrev.classList.toggle('m-img-hide', i <= 0);
+      if (arrNext) arrNext.classList.toggle('m-img-hide', i >= total - 1);
+    };
+
+    /* thumbnail ko highlight karo aur strip mein dikhao */
+    var mark = function (i) {
+      cur0 = i;
+      updateArrows(i);
+      if (!strip) return;
+      items.forEach(function (el, k) { el.classList.toggle('is-on', k === i); });
+      var el = items[i];
+      if (!el) return;
+      var l = el.offsetLeft;
+      if (l < strip.scrollLeft || l + el.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+        strip.scrollTo({ left: Math.max(l - 2, 0), behavior: 'smooth' });
+      }
+    };
+
+    /* i-th photo par jao: EXACT poori photo (gap zero, har photo = track ki poori width) */
+    go = function (i) {
+      if (i < 0) i = 0;
+      if (i > total - 1) i = total - 1;
+      track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
+      mark(i);
+    };
+
+    if (arrPrev) arrPrev.addEventListener('click', function () { go(cur0 - 1); });
+    if (arrNext) arrNext.addEventListener('click', function () { go(cur0 + 1); });
+
+    items.forEach(function (el, i) { el.addEventListener('click', function () { go(i); }); });
 
     /* lazy thumbnails: photo load ho jaye to placeholder band (is-ready) */
     items.forEach(function (el) {
@@ -703,30 +827,14 @@ body:has(.m-master-box),
       else setTimeout(warm, 800);
     });
 
-    /* arrow sirf tab, jab thumbnails wrap ki poori chauraai mein na samayen */
+    /* thumbnails ka arrow sirf tab, jab thumbnails wrap ki poori chauraai mein na samayen */
     var checkArrow = function () {
-      if (!wrap) return;
+      if (!wrap || !strip) return;
       var room = wrap.clientWidth - 4;
       wrap.classList.toggle('has-more', strip.scrollWidth > room + 2);
     };
 
-    var mark = function (i) {
-      cur0 = i;
-      items.forEach(function (el, k) { el.classList.toggle('is-on', k === i); });
-      var el = items[i];
-      if (!el) return;
-      var l = el.offsetLeft;
-      if (l < strip.scrollLeft || l + el.offsetWidth > strip.scrollLeft + strip.clientWidth) {
-        strip.scrollTo({ left: Math.max(l - 2, 0), behavior: 'smooth' });
-      }
-    };
-    go = function (i) {
-      track.scrollTo({ left: i * track.clientWidth, behavior: 'smooth' });
-      mark(i);
-    };
-    items.forEach(function (el, i) { el.addEventListener('click', function () { go(i); }); });
-
-    if (next) {
+    if (next && strip) {
       next.addEventListener('click', function () {
         var atEnd = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4;
         if (atEnd) { strip.scrollTo({ left: 0, behavior: 'smooth' }); go(0); }
@@ -734,19 +842,26 @@ body:has(.m-master-box),
       });
     }
 
+    /* swipe / scroll karne par thumbnail aur arrows update */
     var tmr;
     track.addEventListener('scroll', function () {
       clearTimeout(tmr);
       tmr = setTimeout(function () {
         var i = Math.round(track.scrollLeft / (track.clientWidth || 1));
-        if (i !== cur0 && items[i]) mark(i);
+        if (i !== cur0 && i >= 0 && i < total) mark(i);
       }, 80);
     }, { passive: true });
 
+    /* resize / rotate par current photo wapas exact jagah par (adhi na rahe) */
+    var fixPos = function () {
+      track.scrollTo({ left: cur0 * track.clientWidth, behavior: 'auto' });
+    };
+    window.addEventListener('resize', function () { checkArrow(); fixPos(); });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { checkArrow(); fixPos(); }, 250); });
+
+    updateArrows(0);
     checkArrow();
     window.addEventListener('load', function () { checkArrow(); setTimeout(checkArrow, 400); });
-    window.addEventListener('resize', checkArrow);
-    window.addEventListener('orientationchange', function () { setTimeout(checkArrow, 250); });
   }
 
   /* color ki photo dikhao (agar us color ki photo di gayi hai) */

@@ -113,10 +113,10 @@ const SHIP_LINE = `Free UAE delivery · Estimated ${p.deliveryText || '1–3 wor
 
 <style is:global>
 /* =====================================================
-   PRODUCT PAGE UPDATE v22
-   - Photo ke dono taraf arrows ki ALAG jagah (gutter): arrow kabhi photo par nahi charhta,
-     photo bari ho ya choti, arrow photo ko tang nahi karta
-   - Arrows: grey shadow, ubhre hue, shadow phailti nahi
+   PRODUCT PAGE UPDATE v23
+   - Photo BARI: arrows ki jagah photo se nahi, page ke kinaron ki khali padding se li hai
+   - Arrow kabhi photo par nahi charhta; grey ubhra hua shadow (phailta nahi)
+   - Photo ki height screen ke 79% tak (bari screen par bhi screen se bahar nahi)
    - Thumbnail / arrow se photo hamesha poori ek baar mein aati hai (gap/padding zero + snap)
    - Color select karne par us color ki photo slider mein aati hai (script mein)
    - Note ("Colors & size may vary"): text/layout overrides nahi, sirf border + shadow
@@ -156,19 +156,27 @@ body:has(.m-master-box),
          --m-arr-size : arrow ka size
          --m-arr-gap  : arrow aur photo ke beech ki doori
          --m-arr-edge : arrow aur kinare ke beech ki jagah
-         --m-gut      : har taraf ki poori khali jagah (photo is se andar rehti hai) */
+         --m-gut      : har taraf ki poori jagah arrow ko chahiye
+         --m-pad      : page ki apni kinare wali khali jagah (.m-pop-box ki padding jaisi)
+         --m-ext      : itni jagah photo ke card ko kinaron mein (padding mein) phailne di jati hai,
+                        isi se photo chhoti nahi hoti. Photo sirf (gut - ext) kam hoti hai. */
 .m-master-box {
   --m-arr-size: 26px;
-  --m-arr-gap: 16px;
+  --m-arr-gap: 14px;
   --m-arr-edge: 4px;
   --m-gut: calc(var(--m-arr-size) + var(--m-arr-gap) + var(--m-arr-edge));
+  --m-pad: clamp(14px, 3.6vw, 44px);
+  --m-ext: calc(var(--m-pad) - 2px);
 }
 @media (max-width: 480px) {
   .m-master-box {
     --m-arr-size: 22px;
-    --m-arr-gap: 8px;
-    --m-arr-edge: 3px;
+    --m-arr-gap: 6px;
+    --m-arr-edge: 2px;
   }
+}
+@media (min-width: 975px) {
+  .m-master-box { --m-ext: 22px; }
 }
 
 /* 0b) PRODUCT PHOTO CARD: charon taraf ki pink line / shadow khatam.
@@ -184,14 +192,18 @@ body:has(.m-master-box),
   border-radius: 0 !important;
   position: relative !important; /* arrows isi ke andar rakhe hain */
   box-sizing: border-box !important;
-  /* dono taraf arrows ke liye alag jagah: photo is ke andar, arrow bahar */
+  /* dono taraf arrows ke liye jagah; card kinaron mein phailta hai, isliye photo bari rehti hai */
   padding-left: var(--m-gut) !important;
   padding-right: var(--m-gut) !important;
+  margin-left: calc(-1 * var(--m-ext)) !important;
+  margin-right: calc(-1 * var(--m-ext)) !important;
 }
 /* arrows na hon (sirf 1 photo) to gutter ki zaroorat nahi */
 .m-master-box .m-slider-container:not(:has(.m-img-arrow)) {
   padding-left: 0 !important;
   padding-right: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
 }
 .m-master-box .m-track img {
   border: 0 !important;
@@ -226,6 +238,10 @@ body:has(.m-master-box),
   scroll-snap-align: start !important;
   scroll-snap-stop: always;
   object-fit: contain;
+}
+/* Laptop / PC: photo ki height screen se bahar na jaye */
+@media (min-width: 975px) {
+  .m-master-box .m-track img { max-height: 79vh !important; }
 }
 
 /* 0b-3) PHOTO ARROWS: gol, white, pink border, pink arrow, GREY shadow (ubhra hua, phailta nahi).
@@ -341,9 +357,6 @@ body:has(.m-master-box),
 .m-thumbs-next svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .m-thumbs-next:active { background: #e6007e; color: #fff; border-color: #e6007e; }
 @media (hover: hover) and (pointer: fine) { .m-thumbs-next:hover { background: #e6007e; color: #fff; border-color: #e6007e; } }
-@media (min-width: 975px) {
-  .m-thumbs-wrap { max-width: min(100%, calc(79vh + 2 * var(--m-gut))); margin-left: auto; margin-right: auto; }
-}
 
 /* 3) BUNDLE OFFER: thora bara, pure white, dark border, tight shadow */
 .m-offer-box {
@@ -719,16 +732,6 @@ body:has(.m-master-box),
   }
 }
 
-/* Laptop / PC: photo ki height screen se bahar na jaye (column bara hone par bhi).
-   Arrows ki gutter ka hissa upar se joda hai, taake photo ka size wahi rahe. */
-@media (min-width: 975px) {
-  .m-page-mode .m-pop-left .m-slider-container {
-    max-width: min(100%, calc(79vh + 2 * var(--m-gut)));
-    margin-left: auto;
-    margin-right: auto;
-  }
-}
-
 /* 10) LAPTOP / PC / MOBILE KA "DESKTOP SITE" MODE (975px se upar): 2 columns, poori width use */
 @media (min-width: 975px) {
   .m-page-mode .m-pop-layout.m-pop-layout {
@@ -748,11 +751,6 @@ body:has(.m-master-box),
     margin-left: 0 !important;
     margin-right: 0 !important;
     box-sizing: border-box;
-  }
-  .m-page-mode .m-pop-left .m-slider-container {
-    max-width: min(100%, calc(79vh + 2 * var(--m-gut)));
-    margin-left: auto;
-    margin-right: auto;
   }
 }
 </style>

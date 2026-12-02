@@ -31,7 +31,9 @@ const sections = sectionsFor(place);
         <div class="m-slider-block" data-slide={sec.key}>
           {sec.heading && <h3 class="m-slider-title">{sec.heading}</h3>}
           <div class="m-slider-wrap">
-            <button type="button" class="m-slider-arrow m-prev" aria-label="Previous">&#8249;</button>
+            <button type="button" class="m-slider-arrow m-prev" aria-label="Previous products">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 5 8 12 15 19"></polyline></svg>
+            </button>
             <div class="m-slider-track">
               {sec.items.map((p) => (
                 <div class="m-slide-item m-fitem" data-f={JSON.stringify(filterMeta(p))}>
@@ -39,7 +41,9 @@ const sections = sectionsFor(place);
                 </div>
               ))}
             </div>
-            <button type="button" class="m-slider-arrow m-next" aria-label="Next">&#8250;</button>
+            <button type="button" class="m-slider-arrow m-next" aria-label="Next products">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"></polyline></svg>
+            </button>
           </div>
         </div>
       )
@@ -89,32 +93,68 @@ const sections = sectionsFor(place);
   @media (min-width:601px){ .m-slide-item{flex-basis:calc(25% - 9px);} }
   @media (min-width:1000px){ .m-slide-item{flex-basis:calc(20% - 10px);} }
 
-  /* Arrows: sirf desktop par */
+  /* ---------- ARROWS (thumbnail wale style: gol, pink border, pink arrow) ---------- */
   .m-slider-arrow{
-    display:none;
     position:absolute;
-    top:40%;
+    top:38%;
+    transform:translateY(-50%);
     z-index:5;
-    width:38px;height:38px;
-    border:none;border-radius:50%;
+    width:34px;height:34px;
+    padding:0;
+    display:flex;align-items:center;justify-content:center;
+    border:1.5px solid var(--pink,#e6007e);
+    border-radius:50%;
     background:#ffffff;
     color:var(--pink,#e6007e);
-    font-size:26px;line-height:1;
-    box-shadow:0 2px 10px rgba(0,0,0,.18);
+    box-shadow:0 2px 8px rgba(230,0,126,.22);
     cursor:pointer;
+    opacity:1;
+    transition:background .2s, color .2s, opacity .2s, transform .2s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .m-slider-arrow:hover{
+    background:var(--pink,#e6007e);
+    color:#ffffff;
+    transform:translateY(-50%) scale(1.08);
   }
   .m-slider-arrow.m-prev{left:6px;}
   .m-slider-arrow.m-next{right:6px;}
-  @media (min-width:601px){ .m-slider-arrow{display:block;} }
+  /* Start/end par ya scroll ki zaroorat na ho to arrow chhup jata hai */
+  .m-slider-arrow.m-hide{opacity:0;pointer-events:none;}
+
+  @media (max-width:600px){
+    .m-slider-arrow{width:28px;height:28px;}
+    .m-slider-arrow svg{width:14px;height:14px;}
+    .m-slider-arrow.m-prev{left:4px;}
+    .m-slider-arrow.m-next{right:4px;}
+  }
 </style>
 
 <script>
-  // Arrows se slider scroll
-  document.querySelectorAll('.m-slider-wrap').forEach((wrap) => {
-    const track = wrap.querySelector('.m-slider-track');
-    if (!track) return;
+  // Arrows se slider scroll + start/end par arrow hide
+  document.querySelectorAll<HTMLElement>('.m-slider-wrap').forEach((wrap) => {
+    const track = wrap.querySelector<HTMLElement>('.m-slider-track');
+    const prev = wrap.querySelector<HTMLElement>('.m-prev');
+    const next = wrap.querySelector<HTMLElement>('.m-next');
+    if (!track || !prev || !next) return;
+
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      if (max <= 4) {
+        prev.classList.add('m-hide');
+        next.classList.add('m-hide');
+        return;
+      }
+      prev.classList.toggle('m-hide', track.scrollLeft <= 4);
+      next.classList.toggle('m-hide', track.scrollLeft >= max - 4);
+    };
+
     const step = () => track.clientWidth * 0.8;
-    wrap.querySelector('.m-prev')?.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
-    wrap.querySelector('.m-next')?.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    window.addEventListener('load', update);
+    update();
   });
 </script>

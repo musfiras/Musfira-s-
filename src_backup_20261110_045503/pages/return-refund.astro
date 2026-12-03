@@ -18,9 +18,9 @@ import { site } from '../config/site.js';
           <p>Wrong or damaged item? We make it right, at our cost.</p>
         </div>
         <div class="mfs-rr-card">
-          <div class="mfs-rr-num">5-7</div>
-          <div class="mfs-rr-label">Working Days to Refund</div>
-          <p>After your returned item reaches us and is checked.</p>
+          <div class="mfs-rr-num">7</div>
+          <div class="mfs-rr-label">Working Days Max to Refund</div>
+          <p>Counted after your returned item reaches us and is checked.</p>
         </div>
       </div>
 
@@ -30,7 +30,7 @@ import { site } from '../config/site.js';
         <li>The item must be unused, in its original condition and packaging.</li>
         <li>Wrong, damaged or faulty item? Tell us within 48 hours and we will fix it at <span class="mfs-elite-text">no cost to you</span>.</li>
         <li>You can choose a refund, an exchange, or store credit.</li>
-        <li>Refunds are processed within 5 to 7 working days after we receive and check your return.</li>
+        <li>Refunds are processed within <span class="mfs-elite-text">7 working days</span> after we receive and check your return.</li>
       </ul>
 
       <h3 class="mfs-sub">Who Can Return an Item</h3>
@@ -95,7 +95,7 @@ import { site } from '../config/site.js';
         <li><strong>Store credit</strong> to use on your next <span class="mfs-brand">Musfira's</span> order.</li>
         <li><strong>Exchange</strong> for another item from our collection.</li>
       </ul>
-      <p>Refunds are processed within <span class="mfs-elite-text">5 to 7 working days</span> after we receive and check your returned item. We will message you as soon as it is done. Your bank may take a little extra time to show the amount.</p>
+      <p>Refunds are processed within <span class="mfs-elite-text">7 working days</span> after we receive and check your returned item. We will message you as soon as it is done. Your bank may take a little extra time to show the amount.</p>
 
       <h3 class="mfs-sub">Items We Cannot Take Back</h3>
       <p>To keep every customer safe and every product fresh, a few things cannot be returned:</p>
@@ -111,7 +111,7 @@ import { site } from '../config/site.js';
       <p>Changed your mind before your parcel arrives? Message us as soon as possible. If your order has not been dispatched yet, we will cancel it at no charge. If it is already with the courier, you can refuse it at the door, or return it to us under the 30-day policy once delivered.</p>
 
       <h3 class="mfs-sub">Need Help With a Return?</h3>
-      <p>Our team is happy to help. Reach us through our Contact page, by email at <a href={`mailto:${site.email}`} class="mfs-email">{site.email}</a>, or on WhatsApp at <a href={`https://wa.me/${site.whatsapp.number}`} class="mfs-email" target="_blank" rel="noopener">{site.whatsapp.display}</a>. Please keep your order details ready so we can help you faster.</p>
+      <p>Our team is happy to help. Tap the <strong>Need Help</strong> button at the bottom of the page to chat with us, reach us through our Contact page, or write to <a href={`mailto:${site.email}`} class="mfs-email">{site.email}</a>. Please keep your order details ready so we can help you faster.</p>
 
       <h3 class="mfs-sub">Changes to This Policy</h3>
       <p>We may update this Return &amp; Refund Policy from time to time. The policy that applies to your order is the one shown on this page at the time you placed it.</p>
@@ -121,11 +121,10 @@ import { site } from '../config/site.js';
 
       <p class="mfs-sign"><span class="mfs-brand">&#8212; Musfira's</span> &nbsp;|&nbsp; <span class="mfs-brand">Made to adore</span></p>
 
-      <div class="mfs-disclosure">Return within 30 days of delivery. Items must be unused and in original packaging. Refunds are processed within 5 to 7 working days after your return is checked.</div>
+      <div class="mfs-disclosure">Return within 30 days of delivery. Items must be unused and in original packaging. Refunds are processed within 7 working days after your return is checked.</div>
 </InfoPage>
 
 <style is:global>
-  /* ---------- Return & Refund page extras (privacy page jaisi hi colours) ---------- */
   .mfs-rr-cards{
     display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
     margin:26px 0 8px;
@@ -139,7 +138,7 @@ import { site } from '../config/site.js';
   }
   .mfs-rr-card p{margin:6px 0 0;font-size:12.5px;line-height:1.55;color:#6b6b6b;}
   .mfs-rr-num{
-    font-family:'Bodoni Moda',serif;font-size:38px;font-weight:700;line-height:1;
+    font-family:'Bodoni Moda',serif;font-size:38px;font-weight:700;line-height:1.1;
     background:linear-gradient(135deg,var(--mfs-maroon,#a3301f),var(--mfs-pink,#e6007e));
     -webkit-background-clip:text;background-clip:text;color:transparent;
   }

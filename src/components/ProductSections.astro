@@ -113,13 +113,15 @@ const sections = sectionsFor(place);
     min-width:0 !important;
   }
 
-  /* ---------- HINT: products halka sa left-right hilte hain (slide ka ishara) ----------
+  /* ---------- HINT: products halka sa hilte hain (slide ka ishara) ----------
      Sirf tab jab slider sach mein slide hota ho, screen par ho, aur customer ne
      abhi chhua na ho. Chhoote hi band ho jata hai. */
+  /* Sirf DAYEN taraf hilta hai (left nahi), taake teesra card kabhi right se jhankta na dikhe.
+     Khali jagah left ki padding mein hoti hai, is liye koi card kata hua nahi lagta. */
   @keyframes mSlideNudge{
     0%, 58%, 100% { transform:translateX(0); }
-    72%           { transform:translateX(-10px); }
-    86%           { transform:translateX(4px); }
+    70%           { transform:translateX(8px); }
+    84%           { transform:translateX(0); }
   }
   .m-slider-wrap.m-can-slide.m-inview:not(.m-touched) .m-slider-track > .m-slide-item{
     animation:mSlideNudge 3.4s ease-in-out infinite;

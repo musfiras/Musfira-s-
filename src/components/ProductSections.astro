@@ -60,40 +60,75 @@ const sections = sectionsFor(place);
   .m-home-rule span{display:block;width:35px;height:1px;background:var(--pink,#e6007e);opacity:.4;}
   .m-home-rule i{color:var(--pink,#e6007e);font-size:8px;font-style:normal;font-weight:bold;}
 
-  /* ---------- SLIDER ---------- */
+  /* ---------- SLIDER: grid jaisa look, pura white background ----------
+     --per : ek waqt mein kitne cards dikhein (mobile 2, baqi 4 = grid jaisa)
+     --gap : cards ke beech ki jagah                                          */
   .m-slider-block{
-    margin:18px 0 22px;
-    padding:14px 0 16px;
-    background:var(--soft-pink,rgba(230,0,126,0.06));
+    --gap:12px;
+    --per:2;
+    margin:6px 0 14px;
+    padding:4px 0 6px;
+    background:#ffffff;
   }
+  @media (min-width:601px){ .m-slider-block{ --per:4; } }
+
   .m-slider-title{
     font-family:'Bodoni Moda',Georgia,serif;
     font-size:clamp(18px,2.6vw,24px);
     font-weight:700;
     color:var(--heading-maroon,#9c2954);
     text-align:center;
-    margin:0 0 12px;
+    margin:0 0 8px;
   }
-  .m-slider-wrap{position:relative;}
+  .m-slider-wrap{position:relative;background:#ffffff;}
   .m-slider-track{
     display:flex;
-    gap:12px;
+    gap:var(--gap);
     overflow-x:auto;
     scroll-snap-type:x mandatory;
     -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
     scrollbar-width:none;
-    padding:2px 12px 6px;
+    /* neeche 26px: card ki hari "Buy 2 - Save" line kate nahi */
+    padding:2px 12px 26px;
+    background:#ffffff;
   }
   .m-slider-track::-webkit-scrollbar{display:none;}
-  .m-slide-item{
-    flex:0 0 46%;
-    min-width:0;
-    scroll-snap-align:start;
-  }
-  @media (min-width:601px){ .m-slide-item{flex-basis:calc(25% - 9px);} }
-  @media (min-width:1000px){ .m-slide-item{flex-basis:calc(20% - 10px);} }
 
-  /* ---------- ARROWS (thumbnail wale style: gol, pink border, pink arrow) ---------- */
+  /* Har card ki width = grid jitni (per ke hisaab se). !important isliye ke
+     baqi site ki CSS (.m-fitem / .m-item-wrapper) is ko na bigade. */
+  .m-slider-track > .m-slide-item.m-fitem{
+    flex:0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per)) !important;
+    width:calc((100% - (var(--per) - 1) * var(--gap)) / var(--per)) !important;
+    min-width:0 !important;
+    max-width:none !important;
+    scroll-snap-align:start;
+    display:block;
+    position:relative;
+  }
+  .m-slider-track > .m-slide-item .m-item-wrapper,
+  .m-slider-track > .m-slide-item .m-item{
+    width:100% !important;
+    max-width:100% !important;
+    min-width:0 !important;
+  }
+
+  /* ---------- HINT: products halka sa left-right hilte hain (slide ka ishara) ----------
+     Sirf tab jab slider sach mein slide hota ho, screen par ho, aur customer ne
+     abhi chhua na ho. Chhoote hi band ho jata hai. */
+  @keyframes mSlideNudge{
+    0%, 58%, 100% { transform:translateX(0); }
+    72%           { transform:translateX(-10px); }
+    86%           { transform:translateX(4px); }
+  }
+  .m-slider-wrap.m-can-slide.m-inview:not(.m-touched) .m-slider-track > .m-slide-item{
+    animation:mSlideNudge 3.4s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion:reduce){
+    .m-slider-wrap.m-can-slide .m-slider-track > .m-slide-item{ animation:none !important; }
+  }
+
+  /* ---------- ARROWS (gol, pink border, pink arrow) ---------- */
   .m-slider-arrow{
     position:absolute;
     top:38%;
@@ -131,16 +166,18 @@ const sections = sectionsFor(place);
 </style>
 
 <script>
-  // Arrows se slider scroll + start/end par arrow hide
   document.querySelectorAll<HTMLElement>('.m-slider-wrap').forEach((wrap) => {
     const track = wrap.querySelector<HTMLElement>('.m-slider-track');
     const prev = wrap.querySelector<HTMLElement>('.m-prev');
     const next = wrap.querySelector<HTMLElement>('.m-next');
     if (!track || !prev || !next) return;
 
+    // ---- Arrows: start/end par hide, slide na ho to dono hide ----
     const update = () => {
       const max = track.scrollWidth - track.clientWidth;
-      if (max <= 4) {
+      const can = max > 4;
+      wrap.classList.toggle('m-can-slide', can);
+      if (!can) {
         prev.classList.add('m-hide');
         next.classList.add('m-hide');
         return;
@@ -156,5 +193,42 @@ const sections = sectionsFor(place);
     window.addEventListener('resize', update);
     window.addEventListener('load', update);
     update();
+
+    // ---- Hint: sirf screen par dikhe tab hilao, chhoone par hamesha ke liye band ----
+    const touched = () => wrap.classList.add('m-touched');
+    ['pointerdown', 'touchstart', 'wheel'].forEach((ev) =>
+      track.addEventListener(ev, touched, { once: true, passive: true })
+    );
+    prev.addEventListener('click', touched, { once: true });
+    next.addEventListener('click', touched, { once: true });
+    track.addEventListener('scroll', () => { if (track.scrollLeft > 8) touched(); }, { passive: true });
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => wrap.classList.toggle('m-inview', en.isIntersecting));
+      }, { threshold: 0.35 });
+      io.observe(wrap);
+    } else {
+      wrap.classList.add('m-inview');
+    }
+
+    // ---- Click safety: card par tap/click = product page (drag/swipe par nahi) ----
+    let sx = 0, sy = 0, moved = false;
+    track.addEventListener('pointerdown', (e: PointerEvent) => { sx = e.clientX; sy = e.clientY; moved = false; }, { passive: true });
+    track.addEventListener('pointermove', (e: PointerEvent) => {
+      if (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8) moved = true;
+    }, { passive: true });
+    track.addEventListener('click', (e: MouseEvent) => {
+      if (moved) { moved = false; return; }
+      const t = e.target as HTMLElement | null;
+      if (!t || !t.closest) return;
+      if (t.closest('a, button')) return;
+      if (!t.closest('.m-main-card') && !t.closest('.m-card-offer')) return;
+      const box = t.closest<HTMLElement>('.m-master-box');
+      const href = box?.getAttribute('data-href');
+      if (!href) return;
+      sessionStorage.setItem('lastProduct', href);
+      location.href = href;
+    });
   });
 </script>

@@ -1,9 +1,10 @@
 ---
 // Footer.astro : Elite white footer + site map (white + maroon + pink)
-// Shop column site.collections se khud banta hai (jaise Header mein). Categories badlein to yahan kuch nahi badalna.
+// Shop column site.collections se khud banta hai. Naam ke aage peeche ke "-" footer mein hata diye jate hain.
 // :root variables aur .mfs-brand / .mfs-email global hain, kyunke baqi pages inhi ko use karte hain. Delete na karein.
 import { site } from '../config/site.js';
 const year = new Date().getFullYear();
+const clean = (s) => String(s || '').replace(/^[\s\-–—]+|[\s\-–—]+$/g, '').trim();
 ---
 <footer class="mfs-footer">
   <div class="mfs-footer-inner">
@@ -32,11 +33,10 @@ const year = new Date().getFullYear();
 
     <!-- SITE MAP -->
     <nav class="mfs-sitemap" aria-label="Site map">
-      <div class="mfs-col mfs-col-shop">
+      <div class="mfs-col">
         <div class="mfs-col-title">Shop</div>
         <div class="mfs-col-links">
-          {site.collections.map((c) => <a href={c.href} class="mfs-fl">{c.label}</a>)}
-          <a href="/store/" class="mfs-fl mfs-fl-all">Shop All &rarr;</a>
+          {site.collections.map((c) => <a href={c.href} class="mfs-fl">{clean(c.label)}</a>)}
         </div>
       </div>
 
@@ -46,7 +46,6 @@ const year = new Date().getFullYear();
           <a href="/return-refund" class="mfs-fl">Return &amp; Refund</a>
           <a href="/faqs" class="mfs-fl">FAQs</a>
           <a href="/contact" class="mfs-fl">Contact Us</a>
-          <a href="/reviews" class="mfs-fl">Customer Reviews</a>
         </div>
       </div>
 
@@ -133,7 +132,7 @@ const year = new Date().getFullYear();
 .mfs-divider{display:flex;align-items:center;justify-content:center;gap:10px;max-width:220px;margin:0 auto 14px;}
 .mfs-divider span{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--mfs-pink));}
 .mfs-divider span:last-child{background:linear-gradient(90deg,var(--mfs-pink),transparent);}
-.mfs-divider i{width:7px;height:7px;background:var(--mfs-maroon);transform:rotate(45deg);flex-shrink:0;}
+.mfs-divider i{width:7px;height:7px;background:var(--mfs-pink);transform:rotate(45deg);flex-shrink:0;}
 .mfs-footer-about{
   font-family:'Montserrat',sans-serif;font-size:12px;line-height:1.7;
   color:#7a7a7a;max-width:460px;margin:0 auto 24px;
@@ -156,8 +155,8 @@ const year = new Date().getFullYear();
 
 /* site map */
 .mfs-sitemap{
-  display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:28px;
-  max-width:820px;margin:0 auto 28px;text-align:left;
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;
+  max-width:760px;margin:0 auto 28px;text-align:left;
   padding:26px 0 6px;border-top:1px solid #f5eaf0;
 }
 .mfs-col{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;}
@@ -169,19 +168,18 @@ const year = new Date().getFullYear();
   content:"";position:absolute;left:0;bottom:0;width:30px;height:2px;
   background:linear-gradient(90deg,var(--mfs-maroon),var(--mfs-pink));border-radius:2px;
 }
-.mfs-col-links{display:flex;flex-direction:column;align-items:flex-start;gap:9px;}
-/* Shop column mein categories zyada hon to 2 lines mein bat jati hain */
-.mfs-col-shop .mfs-col-links{display:grid;grid-template-columns:repeat(2,auto);gap:9px 26px;justify-content:start;}
+.mfs-col-links{display:flex;flex-direction:column;align-items:flex-start;gap:10px;}
+
+/* text links: maroon, hover par pink + chhoti pink line */
 .mfs-fl{
-  font-family:'Montserrat',sans-serif;font-size:12px;font-weight:600;
-  color:#555;text-decoration:none;transition:color .2s, transform .2s;
+  font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;letter-spacing:.3px;
+  color:var(--mfs-maroon);text-decoration:none;white-space:nowrap;
+  background:linear-gradient(var(--mfs-pink),var(--mfs-pink)) 0 100% / 0 1.5px no-repeat;
+  padding-bottom:2px;
+  transition:color .25s ease, background-size .3s ease;
   -webkit-tap-highlight-color:transparent;
 }
-.mfs-fl:hover{color:var(--mfs-pink);transform:translateX(4px);}
-.mfs-fl-all{
-  grid-column:1 / -1;color:var(--mfs-maroon);font-weight:800;font-size:11px;
-  letter-spacing:.8px;text-transform:uppercase;margin-top:2px;
-}
+.mfs-fl:hover,.mfs-fl:active{color:var(--mfs-pink);background-size:100% 1.5px;}
 
 /* action buttons */
 .mfs-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:0 auto 20px;}
@@ -230,13 +228,12 @@ const year = new Date().getFullYear();
   .mfs-trust{grid-template-columns:1fr;gap:10px;max-width:420px;}
   .mfs-trust-item{justify-content:flex-start;padding:12px 16px;}
   .mfs-sitemap{grid-template-columns:1fr 1fr;gap:26px 20px;padding-top:22px;}
-  .mfs-col-shop{grid-column:1 / -1;}
-  .mfs-col-shop .mfs-col-links{grid-template-columns:repeat(3,auto);gap:10px 22px;}
+  .mfs-col:first-child{grid-column:1 / -1;}
+  .mfs-col:first-child .mfs-col-links{display:grid;grid-template-columns:repeat(2,auto);gap:10px 28px;justify-content:start;}
 }
 @media(max-width:480px){
   .mfs-footer-logo-img{width:clamp(100px,32vw,130px);}
   .mfs-footer-tag{font-size:14px;}
-  .mfs-col-shop .mfs-col-links{grid-template-columns:repeat(2,auto);}
   .mfs-act-btn{padding:8px 16px;font-size:10.5px;letter-spacing:1.2px;}
   .mfs-social-icon{width:34px;height:34px;}
 }

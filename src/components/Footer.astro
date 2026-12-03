@@ -160,13 +160,15 @@ const clean = (s) => String(s || '').replace(/^[\s\-–—]+|[\s\-–—]+$/g, '
   padding:26px 0 6px;border-top:1px solid #f5eaf0;
 }
 .mfs-col{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;}
+
+/* HEADINGS: brand pink (links maroon hain, is liye heading alag nazar aati hai) */
 .mfs-col-title{
-  font-family:'Bodoni Moda',serif;font-size:16px;font-weight:600;
-  color:var(--mfs-maroon);letter-spacing:.5px;padding-bottom:8px;position:relative;
+  font-family:'Bodoni Moda',serif;font-size:17px;font-weight:700;
+  color:var(--mfs-pink);letter-spacing:.6px;padding-bottom:8px;position:relative;
 }
 .mfs-col-title::after{
   content:"";position:absolute;left:0;bottom:0;width:30px;height:2px;
-  background:linear-gradient(90deg,var(--mfs-maroon),var(--mfs-pink));border-radius:2px;
+  background:linear-gradient(90deg,var(--mfs-pink),var(--mfs-maroon));border-radius:2px;
 }
 .mfs-col-links{display:flex;flex-direction:column;align-items:flex-start;gap:10px;}
 

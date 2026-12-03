@@ -2,13 +2,13 @@
 // =====================================================================
 //  MUSFIRAS - HERO SLIDER - MASTER CONTROL PANEL
 //  Slide 1 (offer banner) poori coding se bani hai (koi image link nahi).
-//  Slide 2 aur 3 bhi poori coding se bane hain: shopping bags + handbags + fashion products + watermark.
-//  (Cartoon girls hata di gayi hain. Ab real jaisi glossy shopping bags aur handbags hain.)
+//  Slide 2 aur 3 bhi poori coding se bane hain: alag alag bags + fashion products + watermark.
 //  Sirf neeche ke settings badlo. HTML / CSS / JS ko haath lagane ki zaroorat nahi.
 // =====================================================================
 
 // ---------- 1) SLIDER SETTINGS ----------
-const SLIDE_TIME_SECONDS = 4.5; // har banner kitni der rukay (3 se 5 best hai)
+const SLIDE_TIME_SECONDS = 4.5; // baaki banners kitni der rukay (3 se 5 best hai)
+const OFFER_TIME_SECONDS = 9; // slide 1 (offer banner) kitni der rukay: zyada number = zyada der tak dikhe
 
 // ---------- 1b) TOP ANNOUNCEMENT BAR (banner ke upar, soft scrolling line) ----------
 // Ye bar hamesha fixed rehti hai, banner slide change hone se ispe koi farq nahi parta.
@@ -29,54 +29,58 @@ const BAR_MESSAGES = [
 const PROMO = {
   line1: "Luxe Looks,",
   line2: "Bundle Prices.",
-  sub: "Mix & match your favourites",
-  tier2: { buy: "Buy", num: "2", note: "Smart saver" },
-  tier3: { buy: "Buy", num: "3", note: "Best savings", ribbon: "Most loved" },
+  sub: "Curate your signature style",
+  tier2: { buy: "Buy", num: "2", note: "Smart Saver" },
+  tier3: { buy: "Buy", num: "3", note: "Best Value", ribbon: "Most Loved" },
   // Heading ke neeche chhote icons
   icons: ["watch", "bag", "wallet", "necklace"],
 };
 
-// ---------- 2b) SHOPPING BAGS WALE BANNERS (slide 2 aur 3: heading, bags, products yahan se badlo) ----------
-// theme : "blush" (halka pink, maroon text)  ya  "rose" (gehra pink, white text)
+// ---------- 2b) BAGS WALE BANNERS (slide 2 aur 3: heading, bags, products yahan se badlo) ----------
+// theme  : "blush" (halka pink, maroon text)  ya  "rose" (gehra pink, white text)
 // line1 / line2 / sub : banner ka text
-// icons : heading ke neeche chhote icons (watch, bag, wallet, necklace, ring)
-// scene : bags ke rang (koi bhi hex colour, 6 digit jaise "#e6007e")
-//         bagL  = left wali lambi shopping bag
-//         bagR  = right wali shopping bag
-//         tote  = beech wali bari handbag (sab se aage)
-//         small = chhoti handbag (aage right side)
-// items : bags ke aas paas ke fashion products. k = bag, watch, wallet, necklace, shades
-//         c = us product ka rang (optional). Zyada se zyada 4 dikhte hain.
+// icons  : heading ke neeche chhote icons (watch, bag, wallet, necklace, ring)
+// layout : bags ka design. "A" = shopping bags + satchel + bucket bag
+//                          "B" = tall bag + bucket bag + crossbody (chain strap) + clutch
+// colors : 4 rang (6 digit hex jaise "#e6007e"), layout ke hisaab se:
+//          A: [left shopping bag, beech wali satchel, right shopping bag, chhoti bucket bag]
+//          B: [peechay wali shopping bag, bucket bag, crossbody bag, aage wala clutch]
+// items  : bags ke aas paas ke fashion products. k = bag, watch, wallet, necklace, shades
+//          c = us product ka rang (optional). Zyada se zyada 4 dikhte hain.
 const SHOP_A = {
   theme: "blush",
-  line1: "New Season,",
-  line2: "New Bags.",
-  sub: "Totes, crossbodies & more",
+  line1: "The Season's",
+  line2: "Finest Bags.",
+  sub: "Totes, satchels & crossbodies",
   icons: ["bag", "watch", "wallet", "necklace"],
-  alt: "New season, new bags. Shopping bags, handbags, watches and wallets",
-  scene: { bagL: "#e6007e", bagR: "#ffffff", tote: "#8e0b3f", small: "#ffd6ec" },
+  alt: "The season's finest bags. Shopping bags, satchels and handbags with watches and wallets",
+  layout: "A",
+  colors: ["#e6007e", "#8e0b3f", "#ffffff", "#f3e4d0"],
   items: [{ k: "bag", c: "#e6007e" }, { k: "watch" }, { k: "shades" }, { k: "wallet", c: "#8e0b3f" }],
 };
 const SHOP_B = {
   theme: "rose",
-  line1: "Treat Yourself,",
-  line2: "Today.",
-  sub: "Watches, wallets & jewellery",
+  line1: "Little Luxuries,",
+  line2: "Made for You.",
+  sub: "Watches, wallets & fine jewellery",
   icons: ["watch", "wallet", "necklace", "ring"],
-  alt: "Treat yourself today. Shopping bags, handbags, watches, wallets and jewellery",
-  scene: { bagL: "#ffffff", bagR: "#ffd6ec", tote: "#8e0b3f", small: "#4a0422" },
+  alt: "Little luxuries made for you. Bucket bag, crossbody bag, clutch, watches, wallets and jewellery",
+  layout: "B",
+  colors: ["#8e0b3f", "#ffffff", "#2a1020", "#f3e4d0"],
   items: [{ k: "necklace" }, { k: "wallet", c: "#8e0b3f" }, { k: "watch" }, { k: "bag", c: "#8e0b3f" }],
 };
 
 // ---------- 3) SLIDES ----------
 // type: "coded" -> slide 1 ka offer banner
-// type: "shop"  -> shopping bags wala banner (upar SHOP_A / SHOP_B se)
+// type: "shop"  -> bags wala banner (upar SHOP_A / SHOP_B se)
 // type: "image" -> image (desktopImage + mobileImage)
+// seconds: (optional) is slide ka apna time. Na likho to SLIDE_TIME_SECONDS chalega.
 // Image slide ready nahi to dono images "" khali chor do, wo slide nahi dikhegi.
 // Slide ka order badalna ho to in lines ka order badal do. Koi slide hatana ho to uski line mehfooz hata do.
 const MFS_SLIDES: any[] = [
   {
     type: "coded",
+    seconds: OFFER_TIME_SECONDS,
     desktopImage: "",
     mobileImage: "",
     alt: "Luxe looks, bundle prices. Buy 2 or buy 3 and save on watches, wallets, handbags and jewellery",
@@ -100,7 +104,7 @@ const ICONS: Record<string, string> = {
   ring: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15.2" r="5.6"/><path d="M9.2 6.6L10.8 3.8h2.4l1.6 2.8-2.8 2.2-2.8-2.2z"/></svg>`,
 };
 
-// ---------- ILLUSTRATION GENERATORS (shopping bags + handbags + fashion products, SVG coding se) ----------
+// ---------- ILLUSTRATION GENERATORS (bags + fashion products, SVG coding se) ----------
 
 // Rang ko halka (p > 0) ya gehra (p < 0) karne ka helper
 const shade = (hex: string, p: number) => {
@@ -116,7 +120,14 @@ const lum = (hex: string) => {
   return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
 };
 
-// Paper shopping bag: 3D side, glossy highlight, rassi ke handles, Musfira's logo
+// Common gradients (body shine, neeche ka saaya, sone ka rang)
+const defs = (u: string, col: string) => `<defs>
+  <linearGradient id="${u}b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(col, 0.22)}"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${shade(col, -0.2)}"/></linearGradient>
+  <linearGradient id="${u}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".3"/></linearGradient>
+  <linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#a87820"/></linearGradient>
+</defs>`;
+
+// 1) Paper shopping bag: 3D side, glossy highlight, rassi ke handles, Musfira's logo
 const paperBag = (u: string, x: number, y: number, w: number, h: number, col: string) => {
   const d = w * 0.22;
   const rise = d * 0.32;
@@ -141,39 +152,124 @@ const paperBag = (u: string, x: number, y: number, w: number, h: number, col: st
   </g>`;
 };
 
-// Structured handbag: leather jaisi shading, flap, sone ka clasp, stitching, double handles
-const handbag = (u: string, x: number, y: number, w: number, h: number, col: string, hs = 1) => {
-  const hh = h * 0.78 * hs;
+// 2) Structured tote handbag (agar chaho to layout me "tote" bhi use kar sakte ho)
+const handbag = (u: string, x: number, y: number, w: number, h: number, col: string) => {
+  const hh = h * 0.78;
   const dark = shade(col, -0.32);
-  return `<g>
-    <defs>
-      <linearGradient id="${u}b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(col, 0.22)}"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${shade(col, -0.2)}"/></linearGradient>
-      <linearGradient id="${u}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".3"/></linearGradient>
-      <linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#a87820"/></linearGradient>
-    </defs>
+  const body = `M${x + w * 0.04} ${y} L${x + w * 0.96} ${y} L${x + w} ${y + h * 0.9} Q${x + w} ${y + h} ${x + w * 0.94} ${y + h} L${x + w * 0.06} ${y + h} Q${x} ${y + h} ${x} ${y + h * 0.9} Z`;
+  return `<g>${defs(u, col)}
     <path d="M${x + w * 0.36} ${y + 2} C${x + w * 0.36} ${y - hh * 0.8} ${x + w * 0.64} ${y - hh * 0.8} ${x + w * 0.64} ${y + 2}" stroke="${dark}" stroke-width="${w * 0.035}" fill="none" stroke-linecap="round"/>
-    <path d="M${x + w * 0.04} ${y} L${x + w * 0.96} ${y} L${x + w} ${y + h * 0.9} Q${x + w} ${y + h} ${x + w * 0.94} ${y + h} L${x + w * 0.06} ${y + h} Q${x} ${y + h} ${x} ${y + h * 0.9} Z" fill="url(#${u}b)"/>
-    <path d="M${x + w * 0.04} ${y} L${x + w * 0.96} ${y} L${x + w} ${y + h * 0.9} Q${x + w} ${y + h} ${x + w * 0.94} ${y + h} L${x + w * 0.06} ${y + h} Q${x} ${y + h} ${x} ${y + h * 0.9} Z" fill="url(#${u}v)"/>
+    <path d="${body}" fill="url(#${u}b)"/>
+    <path d="${body}" fill="url(#${u}v)"/>
     <path d="M${x + w * 0.04} ${y} L${x + w * 0.96} ${y} L${x + w * 0.965} ${y + h * 0.2} Q${x + w * 0.5} ${y + h * 0.3} ${x + w * 0.035} ${y + h * 0.2} Z" fill="${shade(col, -0.12)}"/>
     <path d="M${x + w * 0.035} ${y + h * 0.2} Q${x + w * 0.5} ${y + h * 0.3} ${x + w * 0.965} ${y + h * 0.2}" stroke="#ffffff" stroke-width="1" fill="none" opacity=".35"/>
     <path d="M${x + w * 0.09} ${y + h * 0.9} H${x + w * 0.91}" stroke="#ffffff" stroke-width="1" stroke-dasharray="2 2" opacity=".4"/>
     <rect x="${x + w / 2 - w * 0.07}" y="${y + h * 0.2}" width="${w * 0.14}" height="${h * 0.15}" rx="2" fill="url(#${u}g)"/>
-    <circle cx="${x + w / 2}" cy="${y + h * 0.275}" r="${w * 0.018}" fill="#7a5410"/>
     <path d="M${x + w * 0.08} ${y + h * 0.34} L${x + w * 0.3} ${y + h * 0.34} L${x + w * 0.18} ${y + h * 0.95} L${x + w * 0.04} ${y + h * 0.95} Z" fill="#ffffff" opacity=".12"/>
     <path d="M${x + w * 0.26} ${y + 1} C${x + w * 0.26} ${y - hh} ${x + w * 0.74} ${y - hh} ${x + w * 0.74} ${y + 1}" stroke="${col}" stroke-width="${w * 0.045}" fill="none" stroke-linecap="round"/>
     <path d="M${x + w * 0.265} ${y - 0.5} C${x + w * 0.265} ${y - hh - 0.8} ${x + w * 0.735} ${y - hh - 0.8} ${x + w * 0.735} ${y - 0.5}" stroke="#ffffff" stroke-width="${w * 0.012}" fill="none" stroke-linecap="round" opacity=".32"/>
   </g>`;
 };
 
-// Poora scene: 2 shopping bags + beech mein bari handbag + aage chhoti handbag
-const scene = (o: any = {}, u = "s") => {
-  const c = Object.assign({ bagL: "#e6007e", bagR: "#ffffff", tote: "#8e0b3f", small: "#ffd6ec" }, o);
+// 3) Satchel: bara flap, sone ka turn-lock, ooper handle
+const satchel = (u: string, x: number, y: number, w: number, h: number, col: string) => {
+  const dark = shade(col, -0.32);
+  const body = `M${x + w * 0.05} ${y + h * 0.1} L${x + w * 0.95} ${y + h * 0.1} L${x + w} ${y + h * 0.92} Q${x + w} ${y + h} ${x + w * 0.94} ${y + h} L${x + w * 0.06} ${y + h} Q${x} ${y + h} ${x} ${y + h * 0.92} Z`;
+  return `<g>${defs(u, col)}
+    <path d="M${x + w * 0.3} ${y + h * 0.12} C${x + w * 0.3} ${y - h * 0.5} ${x + w * 0.7} ${y - h * 0.5} ${x + w * 0.7} ${y + h * 0.12}" stroke="${dark}" stroke-width="${w * 0.04}" fill="none" stroke-linecap="round"/>
+    <path d="${body}" fill="url(#${u}b)"/>
+    <path d="${body}" fill="url(#${u}v)"/>
+    <path d="M${x + w * 0.05} ${y + h * 0.1} H${x + w * 0.95} L${x + w * 0.9} ${y + h * 0.56} Q${x + w * 0.5} ${y + h * 0.78} ${x + w * 0.1} ${y + h * 0.56} Z" fill="${shade(col, -0.1)}"/>
+    <path d="M${x + w * 0.1} ${y + h * 0.56} Q${x + w * 0.5} ${y + h * 0.78} ${x + w * 0.9} ${y + h * 0.56}" stroke="#ffffff" stroke-width="1" fill="none" opacity=".4"/>
+    <path d="M${x + w * 0.12} ${y + h * 0.16} H${x + w * 0.88} L${x + w * 0.85} ${y + h * 0.5} Q${x + w * 0.5} ${y + h * 0.69} ${x + w * 0.15} ${y + h * 0.5} Z" stroke="#ffffff" stroke-width=".8" stroke-dasharray="2 2" fill="none" opacity=".35"/>
+    <rect x="${x + w / 2 - w * 0.05}" y="${y + h * 0.56}" width="${w * 0.1}" height="${h * 0.17}" rx="2" fill="url(#${u}g)"/>
+    <circle cx="${x + w / 2}" cy="${y + h * 0.62}" r="${w * 0.02}" fill="#7a5410"/>
+    <path d="M${x + w * 0.08} ${y + h * 0.62} L${x + w * 0.26} ${y + h * 0.62} L${x + w * 0.16} ${y + h * 0.96} L${x + w * 0.04} ${y + h * 0.96} Z" fill="#ffffff" opacity=".12"/>
+    <circle cx="${x + w * 0.3}" cy="${y + h * 0.12}" r="${w * 0.02}" fill="#f2c14e"/><circle cx="${x + w * 0.7}" cy="${y + h * 0.12}" r="${w * 0.02}" fill="#f2c14e"/>
+  </g>`;
+};
+
+// 4) Bucket bag: gol shape, drawstring, sone ka badge
+const bucket = (u: string, x: number, y: number, w: number, h: number, col: string) => {
+  const body = `M${x + w * 0.06} ${y + h * 0.2} Q${x + w * 0.5} ${y + h * 0.08} ${x + w * 0.94} ${y + h * 0.2} L${x + w * 0.84} ${y + h * 0.9} Q${x + w * 0.5} ${y + h * 1.03} ${x + w * 0.16} ${y + h * 0.9} Z`;
+  return `<g>${defs(u, col)}
+    <path d="M${x + w * 0.34} ${y + h * 0.16} C${x + w * 0.34} ${y - h * 0.35} ${x + w * 0.66} ${y - h * 0.35} ${x + w * 0.66} ${y + h * 0.16}" stroke="${shade(col, -0.25)}" stroke-width="${w * 0.05}" fill="none" stroke-linecap="round"/>
+    <path d="${body}" fill="url(#${u}b)"/>
+    <path d="${body}" fill="url(#${u}v)"/>
+    <ellipse cx="${x + w / 2}" cy="${y + h * 0.17}" rx="${w * 0.44}" ry="${h * 0.07}" fill="${shade(col, -0.5)}"/>
+    <path d="M${x + w * 0.07} ${y + h * 0.2} Q${x + w * 0.5} ${y + h * 0.28} ${x + w * 0.93} ${y + h * 0.2}" stroke="#ffffff" stroke-width="1" fill="none" opacity=".4"/>
+    <path d="M${x + w * 0.44} ${y + h * 0.24} Q${x + w * 0.4} ${y + h * 0.42} ${x + w * 0.36} ${y + h * 0.52}" stroke="#e0b04a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M${x + w * 0.56} ${y + h * 0.24} Q${x + w * 0.6} ${y + h * 0.42} ${x + w * 0.64} ${y + h * 0.52}" stroke="#e0b04a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <circle cx="${x + w * 0.36}" cy="${y + h * 0.54}" r="${w * 0.035}" fill="url(#${u}g)"/><circle cx="${x + w * 0.64}" cy="${y + h * 0.54}" r="${w * 0.035}" fill="url(#${u}g)"/>
+    <circle cx="${x + w / 2}" cy="${y + h * 0.66}" r="${w * 0.1}" fill="url(#${u}g)"/>
+    <circle cx="${x + w / 2}" cy="${y + h * 0.66}" r="${w * 0.062}" fill="none" stroke="#7a5410" stroke-width=".8" opacity=".7"/>
+    <path d="M${x + w * 0.1} ${y + h * 0.3} L${x + w * 0.28} ${y + h * 0.3} L${x + w * 0.22} ${y + h * 0.88} L${x + w * 0.16} ${y + h * 0.86} Z" fill="#ffffff" opacity=".13"/>
+  </g>`;
+};
+
+// 5) Clutch: envelope shape, sone ka clasp
+const clutch = (u: string, x: number, y: number, w: number, h: number, col: string) => {
+  const r = h * 0.2;
+  return `<g>${defs(u, col)}
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#${u}b)"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#${u}v)"/>
+    <path d="M${x + 1} ${y + 1} L${x + w / 2} ${y + h * 0.66} L${x + w - 1} ${y + 1} Z" fill="${shade(col, -0.1)}"/>
+    <path d="M${x + 1} ${y + 1} L${x + w / 2} ${y + h * 0.66} L${x + w - 1} ${y + 1}" stroke="#ffffff" stroke-width="1" fill="none" opacity=".4"/>
+    <rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" rx="${r * 0.7}" stroke="#ffffff" stroke-width=".8" stroke-dasharray="2 2" fill="none" opacity=".3"/>
+    <circle cx="${x + w / 2}" cy="${y + h * 0.64}" r="${h * 0.12}" fill="url(#${u}g)"/>
+    <circle cx="${x + w / 2}" cy="${y + h * 0.64}" r="${h * 0.06}" fill="#7a5410" opacity=".6"/>
+    <path d="M${x + w * 0.06} ${y + h * 0.7} L${x + w * 0.22} ${y + h * 0.7} L${x + w * 0.18} ${y + h * 0.92} L${x + w * 0.05} ${y + h * 0.92} Z" fill="#ffffff" opacity=".13"/>
+  </g>`;
+};
+
+// 6) Crossbody: sone ki chain wali strap
+const cross = (u: string, x: number, y: number, w: number, h: number, col: string) => {
+  return `<g>${defs(u, col)}
+    <path d="M${x + w * 0.14} ${y + h * 0.06} C${x - w * 0.1} ${y - h * 1.0} ${x + w * 1.1} ${y - h * 1.0} ${x + w * 0.86} ${y + h * 0.06}" stroke="#e0b04a" stroke-width="2.6" stroke-dasharray="3.2 1.6" fill="none" stroke-linecap="round"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w * 0.12}" fill="url(#${u}b)"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w * 0.12}" fill="url(#${u}v)"/>
+    <path d="M${x + w * 0.06} ${y + h * 0.02} H${x + w * 0.94} L${x + w * 0.96} ${y + h * 0.34} Q${x + w * 0.5} ${y + h * 0.62} ${x + w * 0.04} ${y + h * 0.34} Z" fill="${shade(col, -0.1)}"/>
+    <path d="M${x + w * 0.04} ${y + h * 0.34} Q${x + w * 0.5} ${y + h * 0.62} ${x + w * 0.96} ${y + h * 0.34}" stroke="#ffffff" stroke-width="1" fill="none" opacity=".4"/>
+    <rect x="${x + w / 2 - w * 0.06}" y="${y + h * 0.44}" width="${w * 0.12}" height="${h * 0.14}" rx="2" fill="url(#${u}g)"/>
+    <path d="M${x + w * 0.4} ${y + h * 0.92} H${x + w * 0.6}" stroke="#ffffff" stroke-width="1" stroke-dasharray="2 2" opacity=".35"/>
+    <path d="M${x + w * 0.07} ${y + h * 0.4} L${x + w * 0.24} ${y + h * 0.4} L${x + w * 0.18} ${y + h * 0.94} L${x + w * 0.05} ${y + h * 0.94} Z" fill="#ffffff" opacity=".12"/>
+    <circle cx="${x + w * 0.14}" cy="${y + h * 0.06}" r="${w * 0.025}" fill="url(#${u}g)"/><circle cx="${x + w * 0.86}" cy="${y + h * 0.06}" r="${w * 0.025}" fill="url(#${u}g)"/>
+  </g>`;
+};
+
+const BAG_FNS: Record<string, (u: string, x: number, y: number, w: number, h: number, col: string) => string> = {
+  paper: paperBag,
+  tote: handbag,
+  satchel,
+  bucket,
+  clutch,
+  cross,
+};
+
+// Bags ke layouts. i = colors ka number (0 se shuru). Order = peechay se aage.
+const LAYOUTS: Record<string, any[]> = {
+  A: [
+    { k: "paper", i: 2, x: 170, y: 92, w: 46, h: 92 },
+    { k: "paper", i: 0, x: 14, y: 74, w: 54, h: 110 },
+    { k: "satchel", i: 1, x: 62, y: 104, w: 108, h: 80 },
+    { k: "bucket", i: 3, x: 142, y: 140, w: 42, h: 44 },
+  ],
+  B: [
+    { k: "paper", i: 0, x: 84, y: 62, w: 50, h: 122 },
+    { k: "bucket", i: 1, x: 16, y: 96, w: 68, h: 88 },
+    { k: "cross", i: 2, x: 136, y: 112, w: 72, h: 72 },
+    { k: "clutch", i: 3, x: 72, y: 156, w: 64, h: 28 },
+  ],
+};
+
+// Poora scene
+const scene = (layout: string, colors: string[], u = "s") => {
+  const list = LAYOUTS[layout] || LAYOUTS.A;
+  const cols = colors && colors.length ? colors : ["#e6007e", "#8e0b3f", "#ffffff", "#f3e4d0"];
+  const bags = list.map((b, n) => (BAG_FNS[b.k] || paperBag)(u + n, b.x, b.y, b.w, b.h, cols[b.i] || cols[0])).join("");
   return `<svg viewBox="0 0 240 204" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <ellipse cx="120" cy="188" rx="108" ry="7" fill="#3c0020" opacity=".22"/>
-    ${paperBag(u + "r", 168, 84, 50, 100, c.bagR)}
-    ${paperBag(u + "l", 14, 72, 56, 112, c.bagL)}
-    ${handbag(u + "t", 66, 108, 104, 76, c.tote)}
-    ${handbag(u + "m", 146, 146, 40, 38, c.small, 0.8)}
+    ${bags}
   </svg>`;
 };
 
@@ -186,9 +282,9 @@ const prod: Record<string, (c?: string) => string> = {
 };
 const sparkle = `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z" fill="currentColor"/></svg>`;
 
-// Shopping bags wale banner ka poora HTML (SHOP_A / SHOP_B se)
+// Bags wale banner ka poora HTML (SHOP_A / SHOP_B se)
 const renderShop = (s: any, idx: number) => {
-  const art = scene(s.scene, "m" + idx);
+  const art = scene(s.layout, s.colors, "m" + idx + "x");
   const items = (s.items || []).slice(0, 4).map((it: any, i: number) => `<div class="mfs-prod mfs-pr${i + 1}">${(prod[it.k] || prod.bag)(it.c)}</div>`).join("");
   const icons = (s.icons || []).map((k: string) => `<li class="mfs-icon">${ICONS[k] || ""}</li>`).join("");
   const sparks = [1, 2, 3, 4, 5].map((n) => `<span class="mfs-spark mfs-sp${n}">${sparkle}</span>`).join("");
@@ -210,6 +306,7 @@ const slides = MFS_SLIDES.filter(
   ...s,
   desktopImage: s.desktopImage || s.mobileImage,
   mobileImage: s.mobileImage || s.desktopImage,
+  ms: Math.round((Number(s.seconds) || SLIDE_TIME_SECONDS) * 1000),
 }));
 const total = slides.length;
 const firstIsCoded = slides[0]?.type === "coded" || slides[0]?.type === "shop";
@@ -256,6 +353,7 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${total}`}
             data-coded={s.type === "coded" || s.type === "shop" ? "true" : undefined}
+            data-time={s.ms}
           >
             <div class="mfs-slide-link">
               {s.type === "shop" ? (
@@ -487,12 +585,15 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     min-width: 0;
   }
 
+  /* Elite heading: Bodoni serif italic */
   .mfs-title {
     margin: 0;
+    font-family: "Bodoni Moda", Georgia, "Times New Roman", serif;
+    font-style: italic;
     font-size: clamp(21px, 3.5cqw, 56px);
-    font-weight: 800;
-    line-height: 1.04;
-    letter-spacing: -0.025em;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
   }
   .mfs-title span {
     display: block;
@@ -501,6 +602,7 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     color: #ffffff;
   }
   .mfs-t2 {
+    padding-right: 0.12em;
     background: linear-gradient(95deg, #ffe3f2 0%, #ffa6d6 50%, #ff6cba 100%);
     -webkit-background-clip: text;
     background-clip: text;
@@ -538,12 +640,15 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     width: 100%;
     height: 100%;
   }
+  /* Elite sub line: chhote capital letters, khule spacing */
   .mfs-sub {
     margin: 0;
-    font-size: clamp(9px, 0.95cqw, 14px);
+    font-size: clamp(7.5px, 0.8cqw, 12px);
     font-weight: 600;
-    line-height: 1.25;
-    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.35;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.88);
   }
 
   /* Buy 2 / Buy 3 cards: chhote aur soft */
@@ -572,17 +677,20 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     text-transform: uppercase;
   }
   .mfs-num {
+    font-family: "Bodoni Moda", Georgia, serif;
+    font-style: italic;
     font-size: clamp(22px, 3.5cqw, 58px);
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1;
     margin: clamp(0px, 0.1cqw, 2px) 0 clamp(2px, 0.4cqw, 7px);
-    letter-spacing: -0.03em;
   }
   .mfs-note {
     padding: 0 clamp(2px, 0.4cqw, 8px);
-    font-size: clamp(7.5px, 0.8cqw, 12px);
+    font-size: clamp(7px, 0.72cqw, 11px);
     font-weight: 700;
     line-height: 1.15;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
   }
 
   /* Buy 2: soft glass */
@@ -639,7 +747,7 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
   }
 
   /* =====================================================
-     SHOPPING BAGS WALE BANNERS (slide 2 aur 3): coding se bani illustration
+     BAGS WALE BANNERS (slide 2 aur 3): coding se bani illustration
      Bags ki height banner ki height ke hisaab se (%), is liye har screen par auto-adjust.
      ===================================================== */
   .mfs-shop {
@@ -844,10 +952,11 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     .mfs-wm { left: 30cqw; }
     .mfs-shop-inner { gap: 2px; }
     .mfs-shop .mfs-title { font-size: clamp(16px, 4.7cqw, 24px); }
+    .mfs-sub { letter-spacing: 0.1em; }
   }
   /* Bohot chhoti screen: sub text bhi chhota */
   @container (max-width: 380px) {
-    .mfs-shop .mfs-sub { font-size: 8.5px; }
+    .mfs-shop .mfs-sub { font-size: 7px; letter-spacing: 0.08em; }
     .mfs-stage { width: 46cqw; }
   }
 
@@ -1072,13 +1181,18 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     };
 
     const stop = () => {
-      if (timer) window.clearInterval(timer);
+      if (timer) window.clearTimeout(timer);
       timer = undefined;
     };
+    // Har slide ka apna time (data-time): offer banner zyada der rukta hai
     const start = () => {
       stop();
       if (slides.length < 2 || reduceMotion || document.hidden) return;
-      timer = window.setInterval(() => show(current + 1, 1), delay);
+      const wait = Number(slides[current].dataset.time) || delay;
+      timer = window.setTimeout(() => {
+        show(current + 1, 1);
+        start();
+      }, wait);
     };
     const go = (index: number, dir = 1) => {
       show(index, dir);

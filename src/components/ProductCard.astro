@@ -3,6 +3,8 @@ const { p, checkoutUrl } = Astro.props;
 const href = `/product/${p.slug}`;
 const save = p.oldPrice - p.price;
 const n = Object.keys(p.stock).length;
+// "Multi Color" (multi wale product par) ya "2 Colors" - products.js se colorLabel aata hai
+const colorText = p.colorLabel || `${n} ${n === 1 ? 'Color' : 'Colors'}`;
 ---
 <div class="m-item-wrapper">
   <div class="m-item">
@@ -26,7 +28,7 @@ const n = Object.keys(p.stock).length;
 
         <div class="m-product-info">
           <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 8px; gap: 4px;">
-            <div class="m-txt-L m-colors-count" style="font-weight: 800; color: #e6007e; text-transform: uppercase; white-space: nowrap;">{n} {n === 1 ? 'Color' : 'Colors'}</div>
+            <div class="m-txt-L m-colors-count" style="font-weight: 800; color: #e6007e; text-transform: uppercase; white-space: nowrap;">{colorText}</div>
             <div class="m-stock-badge m-badge-L" style="margin: 0; padding: 2px 6px; white-space: nowrap;">
               <span class="m-dot-anim"></span> in stock
             </div>

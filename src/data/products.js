@@ -73,6 +73,12 @@ export const baseOf = (place) => {
   return m ? m[1] : String(place);
 };
 
+// PLACEMENT NAAM AUTO THEEK: 'HOME-TOP SLIDE 1', 'Home Top Slide 1', 'home_top_slide_1'
+// sab apne aap 'home-top-slide-1' ban jate hain. Isse capital / space ki galti se
+// slider grid me nahi girta.
+export const normPlace = (pl) =>
+  String(pl).trim().toLowerCase().replace(/[\s_]+/g, '-').replace(/-+/g, '-');
+
 // ============================================================================
 //  SETTINGS (yahan se poori site ka default behaviour control hota hai)
 // ============================================================================
@@ -84,6 +90,7 @@ const DEFAULT_DELIVERY = { min: 1, max: 3 }; // delivery na likho to 1-3 working
 
 // MULTI COLOR: stock me jis color ke naam me "multi" ho (Multi, Multi Color, Multicolour ...)
 // us product ke color box ke sath chhota note khud aata hai. Sirf multi wale par, baqi par nahi.
+// Product card par bhi "1 COLOR" ki jagah "MULTI COLOR" likha aata hai (colorLabel).
 // Kisi product ka alag note chahiye to us product me  multiNote: '...'  likho.
 // Note band karna ho to us product me  multi: false  likho.
 const MULTI_RE = /multi/i;
@@ -184,6 +191,13 @@ const make = (p) => {
   const isMulti = p.multi === false ? false : (p.multi === true || hasMulti);
   const multiNote = isMulti ? String(p.multiNote || DEFAULT_MULTI_NOTE).trim() : '';
 
+  // COLOR LABEL (product card ke liye): sirf multi color ho to "Multi Color",
+  // warna "1 Color" / "2 Colors" ... Card isi ko dikhata hai.
+  const onlyMulti = colors.length > 0 && colors.every((c) => MULTI_RE.test(String(c)));
+  const colorLabel = onlyMulti
+    ? 'Multi Color'
+    : `${colors.length} Color${colors.length === 1 ? '' : 's'}`;
+
   // Price auto calc: oldPrice na do to price x multiplier
   let oldPrice = Number(p.oldPrice);
   if (!(oldPrice > price)) oldPrice = price * OLD_PRICE_MULTIPLIER;
@@ -212,7 +226,9 @@ const make = (p) => {
     colorIndex[c] = i;
   });
 
-  const placements = p.placements?.length ? p.placements : DEFAULT_PLACEMENTS;
+  // Placements: naam auto theek (capital / space / underscore), duplicate hata diye
+  const rawPlacements = p.placements?.length ? p.placements : DEFAULT_PLACEMENTS;
+  const placements = [...new Set(rawPlacements.map(normPlace).filter(Boolean))];
 
   // Agar placement PLACES me nahi likha to warning (galti pakadne ke liye)
   placements.forEach((pl) => {
@@ -233,6 +249,7 @@ const make = (p) => {
     savePercent,
     stock,
     colors,
+    colorLabel,
     totalStock,
     inStock: totalStock > 0,
     images,
@@ -273,7 +290,10 @@ const add = (p) => {
 
 // Kisi bhi page ke liye: productsFor('home'), productsFor('bags'), productsFor('shop-all') waghera
 // (sirf us exact placement ke products: 'bags' me 'bags-slide-1' wale nahi aate)
-export const productsFor = (place) => products.filter((p) => p.placements?.includes(place));
+export const productsFor = (place) => {
+  const key = normPlace(place);
+  return products.filter((p) => p.placements?.includes(key));
+};
 
 // ----------------------------------------------------------------------------
 //  sectionsFor('bags')  ->  page ka poora layout (grid + slider mix)
@@ -354,6 +374,7 @@ const STOCK = { 'Classic Black': 6, 'Warm Beige': 7 };
 // ############################################################################
 
 // ======== HOME-TOP  |  heading: "Discover the Collection"  |  placements: ['home-top'] ========
+//  (GRID: jo products yahan dikhane hon unme 'home-top' likho)
 
 
 
@@ -364,16 +385,17 @@ const STOCK = { 'Classic Black': 6, 'Warm Beige': 7 };
 
 
 // -------- HOME-TOP SLIDE 1  |  heading: "Trending Now"  |  placements: ['home-top-slide-1'] --------
-//  (is slide ke products yahan paste karo)
+//  (SLIDER: ye 4 products ab home par slider me aate hain. Grid me nahi, kyunki 'home-top' nahi likha.
+//   Grid me bhi chahiye to placements me 'home-top' bhi add kar do.)
 
 
-add({ id: 'PROD_001', name: 'Two-Tone Structured Tote', price: 110, delivery: { min: 1, max: 2 }, oldPrice: 160, offer2: 215, offer3: 320, stock: { 'Multi Color': 10 }, colorImages: {}, images: ['/products/nw (2).jpg', '/tonebag (3).jpg', '/tonebag (1).jpg', '/tonebag (2).jpg', '/tonebag (4).jpg', '/tonebag (5).jpg'], placements: ['shop-all', 'home-top', 'HOME-TOP SLIDE 1'], overview: 'A stylish blend of modern elegance and everyday utility. Crafted from high-quality synthetic leather with a two-tone panel design and soft pom-pom charm, this structured shoulder tote is ideal for office, shopping, travel, and daily outings.', highlights: ['Two-Tone Panel Design: Contrasting panels with a minimal, elegant finish suitable for all outfits.', 'Material & Build: Crafted from high-quality synthetic leather with durable stitching and a structured shape.', 'Comfort & Closure: Dual long shoulder handles for easy carrying with a spacious open-top interior for daily essentials.', 'Signature Charm: Includes a soft pom-pom charm accessory for a chic, trendy touch.'], why: 'Gives you the polished look and spacious organization needed for office, travel, and daily use without feeling bulky or plain.' });
+add({ id: 'PROD_001', name: 'Two-Tone Structured Tote', price: 110, delivery: { min: 1, max: 2 }, oldPrice: 160, offer2: 215, offer3: 320, stock: { 'Multi Color': 10 }, colorImages: {}, images: ['/products/nw (2).jpg', '/tonebag (3).jpg', '/tonebag (1).jpg', '/tonebag (2).jpg', '/tonebag (4).jpg', '/tonebag (5).jpg'], placements: ['shop-all', 'home-top-slide-1'], overview: 'A stylish blend of modern elegance and everyday utility. Crafted from high-quality synthetic leather with a two-tone panel design and soft pom-pom charm, this structured shoulder tote is ideal for office, shopping, travel, and daily outings.', highlights: ['Two-Tone Panel Design: Contrasting panels with a minimal, elegant finish suitable for all outfits.', 'Material & Build: Crafted from high-quality synthetic leather with durable stitching and a structured shape.', 'Comfort & Closure: Dual long shoulder handles for easy carrying with a spacious open-top interior for daily essentials.', 'Signature Charm: Includes a soft pom-pom charm accessory for a chic, trendy touch.'], why: 'Gives you the polished look and spacious organization needed for office, travel, and daily use without feeling bulky or plain.' });
 
-add({ id: 'PROD_002', name: 'Slouchy Suede Totes', price: 120, delivery: { min: 1, max: 3 }, oldPrice: 170, offer2: 232, offer3: 345, stock: { 'Multi Color': 10 }, colorImages: {}, images: ['/products/nw (1).jpg', '/products/sue (4).jpg', '/products/sue (1).jpg', '/products/sue (2).jpg', '/products/sue (3).jpg', '/products/sue (5).jpg', '/products/sue (6).jpg'], placements: ['shop-all', 'home-top', 'HOME-TOP SLIDE 1'], overview: 'Designed for everyday sophistication and practicality, this elegant brown suede-style tote handbag features a soft textured finish, classic silhouette, and a decorative belt-style strap with buckle for refined style.', highlights: ['Material & Texture: Premium suede-style synthetic leather with a soft, luxurious texture and durable stitching.', 'Design & Details: Classic tote silhouette paired with a decorative belt-style strap and buckle accent.', 'Closure & Capacity: Secure top zipper closure opening to a spacious main compartment for daily essentials.', 'Carry Style: Built with long, comfortable shoulder handles for easy shoulder or hand carry.'], why: 'Brings a refined, seasonal suede look with practical daily organization and zipper security for office, shopping, and casual outings.' });
+add({ id: 'PROD_002', name: 'Slouchy Suede Totes', price: 120, delivery: { min: 1, max: 3 }, oldPrice: 170, offer2: 232, offer3: 345, stock: { 'Multi Color': 10 }, colorImages: {}, images: ['/products/nw (1).jpg', '/products/sue (4).jpg', '/products/sue (1).jpg', '/products/sue (2).jpg', '/products/sue (3).jpg', '/products/sue (5).jpg', '/products/sue (6).jpg'], placements: ['shop-all', 'home-top-slide-1'], overview: 'Designed for everyday sophistication and practicality, this elegant brown suede-style tote handbag features a soft textured finish, classic silhouette, and a decorative belt-style strap with buckle for refined style.', highlights: ['Material & Texture: Premium suede-style synthetic leather with a soft, luxurious texture and durable stitching.', 'Design & Details: Classic tote silhouette paired with a decorative belt-style strap and buckle accent.', 'Closure & Capacity: Secure top zipper closure opening to a spacious main compartment for daily essentials.', 'Carry Style: Built with long, comfortable shoulder handles for easy shoulder or hand carry.'], why: 'Brings a refined, seasonal suede look with practical daily organization and zipper security for office, shopping, and casual outings.' });
 
-add({ id: 'PROD_003', name: 'Royal Trends Tote Bags', price: 150, delivery: { min: 1, max: 3 }, oldPrice: 230, offer2: 288, offer3: 432, stock: { 'Tea Pink': 5, 'Black': 5 }, colorImages: { 'Tea Pink': '/products/ry (4).jpg', 'Black': '/products/ry (7).jpg' }, images: ['/products/ry (1).jpg', '/products/ry (2).jpg', '/products/ry (3).jpg', '/products/ry (4).jpg', '/products/ry (5).jpg', '/products/ry (6).jpg', '/products/ry (7).jpg'], placements: ['shop-all', 'home-top', 'HOME-TOP SLIDE 1'], overview: 'A stylish and practical choice for everyday elegance. Crafted from high-quality synthetic leather with an all-over RT monogram embossing, this structured tote offers a premium look with ample space for daily essentials.', highlights: ['Monogram Design: Features an all-in-one stylish RT embossed pattern for a chic appearance.', 'Material & Build: Crafted from high-quality synthetic leather with a sturdy base to maintain shape.', 'Storage & Closure: Spacious main compartment with secure top closure and a convenient front pocket with snap detail.', 'Carry Style: Built with durable dual shoulder handles for comfortable office, travel, and daily carry.'], why: 'Gives you high-end luxury branding and spacious daily organization without compromising on elegance or durability.' });
+add({ id: 'PROD_003', name: 'Royal Trends Tote Bags', price: 150, delivery: { min: 1, max: 3 }, oldPrice: 230, offer2: 288, offer3: 432, stock: { 'Tea Pink': 5, 'Black': 5 }, colorImages: { 'Tea Pink': '/products/ry (4).jpg', 'Black': '/products/ry (7).jpg' }, images: ['/products/ry (1).jpg', '/products/ry (2).jpg', '/products/ry (3).jpg', '/products/ry (4).jpg', '/products/ry (5).jpg', '/products/ry (6).jpg', '/products/ry (7).jpg'], placements: ['shop-all', 'home-top-slide-1'], overview: 'A stylish and practical choice for everyday elegance. Crafted from high-quality synthetic leather with an all-over RT monogram embossing, this structured tote offers a premium look with ample space for daily essentials.', highlights: ['Monogram Design: Features an all-in-one stylish RT embossed pattern for a chic appearance.', 'Material & Build: Crafted from high-quality synthetic leather with a sturdy base to maintain shape.', 'Storage & Closure: Spacious main compartment with secure top closure and a convenient front pocket with snap detail.', 'Carry Style: Built with durable dual shoulder handles for comfortable office, travel, and daily carry.'], why: 'Gives you high-end luxury branding and spacious daily organization without compromising on elegance or durability.' });
 
-add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, delivery: { min: 1, max: 3 }, oldPrice: 270, offer2: 285, offer3: 430, stock: { 'Green': 5, 'Black': 5 }, colorImages: { 'Green': '/products/sm (1).jpg', 'Black': '/products/sm (3).jpg' }, images: ['/products/sm (1).jpg', '/products/sm (2).jpg', '/products/sm (3).jpg', '/products/sm (4).jpg', '/products/sm (5).jpg', '/products/sm (6).jpg'], placements: ['shop-all', 'home-top', 'HOME-TOP SLIDE 1'], overview: 'Designed for women who love timeless style with a modern touch. Featuring a clean, structured silhouette with dual top handles and a sleek gold-tone accent, this bag adds effortless sophistication to both everyday and formal looks.', highlights: ['Structured Design: Clean and polished silhouette with an elegant gold-tone front accent.', 'Material & Build: Crafted from high-quality synthetic leather with a sturdy construction to maintain shape.', 'Storage & Capacity: Spacious interior with secure top zip closure to safely carry your daily essentials.', 'Carry Style: Designed with dual top handles for comfortable hand or shoulder carry.'], why: 'Brings a versatile, trendy olive green or classic black statement piece that elevates both casual and formal office outfits.' });
+add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, delivery: { min: 1, max: 3 }, oldPrice: 270, offer2: 285, offer3: 430, stock: { 'Green': 5, 'Black': 5 }, colorImages: { 'Green': '/products/sm (1).jpg', 'Black': '/products/sm (3).jpg' }, images: ['/products/sm (1).jpg', '/products/sm (2).jpg', '/products/sm (3).jpg', '/products/sm (4).jpg', '/products/sm (5).jpg', '/products/sm (6).jpg'], placements: ['shop-all', 'home-top-slide-1'], overview: 'Designed for women who love timeless style with a modern touch. Featuring a clean, structured silhouette with dual top handles and a sleek gold-tone accent, this bag adds effortless sophistication to both everyday and formal looks.', highlights: ['Structured Design: Clean and polished silhouette with an elegant gold-tone front accent.', 'Material & Build: Crafted from high-quality synthetic leather with a sturdy construction to maintain shape.', 'Storage & Capacity: Spacious interior with secure top zip closure to safely carry your daily essentials.', 'Carry Style: Designed with dual top handles for comfortable hand or shoulder carry.'], why: 'Brings a versatile, trendy olive green or classic black statement piece that elevates both casual and formal office outfits.' });
 
 
 
@@ -536,7 +558,8 @@ add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, delivery
 //  Kaise use karein:
 //    1. Neeche wali line copy karo, "// " hatao.
 //    2. Bharo (id, name, price, stock zaroori hain, baqi optional).
-//    3. placements me wo naam likho jahan product dikhana hai:
+//    3. placements me wo naam likho jahan product dikhana hai.
+//       Bas naam likhna hai, grid ya slider apne aap ho jata hai:
 //
 //       GRID:  'home-top' | 'home-2' | 'home' | 'shop-all' | 'bags' | 'fashion' | 'choice'
 //
@@ -547,13 +570,15 @@ add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, delivery
 //       Ek se zyada jagah: placements: ['shop-all', 'bags']
 //       Sirf slider me:    placements: ['bags-slide-1']
 //       Grid + slider:     placements: ['bags', 'bags-slide-1']
+//       Capital / space ki galti chalegi: 'HOME-TOP SLIDE 1' bhi 'home-top-slide-1' ban jata hai.
 //
 //    4. Us page / slide ki heading ke neeche paste karo.
 //
 //  Slide kahan aaye / heading badalni ho: upar PLACES me us slide ki line me badlo.
 //
 //  MULTI COLOR (alag line nahi): stock me bas  'Multi Color': 10  likho.
-//    Product page par "Multi Color" ka box ban jata hai aur uske barabar chhota note khud aata hai.
+//    Product page par "Multi Color" ka box ban jata hai aur uske barabar chhota pink note khud aata hai.
+//    Product card par bhi "1 COLOR" ki jagah "MULTI COLOR" aata hai.
 //    Note alag karna ho: multiNote: 'Your text'.   Note band: multi: false.
 //
 //  ZAROORI: id, name, price, stock

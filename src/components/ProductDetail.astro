@@ -20,6 +20,7 @@ const SHIP_LINE = `Free UAE delivery · Estimated ${p.deliveryText || '1–3 wor
   data-delivery-min={p.deliveryMin}
   data-delivery-max={p.deliveryMax}
   data-delivery={p.deliveryText}
+  data-multinote={p.multi && p.multiNote ? p.multiNote : undefined}
 >
   <div class="m-pop-overlay">
     <div class="m-pop-box">
@@ -70,7 +71,7 @@ const SHIP_LINE = `Free UAE delivery · Estimated ${p.deliveryText || '1–3 wor
           <!-- Bundle offer box script se banta hai, aur neeche wali script isay is heading ke UPAR rakhti hai -->
           <div class="m-sec-head" style="font-size: 11px; font-weight: 800; color: #E6007E; text-transform: uppercase; margin-top: 50px; margin-bottom: 12px; border-left: 3px solid #e6007e; padding-left: 8px;">Select Color & QTY</div>
 
-          <!-- Sare colors ek hi line mein (script khud bharti hai) -->
+          <!-- Sare colors ek hi line mein (script khud bharti hai). Multi color ho to uske barabar chhota note bhi -->
           <div class="m-palette"></div>
 
           <!-- Neeche: remove + selected color + qty (har row mein) -->
@@ -113,7 +114,9 @@ const SHIP_LINE = `Free UAE delivery · Estimated ${p.deliveryText || '1–3 wor
 
 <style is:global>
 /* =====================================================
-   PRODUCT PAGE UPDATE v23
+   PRODUCT PAGE UPDATE v25
+   - NAYA: Photo hover zoom (laptop) + full screen popup (tap/click) with elite close button
+   - Multi color product par color box ke barabar ek chhota elite note (.m-multi-note)
    - Photo BARI: arrows ki jagah photo se nahi, page ke kinaron ki khali padding se li hai
    - Arrow kabhi photo par nahi charhta; grey ubhra hua shadow (phailta nahi)
    - Photo ki height screen ke 79% tak (bari screen par bhi screen se bahar nahi)
@@ -407,6 +410,31 @@ body:has(.m-master-box),
 .m-palette .m-sw-stock { font-size: 7.5px !important; top: -6px !important; left: 7px !important; }
 .m-master-box .m-palette .m-swatch .m-sw-sold b { font-size: 9.5px !important; }
 .m-master-box .m-palette .m-swatch .m-sw-sold b::after { font-size: 9px !important; }
+
+/* 4b) MULTI COLOR NOTE: sirf "Multi" color wale box ke barabar, usi line mein.
+       Box nahi hai (button jaisa na lage), halka pink patti + italic serif. Click nahi hota. */
+.m-palette .m-multi-note {
+  display: inline-flex; align-items: center; gap: 6px;
+  flex: 0 1 auto; min-width: 0; max-width: 100%;
+  box-sizing: border-box;
+  padding: 4px 11px 4px 9px;
+  font-family: 'Bodoni Moda', Georgia, serif;
+  font-style: italic; font-size: 11px; font-weight: 500;
+  letter-spacing: .02em; line-height: 1.3;
+  color: #a05a78;
+  background: linear-gradient(90deg, #fff3f8 0%, #ffffff 100%);
+  border-left: 2px solid #e6007e;
+  border-radius: 0 8px 8px 0;
+  box-shadow: none;
+  cursor: default; user-select: none; -webkit-user-select: none;
+  pointer-events: none;
+}
+.m-palette .m-multi-note::before {
+  content: "\2726"; font-style: normal; font-size: 9px; color: #e6007e; flex-shrink: 0;
+}
+@media (max-width: 400px) {
+  .m-palette .m-multi-note { font-size: 10.5px; padding: 3px 9px 3px 8px; }
+}
 
 /* 5) SELECTED ROW: [x] ....door.... [color box auto] ...... [qty]
       flex-wrap on: bohot tang jagah ho to qty neeche chali jati hai, naam kabhi cut nahi hota */
@@ -753,6 +781,127 @@ body:has(.m-master-box),
     box-sizing: border-box;
   }
 }
+
+/* =====================================================
+   11) PHOTO ZOOM (hover) + FULL SCREEN POPUP
+   ===================================================== */
+.m-master-box .m-track img { cursor: zoom-in; }
+
+.m-zoom-pane{
+  position:absolute; z-index:5; pointer-events:none;
+  background:#fff no-repeat; opacity:0; transition:opacity .15s ease;
+}
+.m-zoom-pane.on{ opacity:1; }
+
+.m-lb{
+  --lb-edge: 14px;
+  --lb-btn: 44px;
+  position:fixed; top:0; left:0; width:100%; height:100%; height:100dvh;
+  z-index:2147483000;
+  background:rgba(255,255,255,.99);
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; visibility:hidden;
+  transition:opacity .25s ease, visibility 0s linear .25s;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior:contain;
+}
+.m-lb.on{ opacity:1; visibility:visible; transition:opacity .25s ease, visibility 0s; }
+
+/* upar ki patli maroon-pink line */
+.m-lb::before{
+  content:""; position:absolute; top:0; left:0; right:0; height:3px; z-index:4;
+  background:linear-gradient(90deg,#a3301f,#e6007e,#a3301f);
+}
+
+.m-lb-stage{
+  position:absolute; top:0; left:0; right:0; bottom:0; overflow:hidden; touch-action:none;
+  display:flex; align-items:center; justify-content:center;
+  /* buttons ke neeche photo na chhupe */
+  padding:
+    calc(env(safe-area-inset-top,0px) + var(--lb-btn) + var(--lb-edge) + 6px)
+    calc(env(safe-area-inset-right,0px) + 8px)
+    calc(env(safe-area-inset-bottom,0px) + 70px)
+    calc(env(safe-area-inset-left,0px) + 8px);
+  box-sizing:border-box;
+}
+.m-lb-img{
+  max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+  will-change:transform; transform-origin:center center; transition:transform .18s ease;
+}
+.m-lb-img.drag{ transition:none; }
+
+/* common button look: gol, white, pink border, grey shadow */
+.m-lb-x,.m-lb-nav,.m-lb-close-pill{
+  position:absolute; z-index:5; padding:0; margin:0;
+  display:flex; align-items:center; justify-content:center;
+  background:#fff; border:1.5px solid #e6007e; color:#e6007e;
+  box-shadow:0 4px 8px -2px rgba(0,0,0,.30), 0 1px 3px rgba(0,0,0,.18);
+  cursor:pointer; touch-action:manipulation;
+  transition:background .2s ease,color .2s ease,transform .2s ease,box-shadow .2s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.m-lb-x,.m-lb-nav{
+  width:var(--lb-btn); height:var(--lb-btn); border-radius:50%;
+}
+.m-lb-x{
+  top:calc(env(safe-area-inset-top,0px) + var(--lb-edge));
+  right:calc(env(safe-area-inset-right,0px) + var(--lb-edge));
+}
+.m-lb-x svg{ width:18px; height:18px; stroke:currentColor; stroke-width:2.6; fill:none; stroke-linecap:round; pointer-events:none; }
+
+.m-lb-nav{ top:50%; transform:translateY(-50%); }
+.m-lb-prev{ left:calc(env(safe-area-inset-left,0px) + var(--lb-edge)); }
+.m-lb-next{ right:calc(env(safe-area-inset-right,0px) + var(--lb-edge)); }
+.m-lb-nav svg{ width:16px; height:16px; stroke:currentColor; stroke-width:2.6; fill:none; stroke-linecap:round; stroke-linejoin:round; pointer-events:none; }
+.m-lb-nav[hidden]{ display:none; }
+
+/* neeche CLOSE pill (phone / tablet) */
+.m-lb-close-pill{
+  left:50%; transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
+  height:44px; padding:0 28px; border-radius:999px; gap:8px;
+  font-family:'Montserrat','Segoe UI',sans-serif; font-size:12px; font-weight:800;
+  letter-spacing:.16em; text-transform:uppercase; color:#800000; border-color:#e3a6c4;
+}
+.m-lb-close-pill svg{ width:12px; height:12px; stroke:currentColor; stroke-width:2.8; fill:none; stroke-linecap:round; }
+
+.m-lb-x:active,.m-lb-nav:active,.m-lb-close-pill:active{
+  background:#e6007e; color:#fff; border-color:#e6007e;
+}
+@media (hover:hover) and (pointer:fine){
+  .m-lb-x:hover,.m-lb-nav:hover,.m-lb-close-pill:hover{ background:#e6007e; color:#fff; border-color:#e6007e; }
+  .m-lb-x:hover{ transform:rotate(90deg); }
+}
+.m-lb-x:focus-visible,.m-lb-nav:focus-visible,.m-lb-close-pill:focus-visible{ outline:2px solid #e6007e; outline-offset:3px; }
+
+.m-lb-count{
+  position:absolute; z-index:5; left:50%; transform:translateX(-50%);
+  top:calc(env(safe-area-inset-top,0px) + var(--lb-edge) + 12px);
+  font-family:'Segoe UI',sans-serif; font-size:12px; font-weight:700; letter-spacing:.1em; color:#800000;
+  pointer-events:none;
+}
+
+/* Laptop / PC: thode bade buttons, CLOSE pill ki zaroorat nahi (X aur Esc hain) */
+@media (min-width:975px){
+  .m-lb{ --lb-btn:48px; --lb-edge:20px; }
+  .m-lb-stage{ padding-bottom:30px; }
+  .m-lb-close-pill{ display:none; }
+}
+/* Chhote phones */
+@media (max-width:380px){
+  .m-lb{ --lb-btn:42px; --lb-edge:10px; }
+  .m-lb-nav{ width:36px; height:36px; }
+}
+/* Phone landscape: kam height, photo ko poori jagah */
+@media (max-height:480px) and (orientation:landscape){
+  .m-lb{ --lb-btn:40px; --lb-edge:10px; }
+  .m-lb-stage{ padding-bottom:10px; }
+  .m-lb-close-pill{ display:none; }
+}
+@media (prefers-reduced-motion:reduce){
+  .m-lb,.m-lb-img{ transition-duration:.01s !important; }
+}
 </style>
 
 <script is:inline>
@@ -781,6 +930,10 @@ body:has(.m-master-box),
   /* color -> photo number (products.js ke colorImages se aata hai) */
   var colorIndex = {};
   try { colorIndex = JSON.parse(root.getAttribute('data-colorindex') || '{}') || {}; } catch (e) { colorIndex = {}; }
+
+  /* MULTI COLOR NOTE: products.js se aata hai (sirf jab product ke color me "multi" ho) */
+  var multiNote = (root.getAttribute('data-multinote') || '').trim();
+  var MULTI_RE = /multi/i;
 
   /* ================= PHOTO SLIDER: thumbnails + arrows ================= */
   var track = root.querySelector('.m-track');
@@ -993,6 +1146,14 @@ body:has(.m-master-box),
           if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(c); }
         });
         pal.appendChild(n);
+
+        /* MULTI COLOR: is color ke box ke barabar (usi line mein) chhota elite note */
+        if (multiNote && MULTI_RE.test(String(c))) {
+          var nt = document.createElement('span');
+          nt.className = 'm-multi-note';
+          nt.textContent = multiNote;
+          pal.appendChild(nt);
+        }
       });
     }
 
@@ -1049,5 +1210,213 @@ body:has(.m-master-box),
   cfg.addEventListener('change', queue);
   window.addEventListener('load', function () { queue(); placeOffer(); fixBill(); placeAddBtn(); setTimeout(function () { queue(); placeOffer(); fixBill(); placeAddBtn(); }, 500); });
   queue();
+})();
+</script>
+
+<script is:inline>
+/* =====================================================
+   PHOTO HOVER ZOOM (laptop) + FULL SCREEN POPUP (tap / click)
+   ===================================================== */
+(function () {
+  var root = document.querySelector('.m-product-page-wrap .m-master-box') || document.querySelector('.m-master-box');
+  if (!root) return;
+  var track = root.querySelector('.m-track');
+  if (!track) return;
+  var imgs = [].slice.call(track.querySelectorAll('img'));
+  if (!imgs.length) return;
+  var holder = track.parentNode;
+
+  function curIndex() {
+    return Math.max(0, Math.min(imgs.length - 1, Math.round(track.scrollLeft / (track.clientWidth || 1))));
+  }
+  function srcOf(i) { return imgs[i].currentSrc || imgs[i].src; }
+
+  /* ================= 1) HOVER ZOOM (sirf mouse wale device par) ================= */
+  var fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if (fine) {
+    var Z = 2.4; /* zoom ki taqat: 2 halka, 3 zyada */
+    var pane = document.createElement('div');
+    pane.className = 'm-zoom-pane';
+    holder.appendChild(pane);
+
+    track.addEventListener('mousemove', function (e) {
+      var i = curIndex(), im = imgs[i];
+      if (!im.naturalWidth) return;
+      var r = track.getBoundingClientRect();
+      var w = r.width, h = r.height, nr = im.naturalWidth / im.naturalHeight;
+      var rw = Math.min(w, h * nr), rh = rw / nr;
+      var ox = (w - rw) / 2, oy = (h - rh) / 2;
+      var mx = e.clientX - r.left, my = e.clientY - r.top;
+      if (mx < ox || mx > ox + rw || my < oy || my > oy + rh) { pane.classList.remove('on'); return; }
+      if (pane.getAttribute('data-i') !== String(i)) {
+        pane.style.backgroundImage = 'url("' + srcOf(i).replace(/"/g, '%22') + '")';
+        pane.setAttribute('data-i', i);
+      }
+      pane.style.left = track.offsetLeft + 'px';
+      pane.style.top = track.offsetTop + 'px';
+      pane.style.width = track.offsetWidth + 'px';
+      pane.style.height = track.offsetHeight + 'px';
+      pane.style.backgroundSize = (rw * Z) + 'px ' + (rh * Z) + 'px';
+      pane.style.backgroundPosition = (mx - (mx - ox) * Z) + 'px ' + (my - (my - oy) * Z) + 'px';
+      pane.classList.add('on');
+    });
+    track.addEventListener('mouseleave', function () { pane.classList.remove('on'); });
+    track.addEventListener('scroll', function () { pane.classList.remove('on'); }, { passive: true });
+  }
+
+  /* ================= 2) FULL SCREEN POPUP ================= */
+  var lb = document.createElement('div');
+  lb.className = 'm-lb';
+  lb.setAttribute('role', 'dialog');
+  lb.setAttribute('aria-modal', 'true');
+  lb.setAttribute('aria-label', 'Product photo');
+  lb.setAttribute('aria-hidden', 'true');
+  lb.innerHTML =
+    '<button type="button" class="m-lb-x" aria-label="Close photo"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>' +
+    '<div class="m-lb-count"></div>' +
+    '<button type="button" class="m-lb-nav m-lb-prev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>' +
+    '<div class="m-lb-stage"><img class="m-lb-img" alt="" draggable="false"></div>' +
+    '<button type="button" class="m-lb-nav m-lb-next" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>' +
+    '<button type="button" class="m-lb-close-pill" aria-label="Close photo"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg><span>Close</span></button>';
+  document.body.appendChild(lb);
+
+  var stage = lb.querySelector('.m-lb-stage');
+  var big = lb.querySelector('.m-lb-img');
+  var cnt = lb.querySelector('.m-lb-count');
+  var bPrev = lb.querySelector('.m-lb-prev');
+  var bNext = lb.querySelector('.m-lb-next');
+  var bX = lb.querySelector('.m-lb-x');
+  var idx = 0, s = 1, tx = 0, ty = 0, isOpen = false, savedOverflow = '', pushed = false, lastFocus = null;
+
+  function clampPan() {
+    var lx = Math.max(0, (big.offsetWidth * s - stage.clientWidth) / 2);
+    var ly = Math.max(0, (big.offsetHeight * s - stage.clientHeight) / 2);
+    tx = Math.max(-lx, Math.min(lx, tx));
+    ty = Math.max(-ly, Math.min(ly, ty));
+  }
+  function apply() {
+    if (s <= 1) { s = 1; tx = 0; ty = 0; }
+    clampPan();
+    big.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
+  }
+  function show(i) {
+    if (i < 0 || i > imgs.length - 1) return;
+    idx = i; s = 1; tx = 0; ty = 0;
+    big.src = srcOf(i);
+    apply();
+    cnt.textContent = imgs.length > 1 ? (i + 1) + ' / ' + imgs.length : '';
+    bPrev.hidden = i <= 0;
+    bNext.hidden = i >= imgs.length - 1;
+  }
+  function open(i) {
+    if (isOpen) return;
+    isOpen = true;
+    lastFocus = document.activeElement;
+    savedOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    show(i);
+    lb.classList.add('on');
+    lb.setAttribute('aria-hidden', 'false');
+    /* Android back button popup band kare, page se bahar na jaye */
+    try { history.pushState({ mLb: 1 }, ''); pushed = true; } catch (e) { pushed = false; }
+    try { bX.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function close(fromPop) {
+    if (!isOpen) return;
+    isOpen = false;
+    lb.classList.remove('on');
+    lb.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = savedOverflow;
+    track.scrollTo({ left: idx * track.clientWidth, behavior: 'auto' });
+    if (pushed && fromPop !== true) { pushed = false; try { history.back(); } catch (e) {} }
+    else { pushed = false; }
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  window.addEventListener('popstate', function () { if (isOpen) close(true); });
+
+  /* page ki photo par tap / click */
+  track.addEventListener('click', function (e) {
+    if (e.target && e.target.tagName === 'IMG') open(curIndex());
+  });
+
+  bX.addEventListener('click', function () { close(); });
+  lb.querySelector('.m-lb-close-pill').addEventListener('click', function () { close(); });
+  bPrev.addEventListener('click', function () { show(idx - 1); });
+  bNext.addEventListener('click', function () { show(idx + 1); });
+  document.addEventListener('keydown', function (e) {
+    if (!isOpen) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(idx - 1);
+    else if (e.key === 'ArrowRight') show(idx + 1);
+  });
+
+  function zoomAt(newS, px, py) {
+    var r = stage.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var k = newS / s;
+    tx = (px - cx) - ((px - cx) - tx) * k;
+    ty = (py - cy) - ((py - cy) - ty) * k;
+    s = newS;
+    apply();
+  }
+
+  stage.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    var ns = Math.max(1, Math.min(5, s * (e.deltaY < 0 ? 1.2 : 1 / 1.2)));
+    zoomAt(ns, e.clientX, e.clientY);
+  }, { passive: false });
+
+  /* pinch, pan, double tap, swipe, khali jagah par tap = close */
+  var ptrs = {}, startDist = 0, startS = 1, sx = 0, sy = 0, stx = 0, sty = 0, st = 0, moved = 0, lastTap = 0;
+  function count() { return Object.keys(ptrs).length; }
+  function dist() {
+    var k = Object.keys(ptrs);
+    var a = ptrs[k[0]], b = ptrs[k[1]];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  }
+  stage.addEventListener('pointerdown', function (e) {
+    try { stage.setPointerCapture(e.pointerId); } catch (x) {}
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    big.classList.add('drag');
+    if (count() === 1) { sx = e.clientX; sy = e.clientY; stx = tx; sty = ty; st = Date.now(); moved = 0; }
+    else if (count() === 2) { startDist = dist(); startS = s; }
+  });
+  stage.addEventListener('pointermove', function (e) {
+    if (!ptrs[e.pointerId]) return;
+    ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+    if (count() >= 2) {
+      var k = Object.keys(ptrs), a = ptrs[k[0]], b = ptrs[k[1]];
+      var ns = Math.max(1, Math.min(5, startS * dist() / (startDist || 1)));
+      zoomAt(ns, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      moved = 99;
+    } else {
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      moved = Math.max(moved, Math.abs(dx), Math.abs(dy));
+      if (s > 1) { tx = stx + dx; ty = sty + dy; apply(); }
+    }
+  });
+  function endPtr(e) {
+    if (!ptrs[e.pointerId]) return;
+    var wasOne = count() === 1;
+    delete ptrs[e.pointerId];
+    if (count() === 0) big.classList.remove('drag');
+    if (!wasOne) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy, now = Date.now();
+    if (s === 1 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      show(idx + (dx < 0 ? 1 : -1));
+      return;
+    }
+    if (moved < 8 && now - st < 300) {
+      /* photo ke bahar khali jagah par tap = popup band */
+      var br = big.getBoundingClientRect();
+      var outside = e.clientX < br.left || e.clientX > br.right || e.clientY < br.top || e.clientY > br.bottom;
+      if (outside && s === 1) { close(); return; }
+      if (now - lastTap < 320) { zoomAt(s > 1 ? 1 : 2.5, e.clientX, e.clientY); lastTap = 0; }
+      else { lastTap = now; }
+    }
+  }
+  stage.addEventListener('pointerup', endPtr);
+  stage.addEventListener('pointercancel', endPtr);
+  window.addEventListener('resize', function () { if (isOpen) apply(); });
 })();
 </script>

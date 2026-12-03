@@ -1,55 +1,63 @@
 export const CHECKOUT_URL = 'https://www.musfiras.com/check_out';
 
 // ============================================================================
-//  PLACES  (YAHAN SE HEADING + PATA CHALTA HAI KE PRODUCT SITE PE KAHAN AAYEGA)
+//  PLACES  (heading + yeh batata hai ke product site par kahan aayega)
 //
-//  Har placement ka ek naam (key) hai. Product me placements: ['bags'] likho
-//  to wo product us page / section me (GRID me) aayega.
+//  Product me placements: ['bags'] likho to product us page ki GRID me aayega.
+//  Slider ke liye: 'bags-slide-1', 'bags-slide-2' ... likho.
+//  Har page ki apni slides hain, aur har slide ki apni heading.
 //
-//  SLIDE (scroll slider) KE LIYE:
-//    key ke aakhir me  -slide-1 , -slide-2 , -slide-3 ...  lagao.
-//    Jaise 'bags-slide-1' = bags page ka pehla slider.
-//    after: N likho = grid ke pehle N products ke baad ye slider aayega.
-//    (after: 0 = sabse upar, after na likho = grid ke end me)
-//
-//  key      : placements me jo likhna hai
-//  page     : sirf tumhari yaad ke liye
-//  heading  : section / slider ke upar dikhne wali heading ("" = koi nahi)
-//  after    : (sirf slide ke liye) grid ke kitne products ke baad slide aaye
-//
-//  NAYA PAGE / SLIDE BANANA HO TO: bas neeche ek line add karo, phir
-//  products me placements: ['us-ka-naam'] likho. Bas.
+//  heading : section / slider ke upar dikhne wali heading ("" = koi nahi)
+//  after   : (sirf slide) grid ke kitne products ke baad ye slide aaye
+//  Jis slide me koi product na ho wo dikhti hi nahi.
+//  Nayi slide chahiye to bas ek line add karo.
 // ============================================================================
 export const PLACES = {
-  // ----- HOME PAGE -----
-  'home-top': { page: 'Home page: top banner ke neeche',        heading: 'Discover the Collection' },
-  'home-top-slide-1': { page: 'Home-top ka Slide 1',            heading: 'Trending Now',  after: 2 },
-  'home-top-slide-2': { page: 'Home-top ka Slide 2',            heading: 'New Arrivals',  after: 4 },
+  // ----- HOME: top banner ke neeche -----
+  'home-top':         { page: 'Home: top banner ke neeche',     heading: 'Discover the Collection' },
+  'home-top-slide-1': { page: 'Home-top Slide 1',               heading: 'Trending Now',        after: 2 },
+  'home-top-slide-2': { page: 'Home-top Slide 2',               heading: 'New Arrivals',        after: 4 },
+  'home-top-slide-3': { page: 'Home-top Slide 3',               heading: 'Customer Favourites', after: 6 },
 
-  'home-2':   { page: 'Home page: home-top ke neeche',          heading: '' },
-  'home-2-slide-1': { page: 'Home-2 ka Slide 1',                heading: 'Best Sellers',  after: 6 },
+  // ----- HOME: home-top ke neeche -----
+  'home-2':           { page: 'Home: home-top ke neeche',       heading: '' },
+  'home-2-slide-1':   { page: 'Home-2 Slide 1',                 heading: 'Best Sellers',        after: 4 },
+  'home-2-slide-2':   { page: 'Home-2 Slide 2',                 heading: 'Hot Picks',           after: 8 },
 
-  'home':     { page: 'Home page: MusfirasChoice ke neeche',    heading: '' },
-  'home-slide-1': { page: 'Home ka Slide 1',                    heading: 'Just For You',  after: 6 },
+  // ----- HOME: MusfirasChoice ke neeche -----
+  'home':             { page: 'Home: MusfirasChoice ke neeche', heading: '' },
+  'home-slide-1':     { page: 'Home Slide 1',                   heading: 'Just For You',        after: 6 },
+  'home-slide-2':     { page: 'Home Slide 2',                   heading: 'Fresh Finds',         after: 12 },
 
-  // ----- STORE PAGE -----
-  'shop-all': { page: 'Store page (/store/)',                   heading: 'Shop All' },
-  'shop-all-slide-1': { page: 'Store page Slide 1',             heading: 'Best Sellers',  after: 15 },
-  'shop-all-slide-2': { page: 'Store page Slide 2',             heading: 'New Arrivals',  after: 30 },
+  // ----- STORE PAGE /store/ -----
+  'shop-all':         { page: 'Store page',                     heading: 'Shop All' },
+  'shop-all-slide-1': { page: 'Store Slide 1',                  heading: 'Best Sellers',        after: 10 },
+  'shop-all-slide-2': { page: 'Store Slide 2',                  heading: 'New Arrivals',        after: 20 },
+  'shop-all-slide-3': { page: 'Store Slide 3',                  heading: 'Trending Now',        after: 30 },
+  'shop-all-slide-4': { page: 'Store Slide 4',                  heading: 'Customer Favourites', after: 40 },
+  'shop-all-slide-5': { page: 'Store Slide 5',                  heading: 'Special Picks',       after: 50 },
 
-  // ----- CATEGORY PAGES (tag wohi jo categories.js me hai) -----
-  'bags':     { page: 'Bags & Carrying page (/bags_carrying/)',          heading: 'Bags & Carrying' },
-  'bags-slide-1': { page: 'Bags page Slide 1',                           heading: 'Bags - Best Sellers',  after: 15 },
-  'bags-slide-2': { page: 'Bags page Slide 2',                           heading: 'Bags - New Arrivals',  after: 25 },
-  'bags-slide-3': { page: 'Bags page Slide 3',                           heading: 'Bags - Special Picks', after: 40 },
+  // ----- BAGS & CARRYING -----
+  'bags':             { page: 'Bags & Carrying page',           heading: 'Bags & Carrying' },
+  'bags-slide-1':     { page: 'Bags Slide 1',                   heading: 'Bags - Best Sellers',  after: 15 },
+  'bags-slide-2':     { page: 'Bags Slide 2',                   heading: 'Bags - New Arrivals',  after: 25 },
+  'bags-slide-3':     { page: 'Bags Slide 3',                   heading: 'Bags - Special Picks', after: 40 },
+  'bags-slide-4':     { page: 'Bags Slide 4',                   heading: 'Bags - Trending Now',  after: 55 },
+  'bags-slide-5':     { page: 'Bags Slide 5',                   heading: 'Bags - More To Love',  after: 70 },
 
-  'fashion':  { page: 'Fashion & Accessories page (/fashion_accessories/)', heading: 'Fashion & Accessories' },
-  'fashion-slide-1': { page: 'Fashion page Slide 1',                     heading: 'Fashion - Trending',      after: 10 },
-  'fashion-slide-2': { page: 'Fashion page Slide 2',                     heading: 'Fashion - New Arrivals',  after: 20 },
+  // ----- FASHION & ACCESSORIES -----
+  'fashion':          { page: 'Fashion & Accessories page',     heading: 'Fashion & Accessories' },
+  'fashion-slide-1':  { page: 'Fashion Slide 1',                heading: 'Fashion - Trending',      after: 10 },
+  'fashion-slide-2':  { page: 'Fashion Slide 2',                heading: 'Fashion - New Arrivals',  after: 20 },
+  'fashion-slide-3':  { page: 'Fashion Slide 3',                heading: 'Fashion - Special Picks', after: 30 },
+  'fashion-slide-4':  { page: 'Fashion Slide 4',                heading: 'Fashion - More To Love',  after: 40 },
 
-  'choice':   { page: "Musfira's Choice page (/musfiras_choice/)",       heading: "Musfira's Choice" },
-  'choice-slide-1': { page: "Musfira's Choice Slide 1",                  heading: 'Our Top Picks', after: 8 },
-  'choice-slide-2': { page: "Musfira's Choice Slide 2",                  heading: 'More Picks',    after: 16 },
+  // ----- MUSFIRA'S CHOICE -----
+  'choice':           { page: "Musfira's Choice page",          heading: "Musfira's Choice" },
+  'choice-slide-1':   { page: 'Choice Slide 1',                 heading: 'Our Top Picks',       after: 8 },
+  'choice-slide-2':   { page: 'Choice Slide 2',                 heading: 'More Picks',          after: 16 },
+  'choice-slide-3':   { page: 'Choice Slide 3',                 heading: 'Fresh Picks',         after: 24 },
+  'choice-slide-4':   { page: 'Choice Slide 4',                 heading: 'Just Added',          after: 32 },
 };
 
 // Kisi placement ki heading nikalne ke liye: headingFor('home-top')
@@ -73,6 +81,13 @@ const OLD_PRICE_MULTIPLIER = 2;          // oldPrice na likho to: price x 2 (50 
 const DEFAULT_PLACEMENTS = ['shop-all']; // placements na likho to sirf store page
 const DEFAULT_CATEGORY = 'handbags';        // category na likho to ye
 const DEFAULT_DELIVERY = { min: 1, max: 3 }; // delivery na likho to 1-3 working days
+
+// MULTI COLOR: stock me jis color ke naam me "multi" ho (Multi, Multi Color, Multicolour ...)
+// us product ke color box ke sath chhota note khud aata hai. Sirf multi wale par, baqi par nahi.
+// Kisi product ka alag note chahiye to us product me  multiNote: '...'  likho.
+// Note band karna ho to us product me  multi: false  likho.
+const MULTI_RE = /multi/i;
+const DEFAULT_MULTI_NOTE = 'Shades may vary with availability';
 
 // Filter ke delivery buckets (max din ke hisaab se). Yahin se badal sakte ho.
 export const DELIVERY_BUCKETS = [
@@ -164,6 +179,11 @@ const make = (p) => {
   const colors = p.colors ?? Object.keys(stock);
   const totalStock = Object.values(stock).reduce((a, b) => a + Number(b || 0), 0);
 
+  // MULTI COLOR: naam me "multi" ho (stock ya colors me) to note khud aayega
+  const hasMulti = [...Object.keys(stock), ...colors].some((c) => MULTI_RE.test(String(c)));
+  const isMulti = p.multi === false ? false : (p.multi === true || hasMulti);
+  const multiNote = isMulti ? String(p.multiNote || DEFAULT_MULTI_NOTE).trim() : '';
+
   // Price auto calc: oldPrice na do to price x multiplier
   let oldPrice = Number(p.oldPrice);
   if (!(oldPrice > price)) oldPrice = price * OLD_PRICE_MULTIPLIER;
@@ -220,6 +240,8 @@ const make = (p) => {
     image: images[0],
     gallery: images.slice(1),
     placements,
+    multi: isMulti,
+    multiNote,
     category: p.category ? String(p.category).trim().toLowerCase() : DEFAULT_CATEGORY,
     delivery: del,
     deliveryMin: del.min,
@@ -319,17 +341,19 @@ export const filterMeta = (p) => ({
 // ============================================================================
 //  PRODUCTS
 //
-//  Naya product = sab se neeche wali TEMPLATE line copy karo, "// " hatao,
-//  bharo, aur sahi HEADING WALE BLOCK ke andar paste karo.
+//  Upar se neeche aise chalta hai:
+//     PAGE  ->  uski heading + products  ->  Slide 1 heading + products  ->  Slide 2 ...
+//  Phir agla page. Naya product = sab se neeche wali TEMPLATE line copy karo,
+//  "// " hatao, bharo, aur jis heading ke neeche dikhana hai wahin paste karo.
 // ============================================================================
 const STOCK = { 'Classic Black': 6, 'Warm Beige': 7 };
 
 
 // ############################################################################
-//  HOME PAGE  >  TOP BANNER KE NEECHE  >  heading: "Discover the Collection"
-//  placements: ['home-top']   (slider: 'home-top-slide-1', 'home-top-slide-2')
+//  PAGE 1:  HOME  >  TOP BANNER KE NEECHE
 // ############################################################################
 
+// ======== HOME-TOP  |  heading: "Discover the Collection"  |  placements: ['home-top'] ========
 add({ id: 'PROD_001', name: 'Two-Tone Structured Tote', price: 110, delivery: { min: 1, max: 2 }, oldPrice: 160, offer2: 215, offer3: 320, stock: { 'Beige Brown': 5, 'Beige Pink': 5 }, colorImages: { 'Beige Brown': '/tonebag (3).jpg', 'Beige Pink': '/tonebag (4).jpg' }, images: ['/products/nw (2).jpg', '/tonebag (3).jpg', '/tonebag (1).jpg', '/tonebag (2).jpg', '/tonebag (4).jpg', '/tonebag (5).jpg'], placements: ['shop-all', 'home-top'], overview: 'A stylish blend of modern elegance and everyday utility. Crafted from high-quality synthetic leather with a two-tone panel design and soft pom-pom charm, this structured shoulder tote is ideal for office, shopping, travel, and daily outings.', highlights: ['Two-Tone Panel Design: Contrasting panels with a minimal, elegant finish suitable for all outfits.', 'Material & Build: Crafted from high-quality synthetic leather with durable stitching and a structured shape.', 'Comfort & Closure: Dual long shoulder handles for easy carrying with a spacious open-top interior for daily essentials.', 'Signature Charm: Includes a soft pom-pom charm accessory for a chic, trendy touch.'], why: 'Gives you the polished look and spacious organization needed for office, travel, and daily use without feeling bulky or plain.' });
 
 add({ id: 'PROD_002', name: 'Slouchy Suede Totes', price: 120, delivery: { min: 1, max: 3 }, oldPrice: 170, offer2: 232, offer3: 345, stock: { 'Dark Brown': 5, 'Camel Brown': 5 }, colorImages: { 'Dark Brown': '/products/sue (1).jpg', 'Camel Brown': '/products/nw (1).jpg' }, images: ['/products/nw (1).jpg', '/products/sue (4).jpg', '/products/sue (1).jpg', '/products/sue (2).jpg', '/products/sue (3).jpg', '/products/sue (5).jpg', '/products/sue (6).jpg'], placements: ['shop-all', 'home-top'], overview: 'Designed for everyday sophistication and practicality, this elegant brown suede-style tote handbag features a soft textured finish, classic silhouette, and a decorative belt-style strap with buckle for refined style.', highlights: ['Material & Texture: Premium suede-style synthetic leather with a soft, luxurious texture and durable stitching.', 'Design & Details: Classic tote silhouette paired with a decorative belt-style strap and buckle accent.', 'Closure & Capacity: Secure top zipper closure opening to a spacious main compartment for daily essentials.', 'Carry Style: Built with long, comfortable shoulder handles for easy shoulder or hand carry.'], why: 'Brings a refined, seasonal suede look with practical daily organization and zipper security for office, shopping, and casual outings.' });
@@ -338,44 +362,152 @@ add({ id: 'PROD_003', name: 'Royal Trends Tote Bags', price: 150, delivery: { mi
 
 add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, delivery: { min: 1, max: 3 }, oldPrice: 270, offer2: 285, offer3: 430, stock: { 'Green': 5, 'Black': 5 }, colorImages: { 'Green': '/products/sm (1).jpg', 'Black': '/products/sm (3).jpg' }, images: ['/products/sm (1).jpg', '/products/sm (2).jpg', '/products/sm (3).jpg', '/products/sm (4).jpg', '/products/sm (5).jpg', '/products/sm (6).jpg'], placements: ['shop-all', 'home-top'], overview: 'Designed for women who love timeless style with a modern touch. Featuring a clean, structured silhouette with dual top handles and a sleek gold-tone accent, this bag adds effortless sophistication to both everyday and formal looks.', highlights: ['Structured Design: Clean and polished silhouette with an elegant gold-tone front accent.', 'Material & Build: Crafted from high-quality synthetic leather with a sturdy construction to maintain shape.', 'Storage & Capacity: Spacious interior with secure top zip closure to safely carry your daily essentials.', 'Carry Style: Designed with dual top handles for comfortable hand or shoulder carry.'], why: 'Brings a versatile, trendy olive green or classic black statement piece that elevates both casual and formal office outfits.' });
 
-
-// ############################################################################
-//  HOME PAGE  >  HOME-TOP KE NEECHE  >  placements: ['home-2']
-//  (slider: 'home-2-slide-1')
-//  (naya product yahan paste karo)
-// ############################################################################
+// -------- HOME-TOP SLIDE 1  |  heading: "Trending Now"  |  placements: ['home-top-slide-1'] --------
+//  (is slide ke products yahan paste karo)
 
 
+// -------- HOME-TOP SLIDE 2  |  heading: "New Arrivals"  |  placements: ['home-top-slide-2'] --------
+//  (is slide ke products yahan paste karo)
 
-// ############################################################################
-//  HOME PAGE  >  MUSFIRAS CHOICE KE NEECHE  >  placements: ['home']
-//  (slider: 'home-slide-1')
-//  (naya product yahan paste karo)
-// ############################################################################
+
+// -------- HOME-TOP SLIDE 3  |  heading: "Customer Favourites"  |  placements: ['home-top-slide-3'] --------
+//  (is slide ke products yahan paste karo)
 
 
 
 // ############################################################################
-//  BAGS & CARRYING PAGE  >  heading: "Bags & Carrying"  >  placements: ['bags']
-//  Slider: 'bags-slide-1', 'bags-slide-2', 'bags-slide-3'
-//  (naya product yahan paste karo)
+//  PAGE 2:  HOME  >  HOME-TOP KE NEECHE
 // ############################################################################
 
+// ======== HOME-2  |  koi heading nahi  |  placements: ['home-2'] ========
+//  (products yahan paste karo)
+
+// -------- HOME-2 SLIDE 1  |  heading: "Best Sellers"  |  placements: ['home-2-slide-1'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- HOME-2 SLIDE 2  |  heading: "Hot Picks"  |  placements: ['home-2-slide-2'] --------
+//  (is slide ke products yahan paste karo)
+
 
 
 // ############################################################################
-//  FASHION & ACCESSORIES PAGE  >  placements: ['fashion']
-//  Slider: 'fashion-slide-1', 'fashion-slide-2'
-//  (naya product yahan paste karo)
+//  PAGE 3:  HOME  >  MUSFIRAS CHOICE KE NEECHE
 // ############################################################################
+
+// ======== HOME  |  koi heading nahi  |  placements: ['home'] ========
+//  (products yahan paste karo)
+
+// -------- HOME SLIDE 1  |  heading: "Just For You"  |  placements: ['home-slide-1'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- HOME SLIDE 2  |  heading: "Fresh Finds"  |  placements: ['home-slide-2'] --------
+//  (is slide ke products yahan paste karo)
 
 
 
 // ############################################################################
-//  MUSFIRA'S CHOICE PAGE  >  placements: ['choice']
-//  Slider: 'choice-slide-1', 'choice-slide-2'
-//  (naya product yahan paste karo)
+//  PAGE 4:  STORE PAGE (/store/)
 // ############################################################################
+
+// ======== STORE  |  heading: "Shop All"  |  placements: ['shop-all'] ========
+//  (upar ke 4 products 'shop-all' me bhi hain. Naye products yahan paste karo)
+
+// -------- STORE SLIDE 1  |  heading: "Best Sellers"  |  placements: ['shop-all-slide-1'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- STORE SLIDE 2  |  heading: "New Arrivals"  |  placements: ['shop-all-slide-2'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- STORE SLIDE 3  |  heading: "Trending Now"  |  placements: ['shop-all-slide-3'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- STORE SLIDE 4  |  heading: "Customer Favourites"  |  placements: ['shop-all-slide-4'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- STORE SLIDE 5  |  heading: "Special Picks"  |  placements: ['shop-all-slide-5'] --------
+//  (is slide ke products yahan paste karo)
+
+
+
+// ############################################################################
+//  PAGE 5:  BAGS & CARRYING PAGE
+// ############################################################################
+
+// ======== BAGS  |  heading: "Bags & Carrying"  |  placements: ['bags'] ========
+//  (products yahan paste karo)
+
+// -------- BAGS SLIDE 1  |  heading: "Bags - Best Sellers"  |  placements: ['bags-slide-1'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- BAGS SLIDE 2  |  heading: "Bags - New Arrivals"  |  placements: ['bags-slide-2'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- BAGS SLIDE 3  |  heading: "Bags - Special Picks"  |  placements: ['bags-slide-3'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- BAGS SLIDE 4  |  heading: "Bags - Trending Now"  |  placements: ['bags-slide-4'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- BAGS SLIDE 5  |  heading: "Bags - More To Love"  |  placements: ['bags-slide-5'] --------
+//  (is slide ke products yahan paste karo)
+
+
+
+// ############################################################################
+//  PAGE 6:  FASHION & ACCESSORIES PAGE
+// ############################################################################
+
+// ======== FASHION  |  heading: "Fashion & Accessories"  |  placements: ['fashion'] ========
+//  (products yahan paste karo)
+
+// -------- FASHION SLIDE 1  |  heading: "Fashion - Trending"  |  placements: ['fashion-slide-1'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- FASHION SLIDE 2  |  heading: "Fashion - New Arrivals"  |  placements: ['fashion-slide-2'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- FASHION SLIDE 3  |  heading: "Fashion - Special Picks"  |  placements: ['fashion-slide-3'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- FASHION SLIDE 4  |  heading: "Fashion - More To Love"  |  placements: ['fashion-slide-4'] --------
+//  (is slide ke products yahan paste karo)
+
+
+
+// ############################################################################
+//  PAGE 7:  MUSFIRA'S CHOICE PAGE
+// ############################################################################
+
+// ======== CHOICE  |  heading: "Musfira's Choice"  |  placements: ['choice'] ========
+//  (products yahan paste karo)
+
+// -------- CHOICE SLIDE 1  |  heading: "Our Top Picks"  |  placements: ['choice-slide-1'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- CHOICE SLIDE 2  |  heading: "More Picks"  |  placements: ['choice-slide-2'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- CHOICE SLIDE 3  |  heading: "Fresh Picks"  |  placements: ['choice-slide-3'] --------
+//  (is slide ke products yahan paste karo)
+
+
+// -------- CHOICE SLIDE 4  |  heading: "Just Added"  |  placements: ['choice-slide-4'] --------
+//  (is slide ke products yahan paste karo)
 
 
 
@@ -388,30 +520,23 @@ add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, delivery
 //    2. Bharo (id, name, price, stock zaroori hain, baqi optional).
 //    3. placements me wo naam likho jahan product dikhana hai:
 //
-//       GRID (seedhi listing):
-//         'home-top'  = Home: top banner ke neeche
-//         'home-2'    = Home: home-top ke neeche
-//         'home'      = Home: MusfirasChoice ke neeche
-//         'shop-all'  = Store page
-//         'bags'      = Bags & Carrying page
-//         'fashion'   = Fashion & Accessories page
-//         'choice'    = Musfira's Choice page
+//       GRID:  'home-top' | 'home-2' | 'home' | 'shop-all' | 'bags' | 'fashion' | 'choice'
 //
-//       SLIDE (scroll slider, grid ke beech me):
-//         'bags-slide-1', 'bags-slide-2', 'bags-slide-3'
-//         'fashion-slide-1', 'fashion-slide-2'
-//         'choice-slide-1', 'choice-slide-2'
-//         'shop-all-slide-1', 'shop-all-slide-2'
-//         'home-top-slide-1', 'home-top-slide-2', 'home-2-slide-1', 'home-slide-1'
+//       SLIDE: 'home-top-slide-1..3' | 'home-2-slide-1..2' | 'home-slide-1..2'
+//              'shop-all-slide-1..5' | 'bags-slide-1..5'
+//              'fashion-slide-1..4'  | 'choice-slide-1..4'
 //
 //       Ek se zyada jagah: placements: ['shop-all', 'bags']
 //       Sirf slider me:    placements: ['bags-slide-1']
 //       Grid + slider:     placements: ['bags', 'bags-slide-1']
 //
-//    4. Upar wale sahi HEADING BLOCK ke andar paste karo.
+//    4. Us page / slide ki heading ke neeche paste karo.
 //
-//  Slide kahan aaye: upar PLACES me us slide ki line me after: N badlo.
-//  Heading badalni ho to wahin heading badlo.
+//  Slide kahan aaye / heading badalni ho: upar PLACES me us slide ki line me badlo.
+//
+//  MULTI COLOR (alag line nahi): stock me bas  'Multi Color': 10  likho.
+//    Product page par "Multi Color" ka box ban jata hai aur uske barabar chhota note khud aata hai.
+//    Note alag karna ho: multiNote: 'Your text'.   Note band: multi: false.
 //
 //  ZAROORI: id, name, price, stock
 //  delivery: { min: 2, max: 4 } = 2 se 4 working days (na likho to 1-3).

@@ -2,7 +2,8 @@
 // =====================================================================
 //  MUSFIRAS - HERO SLIDER - MASTER CONTROL PANEL
 //  Slide 1 (offer banner) poori coding se bani hai (koi image link nahi).
-//  Slide 2 aur 3 bhi poori coding se bane hain: girls + fashion products + watermark.
+//  Slide 2 aur 3 bhi poori coding se bane hain: shopping bags + handbags + fashion products + watermark.
+//  (Cartoon girls hata di gayi hain. Ab real jaisi glossy shopping bags aur handbags hain.)
 //  Sirf neeche ke settings badlo. HTML / CSS / JS ko haath lagane ki zaroorat nahi.
 // =====================================================================
 
@@ -35,15 +36,16 @@ const PROMO = {
   icons: ["watch", "bag", "wallet", "necklace"],
 };
 
-// ---------- 2b) GIRLS WALE BANNERS (slide 2 aur 3: heading, girls, products yahan se badlo) ----------
+// ---------- 2b) SHOPPING BAGS WALE BANNERS (slide 2 aur 3: heading, bags, products yahan se badlo) ----------
 // theme : "blush" (halka pink, maroon text)  ya  "rose" (gehra pink, white text)
 // line1 / line2 / sub : banner ka text
 // icons : heading ke neeche chhote icons (watch, bag, wallet, necklace, ring)
-// girls : har girl ke rang (skin, hair, top, accent, bag1, bag2, shoe)
-//         type: "coat" ya "dress"
-//         pose: "bags" (dono haath mein bags) / "wave" (haath hila rahi) / "cheer" (dono haath upar bags ke saath)
-//         hairStyle: "long" ya "bob"
-// items : girls ke aas paas ke fashion products. k = bag, watch, wallet, necklace, shades
+// scene : bags ke rang (koi bhi hex colour, 6 digit jaise "#e6007e")
+//         bagL  = left wali lambi shopping bag
+//         bagR  = right wali shopping bag
+//         tote  = beech wali bari handbag (sab se aage)
+//         small = chhoti handbag (aage right side)
+// items : bags ke aas paas ke fashion products. k = bag, watch, wallet, necklace, shades
 //         c = us product ka rang (optional). Zyada se zyada 4 dikhte hain.
 const SHOP_A = {
   theme: "blush",
@@ -51,11 +53,8 @@ const SHOP_A = {
   line2: "New Bags.",
   sub: "Totes, crossbodies & more",
   icons: ["bag", "watch", "wallet", "necklace"],
-  alt: "New season, new bags. Happy girls with shopping bags, handbags, watches and wallets",
-  girls: [
-    { type: "coat", pose: "bags", hair: "#3b1f14", skin: "#f6cfb4", top: "#d9b48a", accent: "#8e0b3f", bag1: "#e6007e", bag2: "#ffffff", shoe: "#6b3a22" },
-    { type: "dress", pose: "wave", hair: "#c98a3e", skin: "#f1c3a5", top: "#ff7cc4", accent: "#8e0b3f", bag1: "#8e0b3f", bag2: "#ffd6ec", shoe: "#8e0b3f" },
-  ],
+  alt: "New season, new bags. Shopping bags, handbags, watches and wallets",
+  scene: { bagL: "#e6007e", bagR: "#ffffff", tote: "#8e0b3f", small: "#ffd6ec" },
   items: [{ k: "bag", c: "#e6007e" }, { k: "watch" }, { k: "shades" }, { k: "wallet", c: "#8e0b3f" }],
 };
 const SHOP_B = {
@@ -64,17 +63,14 @@ const SHOP_B = {
   line2: "Today.",
   sub: "Watches, wallets & jewellery",
   icons: ["watch", "wallet", "necklace", "ring"],
-  alt: "Treat yourself today. Happy girls with shopping bags, watches, wallets and jewellery",
-  girls: [
-    { type: "dress", pose: "cheer", hair: "#1c1218", skin: "#d9a07c", top: "#ffffff", accent: "#8e0b3f", bag1: "#8e0b3f", bag2: "#ffd6ec", shoe: "#8e0b3f", hairStyle: "bob" },
-    { type: "coat", pose: "bags", hair: "#7a3b1d", skin: "#f1c3a5", top: "#f3e4d0", accent: "#8e0b3f", bag1: "#ffffff", bag2: "#e6007e", shoe: "#4a0422" },
-  ],
+  alt: "Treat yourself today. Shopping bags, handbags, watches, wallets and jewellery",
+  scene: { bagL: "#ffffff", bagR: "#ffd6ec", tote: "#8e0b3f", small: "#4a0422" },
   items: [{ k: "necklace" }, { k: "wallet", c: "#8e0b3f" }, { k: "watch" }, { k: "bag", c: "#8e0b3f" }],
 };
 
 // ---------- 3) SLIDES ----------
 // type: "coded" -> slide 1 ka offer banner
-// type: "shop"  -> girls wala banner (upar SHOP_A / SHOP_B se)
+// type: "shop"  -> shopping bags wala banner (upar SHOP_A / SHOP_B se)
 // type: "image" -> image (desktopImage + mobileImage)
 // Image slide ready nahi to dono images "" khali chor do, wo slide nahi dikhegi.
 // Slide ka order badalna ho to in lines ka order badal do. Koi slide hatana ho to uski line mehfooz hata do.
@@ -104,62 +100,80 @@ const ICONS: Record<string, string> = {
   ring: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15.2" r="5.6"/><path d="M9.2 6.6L10.8 3.8h2.4l1.6 2.8-2.8 2.2-2.8-2.2z"/></svg>`,
 };
 
-// ---------- ILLUSTRATION GENERATORS (girls + fashion products, SVG coding se) ----------
-const girl = (o: any = {}) => {
-  const c = Object.assign({
-    skin: '#f6cfb4', hair: '#3b1f14', top: '#d9b48a', accent: '#8e0b3f', shoe: '#6b3a22',
-    legs: '#2a2233', bag1: '#e6007e', bag2: '#ffffff', type: 'coat', pose: 'bags', hairStyle: 'long',
-  }, o);
-  const hairBack = c.hairStyle === 'long'
-    ? `<path d="M43 30 C30 48 32 82 41 104 C48 108 53 103 55 94 L65 94 C67 103 72 108 79 104 C88 82 90 48 77 30 Z" fill="${c.hair}"/>`
-    : `<path d="M43 30 C34 44 36 62 44 70 L52 62 L68 62 L76 70 C84 62 86 44 77 30 Z" fill="${c.hair}"/>`;
-  const legs = c.type === 'dress'
-    ? `<rect x="49" y="146" width="8" height="46" rx="4" fill="${c.skin}"/><rect x="63" y="146" width="8" height="46" rx="4" fill="${c.skin}"/>`
-    : `<rect x="48" y="140" width="10" height="52" rx="4" fill="${c.legs}"/><rect x="62" y="140" width="10" height="52" rx="4" fill="${c.legs}"/>`;
-  const shoes = `<path d="M45 190 h14 v6 q0 6 -6 6 h-8 z" fill="${c.shoe}"/><path d="M61 190 h14 v6 q0 6 -6 6 h-8 z" fill="${c.shoe}"/>`;
-  const body = c.type === 'dress'
-    ? `<path d="M44 60 Q60 54 76 60 L79 98 L102 152 L18 152 L41 98 Z" fill="${c.top}"/>
-       <path d="M41 98 L79 98 L80 104 L40 104 Z" fill="${c.accent}"/>
-       <path d="M52 58 Q60 70 68 58 Z" fill="${c.skin}"/>`
-    : `<path d="M40 60 Q60 53 80 60 L91 144 L29 144 Z" fill="${c.top}"/>
-       <path d="M36 94 L84 94 L85 101 L35 101 Z" fill="${c.accent}"/>
-       <rect x="56" y="92" width="8" height="11" rx="1.5" fill="#f2c14e"/>
-       <path d="M51 57 L60 80 L69 57 Z" fill="${c.skin}"/>
-       <path d="M49 57 L60 82 L44 70 Z" fill="${c.top}" opacity=".9"/><path d="M71 57 L60 82 L76 70 Z" fill="${c.top}" opacity=".9"/>`;
-  const sleeve = c.type === 'dress' ? c.skin : c.top;
-  let arms = '', bags = '';
-  const shopBag = (x: number, y: number, w: number, h: number, col1: string, col2: string) =>
-    `<path d="M${x + w * 0.3} ${y} Q${x + w * 0.5} ${y - h * 0.5} ${x + w * 0.7} ${y}" stroke="${col1}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${col1}"/>
-     <path d="M${x} ${y + h * 0.28} H${x + w}" stroke="${col2}" stroke-width="1.4" opacity=".7"/>
-     <path d="M${x + w / 2} ${y + h * 0.7} c-4 -3.5 -6 -5 -6 -7.2 a3.2 3.2 0 0 1 6 -1.4 a3.2 3.2 0 0 1 6 1.4 c0 2.2 -2 3.7 -6 7.2z" fill="${col2}" opacity=".95"/>`;
-  const tote = (x: number, y: number, w: number, h: number, col1: string, col2: string) =>
-    `<path d="M${x + w * 0.22} ${y} C${x + w * 0.22} ${y - h * 0.8} ${x + w * 0.78} ${y - h * 0.8} ${x + w * 0.78} ${y}" stroke="${col1}" stroke-width="3" fill="none" stroke-linecap="round"/>
-     <path d="M${x} ${y} H${x + w} L${x + w + 3} ${y + h} H${x - 3} Z" fill="${col1}"/>
-     <path d="M${x} ${y} H${x + w} L${x + w + 0.5} ${y + h * 0.3} H${x - 0.5} Z" fill="${col2}" opacity=".35"/>
-     <rect x="${x + w / 2 - 4}" y="${y + h * 0.38}" width="8" height="5" rx="1.2" fill="#f2c14e"/>`;
-  if (c.pose === 'bags') {
-    arms = `<path d="M42 66 Q31 88 30 110" stroke="${sleeve}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="30" cy="112" r="4.8" fill="${c.skin}"/>
-            <path d="M78 66 Q99 76 95 106" stroke="${sleeve}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="95" cy="108" r="4.8" fill="${c.skin}"/>`;
-    bags = shopBag(17, 118, 26, 32, c.bag1, c.bag2) + tote(82, 124, 26, 26, c.bag2 === '#ffffff' ? c.accent : c.bag2, c.bag1);
-  } else if (c.pose === 'wave') {
-    arms = `<path d="M42 66 Q31 88 30 110" stroke="${sleeve}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="30" cy="112" r="4.8" fill="${c.skin}"/>
-            <path d="M78 66 Q100 58 101 32" stroke="${sleeve}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="101" cy="29" r="5" fill="${c.skin}"/>`;
-    bags = shopBag(17, 118, 26, 32, c.bag1, c.bag2);
-  } else { // 'cheer': dono haath upar, dono mein bags
-    arms = `<path d="M42 66 Q24 60 20 40" stroke="${sleeve}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="20" cy="37" r="4.8" fill="${c.skin}"/>
-            <path d="M78 66 Q96 60 100 40" stroke="${sleeve}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="100" cy="37" r="4.8" fill="${c.skin}"/>`;
-    bags = shopBag(8, 44, 22, 28, c.bag1, c.bag2) + shopBag(90, 44, 22, 28, c.bag2 === '#ffffff' ? c.accent : c.bag2, c.bag1);
-  }
-  const face = `<ellipse cx="60" cy="33" rx="15" ry="17" fill="${c.skin}"/>
-    <path d="M44 35 C41 10 77 6 77 34 C70 28 62 22 58 16 C54 24 48 29 44 35 Z" fill="${c.hair}"/>
-    <path d="M52.5 33 q3 -3.4 6 0 M61.5 33 q3 -3.4 6 0" stroke="#4a2b2b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-    <path d="M53 39.5 Q60 48.5 67 39.5 Z" fill="#ffffff" stroke="#b3124f" stroke-width="1.4" stroke-linejoin="round"/>
-    <circle cx="49.5" cy="39" r="3" fill="#ff7fae" opacity=".5"/><circle cx="70.5" cy="39" r="3" fill="#ff7fae" opacity=".5"/>`;
-  return `<svg viewBox="0 0 120 204" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    ${hairBack}${legs}${shoes}
-    <rect x="55" y="46" width="10" height="14" rx="3" fill="${c.skin}"/>
-    ${body}${arms}${face}${bags}
+// ---------- ILLUSTRATION GENERATORS (shopping bags + handbags + fashion products, SVG coding se) ----------
+
+// Rang ko halka (p > 0) ya gehra (p < 0) karne ka helper
+const shade = (hex: string, p: number) => {
+  const n = parseInt(hex.replace("#", ""), 16);
+  const t = p < 0 ? 0 : 255;
+  const q = Math.abs(p);
+  const f = (v: number) => Math.round((t - v) * q + v);
+  return "#" + [f(n >> 16), f((n >> 8) & 255), f(n & 255)].map((v) => v.toString(16).padStart(2, "0")).join("");
+};
+// Rang kitna halka hai (0 se 255): text/logo ka rang chunne ke liye
+const lum = (hex: string) => {
+  const n = parseInt(hex.replace("#", ""), 16);
+  return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+};
+
+// Paper shopping bag: 3D side, glossy highlight, rassi ke handles, Musfira's logo
+const paperBag = (u: string, x: number, y: number, w: number, h: number, col: string) => {
+  const d = w * 0.22;
+  const rise = d * 0.32;
+  const mk = lum(col) > 170 ? "#8e0b3f" : "#ffffff";
+  const hk = w / 26;
+  return `<g>
+    <defs>
+      <linearGradient id="${u}f" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(col, 0.2)}"/><stop offset=".45" stop-color="${col}"/><stop offset="1" stop-color="${shade(col, -0.14)}"/></linearGradient>
+      <linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(col, -0.3)}"/><stop offset="1" stop-color="${shade(col, -0.45)}"/></linearGradient>
+    </defs>
+    <path d="M${x + w * 0.34 + d * 0.6} ${y - rise} C${x + w * 0.34 + d * 0.6} ${y - rise - h * 0.26} ${x + w * 0.7 + d * 0.6} ${y - rise - h * 0.26} ${x + w * 0.7 + d * 0.6} ${y - rise}" stroke="#b98a2e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M${x} ${y} L${x + w} ${y} L${x + w + d} ${y - rise} L${x + d} ${y - rise} Z" fill="${shade(col, -0.5)}"/>
+    <path d="M${x + w} ${y} L${x + w + d} ${y - rise} L${x + w + d} ${y + h - rise} L${x + w} ${y + h} Z" fill="url(#${u}s)"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${u}f)"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h * 0.07}" fill="#ffffff" opacity=".22"/>
+    <path d="M${x + 3} ${y + h * 0.1} L${x + w * 0.2} ${y + h * 0.1} L${x + w * 0.08} ${y + h - 3} L${x + 3} ${y + h - 3} Z" fill="#ffffff" opacity=".13"/>
+    <path d="M${x} ${y + h - 2} H${x + w}" stroke="#000000" stroke-width="2" opacity=".12"/>
+    <path transform="translate(${x + w / 2} ${y + h * 0.4}) scale(${hk})" d="M0 7 c-4 -3.5 -6 -5 -6 -7.2 a3.2 3.2 0 0 1 6 -1.4 a3.2 3.2 0 0 1 6 1.4 c0 2.2 -2 3.7 -6 7.2z" fill="${mk}" opacity=".95"/>
+    <text x="${x + w / 2}" y="${y + h * 0.66}" text-anchor="middle" font-family="'Bodoni Moda', Georgia, serif" font-style="italic" font-weight="700" font-size="${w * 0.15}" fill="${mk}" opacity=".95">Musfira's</text>
+    <path d="M${x + w * 0.3} ${y + 1} C${x + w * 0.3} ${y - h * 0.3} ${x + w * 0.68} ${y - h * 0.3} ${x + w * 0.68} ${y + 1}" stroke="#d9a93f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <circle cx="${x + w * 0.3}" cy="${y + 3}" r="1.6" fill="#f2c14e"/><circle cx="${x + w * 0.68}" cy="${y + 3}" r="1.6" fill="#f2c14e"/>
+  </g>`;
+};
+
+// Structured handbag: leather jaisi shading, flap, sone ka clasp, stitching, double handles
+const handbag = (u: string, x: number, y: number, w: number, h: number, col: string, hs = 1) => {
+  const hh = h * 0.78 * hs;
+  const dark = shade(col, -0.32);
+  return `<g>
+    <defs>
+      <linearGradient id="${u}b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(col, 0.22)}"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${shade(col, -0.2)}"/></linearGradient>
+      <linearGradient id="${u}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity=".3"/></linearGradient>
+      <linearGradient id="${u}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b8"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#a87820"/></linearGradient>
+    </defs>
+    <path d="M${x + w * 0.36} ${y + 2} C${x + w * 0.36} ${y - hh * 0.8} ${x + w * 0.64} ${y - hh * 0.8} ${x + w * 0.64} ${y + 2}" stroke="${dark}" stroke-width="${w * 0.035}" fill="none" stroke-linecap="round"/>
+    <path d="M${x + w * 0.04} ${y} L${x + w * 0.96} ${y} L${x + w} ${y + h * 0.9} Q${x + w} ${y + h} ${x + w * 0.94} ${y + h} L${x + w * 0.06} ${y + h} Q${x} ${y + h} ${x} ${y + h * 0.9} Z" fill="url(#${u}b)"/>
+    <path d="M${x + w * 0.04} ${y} L${x + w * 0.96} ${y} L${x + w} ${y + h * 0.9} Q${x + w} ${y + h} ${x + w * 0.94} ${y + h} L${x + w * 0.06} ${y + h} Q${x} ${y + h} ${x} ${y + h * 0.9} Z" fill="url(#${u}v)"/>
+    <path d="M${x + w * 0.04} ${y} L${x + w * 0.96} ${y} L${x + w * 0.965} ${y + h * 0.2} Q${x + w * 0.5} ${y + h * 0.3} ${x + w * 0.035} ${y + h * 0.2} Z" fill="${shade(col, -0.12)}"/>
+    <path d="M${x + w * 0.035} ${y + h * 0.2} Q${x + w * 0.5} ${y + h * 0.3} ${x + w * 0.965} ${y + h * 0.2}" stroke="#ffffff" stroke-width="1" fill="none" opacity=".35"/>
+    <path d="M${x + w * 0.09} ${y + h * 0.9} H${x + w * 0.91}" stroke="#ffffff" stroke-width="1" stroke-dasharray="2 2" opacity=".4"/>
+    <rect x="${x + w / 2 - w * 0.07}" y="${y + h * 0.2}" width="${w * 0.14}" height="${h * 0.15}" rx="2" fill="url(#${u}g)"/>
+    <circle cx="${x + w / 2}" cy="${y + h * 0.275}" r="${w * 0.018}" fill="#7a5410"/>
+    <path d="M${x + w * 0.08} ${y + h * 0.34} L${x + w * 0.3} ${y + h * 0.34} L${x + w * 0.18} ${y + h * 0.95} L${x + w * 0.04} ${y + h * 0.95} Z" fill="#ffffff" opacity=".12"/>
+    <path d="M${x + w * 0.26} ${y + 1} C${x + w * 0.26} ${y - hh} ${x + w * 0.74} ${y - hh} ${x + w * 0.74} ${y + 1}" stroke="${col}" stroke-width="${w * 0.045}" fill="none" stroke-linecap="round"/>
+    <path d="M${x + w * 0.265} ${y - 0.5} C${x + w * 0.265} ${y - hh - 0.8} ${x + w * 0.735} ${y - hh - 0.8} ${x + w * 0.735} ${y - 0.5}" stroke="#ffffff" stroke-width="${w * 0.012}" fill="none" stroke-linecap="round" opacity=".32"/>
+  </g>`;
+};
+
+// Poora scene: 2 shopping bags + beech mein bari handbag + aage chhoti handbag
+const scene = (o: any = {}, u = "s") => {
+  const c = Object.assign({ bagL: "#e6007e", bagR: "#ffffff", tote: "#8e0b3f", small: "#ffd6ec" }, o);
+  return `<svg viewBox="0 0 240 204" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="120" cy="188" rx="108" ry="7" fill="#3c0020" opacity=".22"/>
+    ${paperBag(u + "r", 168, 84, 50, 100, c.bagR)}
+    ${paperBag(u + "l", 14, 72, 56, 112, c.bagL)}
+    ${handbag(u + "t", 66, 108, 104, 76, c.tote)}
+    ${handbag(u + "m", 146, 146, 40, 38, c.small, 0.8)}
   </svg>`;
 };
 
@@ -171,11 +185,10 @@ const prod: Record<string, (c?: string) => string> = {
   shades: (c = '#2a1020') => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M3 24 H61" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M5 24 H27 Q27 44 16 44 Q5 44 5 24Z" fill="${c}"/><path d="M37 24 H59 Q59 44 48 44 Q37 44 37 24Z" fill="${c}"/><path d="M10 29 q3 -2 7 -1" stroke="#fff" stroke-width="1.6" fill="none" opacity=".5" stroke-linecap="round"/><path d="M42 29 q3 -2 7 -1" stroke="#fff" stroke-width="1.6" fill="none" opacity=".5" stroke-linecap="round"/></svg>`,
 };
 const sparkle = `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z" fill="currentColor"/></svg>`;
-const heart = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="currentColor"/></svg>`;
 
-// Girls wale banner ka poora HTML (SHOP_A / SHOP_B se)
-const renderShop = (s: any) => {
-  const girls = (s.girls || []).map((g: any, i: number) => `<div class="mfs-girl mfs-gi${i}">${girl(g)}</div>`).join("");
+// Shopping bags wale banner ka poora HTML (SHOP_A / SHOP_B se)
+const renderShop = (s: any, idx: number) => {
+  const art = scene(s.scene, "m" + idx);
   const items = (s.items || []).slice(0, 4).map((it: any, i: number) => `<div class="mfs-prod mfs-pr${i + 1}">${(prod[it.k] || prod.bag)(it.c)}</div>`).join("");
   const icons = (s.icons || []).map((k: string) => `<li class="mfs-icon">${ICONS[k] || ""}</li>`).join("");
   const sparks = [1, 2, 3, 4, 5].map((n) => `<span class="mfs-spark mfs-sp${n}">${sparkle}</span>`).join("");
@@ -186,7 +199,7 @@ const renderShop = (s: any) => {
         <h2 class="mfs-title"><span class="mfs-t1">${s.line1}</span><span class="mfs-t2">${s.line2}</span></h2>
         <div class="mfs-subrow"><ul class="mfs-icons" aria-hidden="true">${icons}</ul><p class="mfs-sub">${s.sub}</p></div>
       </div>
-      <div class="mfs-stage" aria-hidden="true">${items}<div class="mfs-girls">${girls}</div></div>
+      <div class="mfs-stage" aria-hidden="true">${items}<div class="mfs-scene"><div class="mfs-scene-art">${art}</div></div></div>
     </div>
   </div>`;
 };
@@ -246,7 +259,7 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
           >
             <div class="mfs-slide-link">
               {s.type === "shop" ? (
-                <Fragment set:html={renderShop(s)} />
+                <Fragment set:html={renderShop(s, i)} />
               ) : s.type === "coded" ? (
                 <div class="mfs-promo" role="img" aria-label={s.alt}>
                   <div class="mfs-float mfs-float-watch" aria-hidden="true" set:html={ICONS.watch} />
@@ -626,8 +639,8 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
   }
 
   /* =====================================================
-     GIRLS WALE BANNERS (slide 2 aur 3): coding se bani illustration
-     Girls ki height banner ki height ke hisaab se (%), is liye har screen par auto-adjust.
+     SHOPPING BAGS WALE BANNERS (slide 2 aur 3): coding se bani illustration
+     Bags ki height banner ki height ke hisaab se (%), is liye har screen par auto-adjust.
      ===================================================== */
   .mfs-shop {
     position: relative;
@@ -677,7 +690,7 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     border-color: rgba(255, 255, 255, 0.4);
   }
 
-  /* Watermark 2: bara halka "Musfira's" naam, girls ke peeche */
+  /* Watermark 2: bara halka "Musfira's" naam, bags ke peeche */
   .mfs-wm {
     position: absolute;
     z-index: 0;
@@ -709,7 +722,7 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     padding: 0 clamp(16px, 6cqw, 140px);
   }
 
-  /* Girls banners ka title: slide 1 se thora chhota, taake 2 lines frame mein araam se aayein */
+  /* Bags banners ka title: slide 1 se thora chhota, taake 2 lines frame mein araam se aayein */
   .mfs-shop .mfs-title { font-size: clamp(21px, 3.15cqw, 50px); }
 
   /* Text ke rang theme ke hisaab se */
@@ -742,14 +755,14 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     background: rgba(255, 255, 255, 0.14);
   }
 
-  /* Girls + products ka stage (right side) */
+  /* Bags + products ka stage (right side) */
   .mfs-stage {
     position: relative;
     flex: none;
     height: 100%;
     width: clamp(150px, 50cqw, 760px);
   }
-  .mfs-girls {
+  .mfs-scene {
     position: absolute;
     left: 0;
     right: 0;
@@ -760,22 +773,20 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     align-items: flex-end;
     justify-content: center;
   }
-  .mfs-girl {
+  .mfs-scene-art {
     flex: none;
     height: 96%;
-    aspect-ratio: 120 / 204;
+    aspect-ratio: 240 / 204;
     filter: drop-shadow(0 0.5cqw 0.9cqw rgba(80, 0, 40, 0.22));
   }
-  .mfs-girl + .mfs-girl {
-    margin-left: clamp(-26px, -2.2cqw, -6px);
-  }
-  .mfs-girl svg {
+  .mfs-scene-art svg {
     display: block;
     width: 100%;
     height: 100%;
+    overflow: visible;
   }
 
-  /* Fashion products: girls ke aas paas halke halke tairte hue */
+  /* Fashion products: bags ke aas paas halke halke tairte hue */
   .mfs-prod {
     position: absolute;
     z-index: 1;
@@ -826,7 +837,7 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     animation: none;
   }
 
-  /* Chhoti screen (mobile / chhota tablet): products hata do, sirf girls + text rakho */
+  /* Chhoti screen (mobile / chhota tablet): products hata do, sirf bags + text rakho */
   @container (max-width: 560px) {
     .mfs-prod { display: none; }
     .mfs-stage { width: 45cqw; }

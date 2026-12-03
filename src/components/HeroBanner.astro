@@ -1,7 +1,8 @@
 ---
 // =====================================================================
 //  MUSFIRAS - HERO SLIDER - MASTER CONTROL PANEL
-//  Slide 1 poori coding se bani hai (koi image link nahi).
+//  Slide 1 (offer banner) poori coding se bani hai (koi image link nahi).
+//  Slide 2 aur 3 bhi poori coding se bane hain: girls + fashion products + watermark.
 //  Sirf neeche ke settings badlo. HTML / CSS / JS ko haath lagane ki zaroorat nahi.
 // =====================================================================
 
@@ -22,7 +23,7 @@ const BAR_MESSAGES = [
   { text: "Handbags, watches, wallets & jewellery", bold: false },
 ];
 
-// ---------- 2) CODED BANNER KA TEXT (yahan se badlo) ----------
+// ---------- 2) CODED BANNER KA TEXT (slide 1: offer banner, yahan se badlo) ----------
 // Koi line repeat nahi hoti: heading alag, boxes alag.
 const PROMO = {
   line1: "Luxe Looks,",
@@ -34,27 +35,62 @@ const PROMO = {
   icons: ["watch", "bag", "wallet", "necklace"],
 };
 
+// ---------- 2b) GIRLS WALE BANNERS (slide 2 aur 3: heading, girls, products yahan se badlo) ----------
+// theme : "blush" (halka pink, maroon text)  ya  "rose" (gehra pink, white text)
+// line1 / line2 / sub : banner ka text
+// icons : heading ke neeche chhote icons (watch, bag, wallet, necklace, ring)
+// girls : har girl ke rang (skin, hair, top, accent, bag1, bag2, shoe)
+//         type: "coat" ya "dress"
+//         pose: "bags" (dono haath mein bags) / "wave" (haath hila rahi) / "cheer" (dono haath upar bags ke saath)
+//         hairStyle: "long" ya "bob"
+// items : girls ke aas paas ke fashion products. k = bag, watch, wallet, necklace, shades
+//         c = us product ka rang (optional). Zyada se zyada 4 dikhte hain.
+const SHOP_A = {
+  theme: "blush",
+  line1: "New Season,",
+  line2: "New Bags.",
+  sub: "Totes, crossbodies & more",
+  icons: ["bag", "watch", "wallet", "necklace"],
+  alt: "New season, new bags. Happy girls with shopping bags, handbags, watches and wallets",
+  girls: [
+    { type: "coat", pose: "bags", hair: "#3b1f14", skin: "#f6cfb4", top: "#d9b48a", accent: "#8e0b3f", bag1: "#e6007e", bag2: "#ffffff", shoe: "#6b3a22" },
+    { type: "dress", pose: "wave", hair: "#c98a3e", skin: "#f1c3a5", top: "#ff7cc4", accent: "#8e0b3f", bag1: "#8e0b3f", bag2: "#ffd6ec", shoe: "#8e0b3f" },
+  ],
+  items: [{ k: "bag", c: "#e6007e" }, { k: "watch" }, { k: "shades" }, { k: "wallet", c: "#8e0b3f" }],
+};
+const SHOP_B = {
+  theme: "rose",
+  line1: "Treat Yourself,",
+  line2: "Today.",
+  sub: "Watches, wallets & jewellery",
+  icons: ["watch", "wallet", "necklace", "ring"],
+  alt: "Treat yourself today. Happy girls with shopping bags, watches, wallets and jewellery",
+  girls: [
+    { type: "dress", pose: "cheer", hair: "#1c1218", skin: "#d9a07c", top: "#ffffff", accent: "#8e0b3f", bag1: "#8e0b3f", bag2: "#ffd6ec", shoe: "#8e0b3f", hairStyle: "bob" },
+    { type: "coat", pose: "bags", hair: "#7a3b1d", skin: "#f1c3a5", top: "#f3e4d0", accent: "#8e0b3f", bag1: "#ffffff", bag2: "#e6007e", shoe: "#4a0422" },
+  ],
+  items: [{ k: "necklace" }, { k: "wallet", c: "#8e0b3f" }, { k: "watch" }, { k: "bag", c: "#8e0b3f" }],
+};
+
 // ---------- 3) SLIDES ----------
-// type: "coded"  -> upar wala coded banner
-// type: "image"  -> image (desktopImage + mobileImage)
+// type: "coded" -> slide 1 ka offer banner
+// type: "shop"  -> girls wala banner (upar SHOP_A / SHOP_B se)
+// type: "image" -> image (desktopImage + mobileImage)
 // Image slide ready nahi to dono images "" khali chor do, wo slide nahi dikhegi.
-const MFS_SLIDES = [
+// Slide ka order badalna ho to in lines ka order badal do. Koi slide hatana ho to uski line mehfooz hata do.
+const MFS_SLIDES: any[] = [
   {
     type: "coded",
     desktopImage: "",
     mobileImage: "",
     alt: "Luxe looks, bundle prices. Buy 2 or buy 3 and save on watches, wallets, handbags and jewellery",
   },
+  { type: "shop", ...SHOP_A },
+  { type: "shop", ...SHOP_B },
   {
     type: "image",
     desktopImage: "", // e.g. "/products/new1.webp"
     mobileImage: "", // e.g. "/products/new2.webp"
-    alt: "Musfira's banner",
-  },
-  {
-    type: "image",
-    desktopImage: "",
-    mobileImage: "",
     alt: "Musfira's banner",
   },
 ];
@@ -68,22 +104,109 @@ const ICONS: Record<string, string> = {
   ring: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="15.2" r="5.6"/><path d="M9.2 6.6L10.8 3.8h2.4l1.6 2.8-2.8 2.2-2.8-2.2z"/></svg>`,
 };
 
+// ---------- ILLUSTRATION GENERATORS (girls + fashion products, SVG coding se) ----------
+const girl = (o: any = {}) => {
+  const c = Object.assign({
+    skin: '#f6cfb4', hair: '#3b1f14', top: '#d9b48a', accent: '#8e0b3f', shoe: '#6b3a22',
+    legs: '#2a2233', bag1: '#e6007e', bag2: '#ffffff', type: 'coat', pose: 'bags', hairStyle: 'long',
+  }, o);
+  const hairBack = c.hairStyle === 'long'
+    ? `<path d="M43 30 C30 48 32 82 41 104 C48 108 53 103 55 94 L65 94 C67 103 72 108 79 104 C88 82 90 48 77 30 Z" fill="${c.hair}"/>`
+    : `<path d="M43 30 C34 44 36 62 44 70 L52 62 L68 62 L76 70 C84 62 86 44 77 30 Z" fill="${c.hair}"/>`;
+  const legs = c.type === 'dress'
+    ? `<rect x="49" y="146" width="8" height="46" rx="4" fill="${c.skin}"/><rect x="63" y="146" width="8" height="46" rx="4" fill="${c.skin}"/>`
+    : `<rect x="48" y="140" width="10" height="52" rx="4" fill="${c.legs}"/><rect x="62" y="140" width="10" height="52" rx="4" fill="${c.legs}"/>`;
+  const shoes = `<path d="M45 190 h14 v6 q0 6 -6 6 h-8 z" fill="${c.shoe}"/><path d="M61 190 h14 v6 q0 6 -6 6 h-8 z" fill="${c.shoe}"/>`;
+  const body = c.type === 'dress'
+    ? `<path d="M44 60 Q60 54 76 60 L79 98 L102 152 L18 152 L41 98 Z" fill="${c.top}"/>
+       <path d="M41 98 L79 98 L80 104 L40 104 Z" fill="${c.accent}"/>
+       <path d="M52 58 Q60 70 68 58 Z" fill="${c.skin}"/>`
+    : `<path d="M40 60 Q60 53 80 60 L91 144 L29 144 Z" fill="${c.top}"/>
+       <path d="M36 94 L84 94 L85 101 L35 101 Z" fill="${c.accent}"/>
+       <rect x="56" y="92" width="8" height="11" rx="1.5" fill="#f2c14e"/>
+       <path d="M51 57 L60 80 L69 57 Z" fill="${c.skin}"/>
+       <path d="M49 57 L60 82 L44 70 Z" fill="${c.top}" opacity=".9"/><path d="M71 57 L60 82 L76 70 Z" fill="${c.top}" opacity=".9"/>`;
+  const sleeve = c.type === 'dress' ? c.skin : c.top;
+  let arms = '', bags = '';
+  const shopBag = (x: number, y: number, w: number, h: number, col1: string, col2: string) =>
+    `<path d="M${x + w * 0.3} ${y} Q${x + w * 0.5} ${y - h * 0.5} ${x + w * 0.7} ${y}" stroke="${col1}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+     <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${col1}"/>
+     <path d="M${x} ${y + h * 0.28} H${x + w}" stroke="${col2}" stroke-width="1.4" opacity=".7"/>
+     <path d="M${x + w / 2} ${y + h * 0.7} c-4 -3.5 -6 -5 -6 -7.2 a3.2 3.2 0 0 1 6 -1.4 a3.2 3.2 0 0 1 6 1.4 c0 2.2 -2 3.7 -6 7.2z" fill="${col2}" opacity=".95"/>`;
+  const tote = (x: number, y: number, w: number, h: number, col1: string, col2: string) =>
+    `<path d="M${x + w * 0.22} ${y} C${x + w * 0.22} ${y - h * 0.8} ${x + w * 0.78} ${y - h * 0.8} ${x + w * 0.78} ${y}" stroke="${col1}" stroke-width="3" fill="none" stroke-linecap="round"/>
+     <path d="M${x} ${y} H${x + w} L${x + w + 3} ${y + h} H${x - 3} Z" fill="${col1}"/>
+     <path d="M${x} ${y} H${x + w} L${x + w + 0.5} ${y + h * 0.3} H${x - 0.5} Z" fill="${col2}" opacity=".35"/>
+     <rect x="${x + w / 2 - 4}" y="${y + h * 0.38}" width="8" height="5" rx="1.2" fill="#f2c14e"/>`;
+  if (c.pose === 'bags') {
+    arms = `<path d="M42 66 Q31 88 30 110" stroke="${sleeve}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="30" cy="112" r="4.8" fill="${c.skin}"/>
+            <path d="M78 66 Q99 76 95 106" stroke="${sleeve}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="95" cy="108" r="4.8" fill="${c.skin}"/>`;
+    bags = shopBag(17, 118, 26, 32, c.bag1, c.bag2) + tote(82, 124, 26, 26, c.bag2 === '#ffffff' ? c.accent : c.bag2, c.bag1);
+  } else if (c.pose === 'wave') {
+    arms = `<path d="M42 66 Q31 88 30 110" stroke="${sleeve}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="30" cy="112" r="4.8" fill="${c.skin}"/>
+            <path d="M78 66 Q100 58 101 32" stroke="${sleeve}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="101" cy="29" r="5" fill="${c.skin}"/>`;
+    bags = shopBag(17, 118, 26, 32, c.bag1, c.bag2);
+  } else { // 'cheer': dono haath upar, dono mein bags
+    arms = `<path d="M42 66 Q24 60 20 40" stroke="${sleeve}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="20" cy="37" r="4.8" fill="${c.skin}"/>
+            <path d="M78 66 Q96 60 100 40" stroke="${sleeve}" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="100" cy="37" r="4.8" fill="${c.skin}"/>`;
+    bags = shopBag(8, 44, 22, 28, c.bag1, c.bag2) + shopBag(90, 44, 22, 28, c.bag2 === '#ffffff' ? c.accent : c.bag2, c.bag1);
+  }
+  const face = `<ellipse cx="60" cy="33" rx="15" ry="17" fill="${c.skin}"/>
+    <path d="M44 35 C41 10 77 6 77 34 C70 28 62 22 58 16 C54 24 48 29 44 35 Z" fill="${c.hair}"/>
+    <path d="M52.5 33 q3 -3.4 6 0 M61.5 33 q3 -3.4 6 0" stroke="#4a2b2b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M53 39.5 Q60 48.5 67 39.5 Z" fill="#ffffff" stroke="#b3124f" stroke-width="1.4" stroke-linejoin="round"/>
+    <circle cx="49.5" cy="39" r="3" fill="#ff7fae" opacity=".5"/><circle cx="70.5" cy="39" r="3" fill="#ff7fae" opacity=".5"/>`;
+  return `<svg viewBox="0 0 120 204" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    ${hairBack}${legs}${shoes}
+    <rect x="55" y="46" width="10" height="14" rx="3" fill="${c.skin}"/>
+    ${body}${arms}${face}${bags}
+  </svg>`;
+};
+
+const prod: Record<string, (c?: string) => string> = {
+  bag: (c = '#e6007e') => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 28 C20 6 44 6 44 28" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M9 28 H55 L59 57 Q59 59 57 59 H7 Q5 59 5 57 Z" fill="${c}"/><path d="M9 28 H55 L54 38 H10 Z" fill="#000" opacity=".16"/><rect x="27" y="34" width="10" height="7" rx="1.6" fill="#f2c14e"/></svg>`,
+  watch: (c = '#f2c14e') => `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="23" y="2" width="18" height="16" rx="3" fill="#8e0b3f"/><rect x="23" y="46" width="18" height="16" rx="3" fill="#8e0b3f"/><circle cx="32" cy="32" r="16" fill="${c}"/><circle cx="32" cy="32" r="12" fill="#fff"/><path d="M32 24 V32 L37.5 35" stroke="#8e0b3f" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="32" cy="32" r="1.6" fill="#8e0b3f"/></svg>`,
+  wallet: (c = '#8e0b3f') => `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="14" width="54" height="38" rx="7" fill="${c}"/><path d="M5 24 Q5 14 14 14 H48 L52 22 H5Z" fill="#000" opacity=".16"/><rect x="38" y="28" width="21" height="14" rx="5" fill="#ffffff" opacity=".92"/><circle cx="46" cy="35" r="2.6" fill="#f2c14e"/></svg>`,
+  necklace: (c = '#f2c14e') => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 8 Q32 62 58 8" stroke="${c}" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="32" cy="44" r="6.5" fill="#ff5fb0"/><circle cx="30" cy="42" r="2" fill="#fff" opacity=".7"/><circle cx="32" cy="53" r="2.2" fill="${c}"/></svg>`,
+  shades: (c = '#2a1020') => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M3 24 H61" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M5 24 H27 Q27 44 16 44 Q5 44 5 24Z" fill="${c}"/><path d="M37 24 H59 Q59 44 48 44 Q37 44 37 24Z" fill="${c}"/><path d="M10 29 q3 -2 7 -1" stroke="#fff" stroke-width="1.6" fill="none" opacity=".5" stroke-linecap="round"/><path d="M42 29 q3 -2 7 -1" stroke="#fff" stroke-width="1.6" fill="none" opacity=".5" stroke-linecap="round"/></svg>`,
+};
+const sparkle = `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z" fill="currentColor"/></svg>`;
+const heart = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="currentColor"/></svg>`;
+
+// Girls wale banner ka poora HTML (SHOP_A / SHOP_B se)
+const renderShop = (s: any) => {
+  const girls = (s.girls || []).map((g: any, i: number) => `<div class="mfs-girl mfs-gi${i}">${girl(g)}</div>`).join("");
+  const items = (s.items || []).slice(0, 4).map((it: any, i: number) => `<div class="mfs-prod mfs-pr${i + 1}">${(prod[it.k] || prod.bag)(it.c)}</div>`).join("");
+  const icons = (s.icons || []).map((k: string) => `<li class="mfs-icon">${ICONS[k] || ""}</li>`).join("");
+  const sparks = [1, 2, 3, 4, 5].map((n) => `<span class="mfs-spark mfs-sp${n}">${sparkle}</span>`).join("");
+  return `<div class="mfs-shop mfs-theme-${s.theme}" role="img" aria-label="${s.alt}">
+    <div class="mfs-wm" aria-hidden="true">Musfira's</div>${sparks}
+    <div class="mfs-shop-inner">
+      <div class="mfs-copy">
+        <h2 class="mfs-title"><span class="mfs-t1">${s.line1}</span><span class="mfs-t2">${s.line2}</span></h2>
+        <div class="mfs-subrow"><ul class="mfs-icons" aria-hidden="true">${icons}</ul><p class="mfs-sub">${s.sub}</p></div>
+      </div>
+      <div class="mfs-stage" aria-hidden="true">${items}<div class="mfs-girls">${girls}</div></div>
+    </div>
+  </div>`;
+};
+
 const slides = MFS_SLIDES.filter(
-  (s) => s.type === "coded" || s.desktopImage || s.mobileImage
+  (s) => s.type === "coded" || s.type === "shop" || s.desktopImage || s.mobileImage
 ).map((s) => ({
   ...s,
   desktopImage: s.desktopImage || s.mobileImage,
   mobileImage: s.mobileImage || s.desktopImage,
 }));
 const total = slides.length;
-const firstIsCoded = slides[0]?.type === "coded";
+const firstIsCoded = slides[0]?.type === "coded" || slides[0]?.type === "shop";
 const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
 ---
 
 <!-- Font (optional). Agar site ke Layout me pehle se font hai to ye 3 lines hata sakte ho -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Bodoni+Moda:ital,opsz,wght@1,6..96,700&display=swap" rel="stylesheet" />
 
 {SHOW_BAR && (
 <div class="mfs-bar" role="region" aria-label="Store announcements" style={`--mfs-bar-speed:${BAR_SPEED_SECONDS}s`}>
@@ -119,10 +242,12 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
             role="group"
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${total}`}
-            data-coded={s.type === "coded" ? "true" : undefined}
+            data-coded={s.type === "coded" || s.type === "shop" ? "true" : undefined}
           >
             <div class="mfs-slide-link">
-              {s.type === "coded" ? (
+              {s.type === "shop" ? (
+                <Fragment set:html={renderShop(s)} />
+              ) : s.type === "coded" ? (
                 <div class="mfs-promo" role="img" aria-label={s.alt}>
                   <div class="mfs-float mfs-float-watch" aria-hidden="true" set:html={ICONS.watch} />
                   <div class="mfs-float mfs-float-bag" aria-hidden="true" set:html={ICONS.bag} />
@@ -500,6 +625,221 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     100%    { left: 150%; }
   }
 
+  /* =====================================================
+     GIRLS WALE BANNERS (slide 2 aur 3): coding se bani illustration
+     Girls ki height banner ki height ke hisaab se (%), is liye har screen par auto-adjust.
+     ===================================================== */
+  .mfs-shop {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    container-type: inline-size;
+    font-family: "Bricolage Grotesque", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  }
+
+  /* Rang (theme): blush = halka pink, rose = gehra pink */
+  .mfs-theme-blush {
+    color: var(--mfs-maroon);
+    background:
+      radial-gradient(34cqw 34cqw at 80% 55%, rgba(255, 255, 255, 0.85), transparent 70%),
+      linear-gradient(115deg, #fff3f9 0%, #ffd9ec 55%, #ffb8de 100%);
+  }
+  .mfs-theme-rose {
+    color: #ffffff;
+    background:
+      radial-gradient(34cqw 34cqw at 80% 55%, rgba(255, 255, 255, 0.34), transparent 70%),
+      linear-gradient(115deg, #a30a5a 0%, #e6007e 55%, #ff6cba 100%);
+  }
+
+  /* Watermark 1: halke chhote dots ka pattern */
+  .mfs-shop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(currentColor 1px, transparent 1.7px);
+    background-size: 15px 15px;
+    opacity: 0.07;
+    pointer-events: none;
+    z-index: 0;
+  }
+  /* patli soft frame line */
+  .mfs-shop::after {
+    content: "";
+    position: absolute;
+    inset: clamp(4px, 0.5cqw, 8px);
+    border: 1px solid rgba(142, 11, 63, 0.22);
+    border-radius: clamp(2px, 0.4cqw, 6px);
+    pointer-events: none;
+    z-index: 4;
+  }
+  .mfs-theme-rose::after {
+    border-color: rgba(255, 255, 255, 0.4);
+  }
+
+  /* Watermark 2: bara halka "Musfira's" naam, girls ke peeche */
+  .mfs-wm {
+    position: absolute;
+    z-index: 0;
+    left: 36cqw;
+    top: 50%;
+    transform: translateY(-52%) rotate(-5deg);
+    font-family: "Bodoni Moda", Georgia, serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: clamp(56px, 13cqw, 250px);
+    line-height: 1;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+    user-select: none;
+  }
+  .mfs-theme-blush .mfs-wm { color: rgba(142, 11, 63, 0.075); }
+  .mfs-theme-rose .mfs-wm  { color: rgba(255, 255, 255, 0.14); }
+
+  .mfs-shop-inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: clamp(6px, 2cqw, 40px);
+    padding: 0 clamp(16px, 6cqw, 140px);
+  }
+
+  /* Girls banners ka title: slide 1 se thora chhota, taake 2 lines frame mein araam se aayein */
+  .mfs-shop .mfs-title { font-size: clamp(21px, 3.15cqw, 50px); }
+
+  /* Text ke rang theme ke hisaab se */
+  .mfs-theme-blush .mfs-t1 { color: var(--mfs-maroon); }
+  .mfs-theme-blush .mfs-t2 {
+    background: linear-gradient(95deg, #c4046e 0%, #e6007e 55%, #ff3d9a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #e6007e;
+  }
+  .mfs-theme-blush .mfs-sub { color: rgba(142, 11, 63, 0.85); }
+  .mfs-theme-blush .mfs-icon {
+    color: var(--mfs-maroon);
+    border-color: rgba(142, 11, 63, 0.4);
+    background: rgba(255, 255, 255, 0.6);
+  }
+  .mfs-theme-rose .mfs-t1 { color: #ffffff; }
+  .mfs-theme-rose .mfs-t2 {
+    background: linear-gradient(95deg, #ffffff 0%, #ffe3f2 60%, #ffc6e4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #ffe3f2;
+  }
+  .mfs-theme-rose .mfs-sub { color: rgba(255, 255, 255, 0.92); }
+  .mfs-theme-rose .mfs-icon {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  /* Girls + products ka stage (right side) */
+  .mfs-stage {
+    position: relative;
+    flex: none;
+    height: 100%;
+    width: clamp(150px, 50cqw, 760px);
+  }
+  .mfs-girls {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 1.5%;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .mfs-girl {
+    flex: none;
+    height: 96%;
+    aspect-ratio: 120 / 204;
+    filter: drop-shadow(0 0.5cqw 0.9cqw rgba(80, 0, 40, 0.22));
+  }
+  .mfs-girl + .mfs-girl {
+    margin-left: clamp(-26px, -2.2cqw, -6px);
+  }
+  .mfs-girl svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Fashion products: girls ke aas paas halke halke tairte hue */
+  .mfs-prod {
+    position: absolute;
+    z-index: 1;
+    height: 26%;
+    aspect-ratio: 1 / 1;
+    --r: 0deg;
+    transform: rotate(var(--r));
+    filter: drop-shadow(0 0.4cqw 0.7cqw rgba(80, 0, 40, 0.28));
+    animation: mfs-bob 4.2s ease-in-out infinite alternate;
+  }
+  .mfs-prod svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .mfs-pr1 { left: 0;    top: 12%; --r: -12deg; }
+  .mfs-pr2 { left: 9%;   top: 60%; --r: 8deg;   height: 22%; animation-delay: -1.4s; }
+  .mfs-pr3 { right: 0;   top: 10%; --r: 12deg;  animation-delay: -2.6s; }
+  .mfs-pr4 { right: 8%;  top: 62%; --r: -8deg;  height: 22%; animation-delay: -0.8s; }
+  @keyframes mfs-bob {
+    from { transform: translateY(0) rotate(var(--r)); }
+    to   { transform: translateY(-7%) rotate(var(--r)); }
+  }
+
+  /* Chamakte sitare */
+  .mfs-spark {
+    position: absolute;
+    z-index: 1;
+    width: clamp(7px, 1cqw, 14px);
+    pointer-events: none;
+    animation: mfs-twinkle 2.8s ease-in-out infinite;
+  }
+  .mfs-spark svg { display: block; width: 100%; height: auto; }
+  .mfs-theme-blush .mfs-spark { color: rgba(230, 0, 126, 0.55); }
+  .mfs-theme-rose .mfs-spark  { color: rgba(255, 255, 255, 0.8); }
+  .mfs-sp1 { left: 40cqw; top: 16%; }
+  .mfs-sp2 { left: 47cqw; bottom: 14%; animation-delay: -0.9s; }
+  .mfs-sp3 { right: 5cqw; top: 14%; animation-delay: -1.7s; }
+  .mfs-sp4 { right: 31cqw; bottom: 16%; animation-delay: -0.4s; }
+  .mfs-sp5 { left: 52cqw; top: 12%; animation-delay: -2.1s; width: clamp(5px, 0.7cqw, 10px); }
+  @keyframes mfs-twinkle {
+    0%, 100% { opacity: 0.25; transform: scale(0.8); }
+    50%      { opacity: 1;    transform: scale(1.15); }
+  }
+  /* Slide screen par na ho to animation band (battery bachti hai) */
+  .mfs-slide:not(.is-active) .mfs-prod,
+  .mfs-slide:not(.is-active) .mfs-spark {
+    animation: none;
+  }
+
+  /* Chhoti screen (mobile / chhota tablet): products hata do, sirf girls + text rakho */
+  @container (max-width: 560px) {
+    .mfs-prod { display: none; }
+    .mfs-stage { width: 45cqw; }
+    .mfs-wm { left: 30cqw; }
+    .mfs-shop-inner { gap: 2px; }
+    .mfs-shop .mfs-title { font-size: clamp(16px, 4.7cqw, 24px); }
+  }
+  /* Bohot chhoti screen: sub text bhi chhota */
+  @container (max-width: 380px) {
+    .mfs-shop .mfs-sub { font-size: 8.5px; }
+    .mfs-stage { width: 46cqw; }
+  }
+
   /* Arrows */
   .mfs-arrow {
     position: absolute;
@@ -639,6 +979,10 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     .mfs-tier-3::after {
       animation: none;
       display: none;
+    }
+    .mfs-prod,
+    .mfs-spark {
+      animation: none;
     }
   }
 </style>

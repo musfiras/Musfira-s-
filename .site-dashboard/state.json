@@ -1,0 +1,520 @@
+{
+  "seen": {
+    "src/pages/about.astro": "2079c0ca2006546e4ced85fb21613417",
+    "src/pages/contact.astro": "6c0eaa469b153cc19346c913a38c7ae6",
+    "src/pages/faqs.astro": "07d3dfed60eaa2573537a8efe427e600",
+    "src/pages/index.astro": "3db84ef4c9a0eab5fbb88744070dc5f3",
+    "src/pages/privacy.astro": "10e8ac0d38b403dc0ecb94f3ff70ba52",
+    "src/pages/terms.astro": "2d578afd59dd27c7a427e5ca48d78eb7",
+    "src/components/Footer.astro": "85f6809bab8861fa699bc0014bb32c8a",
+    "src/components/Header.astro": "5276327f5d12bdf1005ca2706fd27adb",
+    "src/components/ProductCardScripts.astro": "977312bab8499e8d087d5e20599e9730",
+    "src/components/ReviewTab.astro": "152342228b672d7b6d6f6f481b9b92e6",
+    "src/components/WhatsAppFloat.astro": "6968c3a1b054a1f2b2c4bc724a690ff3",
+    "src/layouts/InfoPage.astro": "f48567d3840e1b4878050c3d5c9b679d",
+    "src/layouts/Layout.astro": "fd2a8aed2fa3787c10cf1f3dfd4c0cad",
+    "src/data/products.json": "d41d8cd98f00b204e9800998ecf8427e"
+  },
+  "events": [
+    {
+      "t": 1795140654928,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795140371720,
+      "type": "add",
+      "file": "public/products/bnr2.webp"
+    },
+    {
+      "t": 1795140371681,
+      "type": "add",
+      "file": "public/products/bnr1.webp"
+    },
+    {
+      "t": 1795140371649,
+      "type": "add",
+      "file": "public/products/bnr8.webp"
+    },
+    {
+      "t": 1795140371601,
+      "type": "add",
+      "file": "public/products/bnr7.webp"
+    },
+    {
+      "t": 1795140371576,
+      "type": "add",
+      "file": "public/products/bnr6.webp"
+    },
+    {
+      "t": 1795140371540,
+      "type": "add",
+      "file": "public/products/bnr5.webp"
+    },
+    {
+      "t": 1795140371476,
+      "type": "add",
+      "file": "public/products/bnr4.webp"
+    },
+    {
+      "t": 1795140371425,
+      "type": "add",
+      "file": "public/products/bnr3.webp"
+    },
+    {
+      "t": 1795140282900,
+      "type": "unlink",
+      "file": "public/products/bnr8.webp"
+    },
+    {
+      "t": 1795140277259,
+      "type": "unlink",
+      "file": "public/products/bnr7.webp"
+    },
+    {
+      "t": 1795140271910,
+      "type": "unlink",
+      "file": "public/products/bnr6.webp"
+    },
+    {
+      "t": 1795140267937,
+      "type": "unlink",
+      "file": "public/products/bnr5.webp"
+    },
+    {
+      "t": 1795140264614,
+      "type": "unlink",
+      "file": "public/products/bnr4.webp"
+    },
+    {
+      "t": 1795140260514,
+      "type": "unlink",
+      "file": "public/products/bnr3.webp"
+    },
+    {
+      "t": 1795140257054,
+      "type": "unlink",
+      "file": "public/products/bnr2.webp"
+    },
+    {
+      "t": 1795140253083,
+      "type": "unlink",
+      "file": "public/products/bnr1.webp"
+    },
+    {
+      "t": 1795139508324,
+      "type": "add",
+      "file": "public/products/bnr5.webp"
+    },
+    {
+      "t": 1795139508288,
+      "type": "add",
+      "file": "public/products/bnr6.webp"
+    },
+    {
+      "t": 1795139508233,
+      "type": "add",
+      "file": "public/products/bnr8.webp"
+    },
+    {
+      "t": 1795139508227,
+      "type": "add",
+      "file": "public/products/bnr7.webp"
+    },
+    {
+      "t": 1795139508098,
+      "type": "add",
+      "file": "public/products/bnr1.webp"
+    },
+    {
+      "t": 1795139507968,
+      "type": "add",
+      "file": "public/products/bnr2.webp"
+    },
+    {
+      "t": 1795139507907,
+      "type": "add",
+      "file": "public/products/bnr4.webp"
+    },
+    {
+      "t": 1795139507830,
+      "type": "add",
+      "file": "public/products/bnr3.webp"
+    },
+    {
+      "t": 1795139333286,
+      "type": "unlink",
+      "file": "public/products/bnr (8).png"
+    },
+    {
+      "t": 1795139328719,
+      "type": "unlink",
+      "file": "public/products/bnr (7).png"
+    },
+    {
+      "t": 1795139324946,
+      "type": "unlink",
+      "file": "public/products/bnr (6).png"
+    },
+    {
+      "t": 1795139321313,
+      "type": "unlink",
+      "file": "public/products/bnr (5).png"
+    },
+    {
+      "t": 1795139315890,
+      "type": "unlink",
+      "file": "public/products/bnr (4).png"
+    },
+    {
+      "t": 1795139312412,
+      "type": "unlink",
+      "file": "public/products/bnr (3).png"
+    },
+    {
+      "t": 1795139308690,
+      "type": "unlink",
+      "file": "public/products/bnr (2).png"
+    },
+    {
+      "t": 1795139304701,
+      "type": "unlink",
+      "file": "public/products/bnr (1).png"
+    },
+    {
+      "t": 1795139263708,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795139263572,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795138282405,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795138072347,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795137683125,
+      "type": "add",
+      "file": "public/products/bnr (8).png"
+    },
+    {
+      "t": 1795137683080,
+      "type": "add",
+      "file": "public/products/bnr (7).png"
+    },
+    {
+      "t": 1795137683052,
+      "type": "add",
+      "file": "public/products/bnr (6).png"
+    },
+    {
+      "t": 1795137683020,
+      "type": "add",
+      "file": "public/products/bnr (5).png"
+    },
+    {
+      "t": 1795137682993,
+      "type": "add",
+      "file": "public/products/bnr (4).png"
+    },
+    {
+      "t": 1795137682946,
+      "type": "add",
+      "file": "public/products/bnr (3).png"
+    },
+    {
+      "t": 1795137682926,
+      "type": "add",
+      "file": "public/products/bnr (2).png"
+    },
+    {
+      "t": 1795137682837,
+      "type": "add",
+      "file": "public/products/bnr (1).png"
+    },
+    {
+      "t": 1795135913033,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135912960,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135830582,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135830516,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135585218,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135585158,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135488557,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135418210,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135216275,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795128362948,
+      "type": "change",
+      "file": "src/components/ReviewsPage.astro"
+    },
+    {
+      "t": 1795127487584,
+      "type": "change",
+      "file": "src/components/ReviewsPage.astro"
+    },
+    {
+      "t": 1795127487450,
+      "type": "change",
+      "file": "src/components/ReviewsPage.astro"
+    },
+    {
+      "t": 1795127471759,
+      "type": "change",
+      "file": "src/components/ProductReviews.astro"
+    },
+    {
+      "t": 1795127124679,
+      "type": "change",
+      "file": "src/components/ReviewsPage.astro"
+    },
+    {
+      "t": 1795126319520,
+      "type": "change",
+      "file": "src/components/ProductReviews.astro"
+    },
+    {
+      "t": 1795126264879,
+      "type": "change",
+      "file": "src/components/ProductReviews.astro"
+    },
+    {
+      "t": 1795126084658,
+      "type": "change",
+      "file": "src/components/ProductReviews.astro"
+    },
+    {
+      "t": 1795125913214,
+      "type": "change",
+      "file": "src/components/ProductReviews.astro"
+    },
+    {
+      "t": 1794963757956,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794962638636,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794962181377,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794961818972,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794961357610,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794961346930,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794961346910,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794961272562,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794961068404,
+      "type": "add",
+      "file": "public/tonebag (5).jpg"
+    },
+    {
+      "t": 1794961068399,
+      "type": "add",
+      "file": "public/tonebag (4).jpg"
+    },
+    {
+      "t": 1794961068393,
+      "type": "add",
+      "file": "public/tonebag (3).jpg"
+    },
+    {
+      "t": 1794961068369,
+      "type": "add",
+      "file": "public/tonebag (2).jpg"
+    },
+    {
+      "t": 1794961068291,
+      "type": "add",
+      "file": "public/tonebag (1).jpg"
+    },
+    {
+      "t": 1794957075015,
+      "type": "change",
+      "file": "public/musfira-desk-x7k29.html"
+    },
+    {
+      "t": 1794957069214,
+      "type": "change",
+      "file": "public/musfira-desk-x7k29.html"
+    },
+    {
+      "t": 1794957069191,
+      "type": "change",
+      "file": "public/musfira-desk-x7k29.html"
+    },
+    {
+      "t": 1794952956032,
+      "type": "change",
+      "file": "src/components/Header.astro"
+    },
+    {
+      "t": 1794952956014,
+      "type": "change",
+      "file": "src/components/Header.astro"
+    },
+    {
+      "t": 1794952108475,
+      "type": "change",
+      "file": "src/pages/search-index.json.js"
+    },
+    {
+      "t": 1794951930920,
+      "type": "change",
+      "file": "src/components/Header.astro"
+    },
+    {
+      "t": 1794706868324,
+      "type": "change",
+      "file": "src/pages/check_out.astro"
+    },
+    {
+      "t": 1794706400798,
+      "type": "change",
+      "file": "src/pages/thank_you.astro"
+    },
+    {
+      "t": 1794706351177,
+      "type": "change",
+      "file": "src/pages/check_out.astro"
+    },
+    {
+      "t": 1794706319375,
+      "type": "change",
+      "file": "src/layouts/Layout.astro"
+    },
+    {
+      "t": 1794706288679,
+      "type": "change",
+      "file": "src/components/MetaPixel.astro"
+    },
+    {
+      "t": 1794706278561,
+      "type": "change",
+      "file": "src/components/MetaPixel.astro"
+    },
+    {
+      "t": 1794706275253,
+      "type": "add",
+      "file": "src/components/MetaPixel.astro"
+    },
+    {
+      "t": 1794705526313,
+      "type": "change",
+      "file": "src/layouts/Layout.astro"
+    },
+    {
+      "t": 1794705492738,
+      "type": "change",
+      "file": "src/pages/check_out.astro"
+    },
+    {
+      "t": 1794705459724,
+      "type": "change",
+      "file": "src/pages/thank_you.astro"
+    },
+    {
+      "t": 1794705140575,
+      "type": "change",
+      "file": "src/components/Analytics.astro"
+    },
+    {
+      "t": 1794705127635,
+      "type": "change",
+      "file": "src/components/Analytics.astro"
+    },
+    {
+      "t": 1794705123458,
+      "type": "add",
+      "file": "src/components/Analytics.astro"
+    },
+    {
+      "t": 1794699987018,
+      "type": "change",
+      "file": "src/components/ProductStickyBar.astro"
+    },
+    {
+      "t": 1794699986868,
+      "type": "change",
+      "file": "src/components/ProductStickyBar.astro"
+    },
+    {
+      "t": 1794699965317,
+      "type": "change",
+      "file": "src/components/ProductDetail.astro"
+    },
+    {
+      "t": 1794699965245,
+      "type": "change",
+      "file": "src/components/ProductDetail.astro"
+    }
+  ]
+}

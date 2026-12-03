@@ -24,4 +24,4 @@ pnpm-debug.log*
 .idea/
 
 # site dashboard cache
-.site-dashboard/
+.site-dashboard/src_backup_*/

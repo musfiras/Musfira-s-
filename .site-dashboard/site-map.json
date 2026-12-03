@@ -1,0 +1,1972 @@
+{
+  "generatedAt": 1795140655173,
+  "items": [
+    {
+      "file": "src/components/Analytics.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "5e793ab69654fbdc2c876562d1944d0d",
+      "mtime": 1794705140541.9487,
+      "links": [],
+      "pages": [
+        "/about",
+        "/check_out",
+        "/contact",
+        "/faqs",
+        "/",
+        "/privacy",
+        "/product/[slug]",
+        "/reviews",
+        "/store",
+        "/terms",
+        "/thank_you",
+        "/[category]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/BagsCategoryBanner.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "bb9d5d5901e5033a82a7e47857a60334",
+      "mtime": 1794620919904.6719,
+      "links": [
+        {
+          "url": "https://fonts.googleapis.com",
+          "line": 11,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.gstatic.com",
+          "line": 12,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&family=Montserrat:wght@400;500;600;700;800;900&display=swap",
+          "line": 14,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/[category]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/CartDrawer.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "c4f7e6ced0d17f9ae5e4b94d7b936415",
+      "mtime": 1795037699268.412,
+      "links": [
+        {
+          "url": "https://www.musfiras.com/check_out?data=${encodeURIComponent(dataString)}&subtotal=${subtotal}&total=${subtotal}&delivery=Standard",
+          "line": 1023,
+          "type": "external",
+          "dynamic": true,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/about",
+        "/contact",
+        "/faqs",
+        "/",
+        "/privacy",
+        "/product/[slug]",
+        "/reviews",
+        "/store",
+        "/terms",
+        "/[category]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/CategoryBanner.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "d474750b210a29b263ef79b4b9c54c32",
+      "mtime": 1794360862453.9204,
+      "links": [
+        {
+          "url": "https://www.musfiras.com/fashion_accessories",
+          "line": 13,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.googleapis.com",
+          "line": 18,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.gstatic.com",
+          "line": 19,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;0,6..96,900;1,6..96,400&family=Montserrat:wght@400;500;600;700;800;900&display=swap",
+          "line": 20,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/EliteDivider.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "28f242d76b116e398506814ea5a1f89e",
+      "mtime": 1794361185020.8667,
+      "links": [],
+      "pages": [
+        "/"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/FashionCategoryBanner.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "97e945580628a3d41c0730e13bb783bb",
+      "mtime": 1794621699870.4363,
+      "links": [
+        {
+          "url": "https://fonts.googleapis.com",
+          "line": 11,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.gstatic.com",
+          "line": 12,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&family=Montserrat:wght@400;500;600;700;800;900&display=swap",
+          "line": 14,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/[category]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/Footer.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "3b664de99cae33d2f8b5eab3a24f94c1",
+      "mtime": 1794695571797.2974,
+      "links": [],
+      "pages": [
+        "/about",
+        "/contact",
+        "/faqs",
+        "/",
+        "/privacy",
+        "/product/[slug]",
+        "/reviews",
+        "/store",
+        "/terms",
+        "/[category]"
+      ],
+      "status": "changed"
+    },
+    {
+      "file": "src/components/Header.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "a94642cd9fec203d800cf198984d63d7",
+      "mtime": 1794952955947.9766,
+      "links": [
+        {
+          "url": "/product/",
+          "line": 1116,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/",
+          "line": 1129,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/store/",
+          "line": 1131,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/store/",
+          "line": 1171,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/store/",
+          "line": 1204,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/about",
+        "/contact",
+        "/faqs",
+        "/",
+        "/privacy",
+        "/product/[slug]",
+        "/reviews",
+        "/store",
+        "/terms",
+        "/[category]"
+      ],
+      "status": "changed"
+    },
+    {
+      "file": "src/components/HelpLinks.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "b8532bdd4d36d03e5923ce368b8331a3",
+      "mtime": 1794695537443.144,
+      "links": [],
+      "pages": [
+        "/about",
+        "/contact",
+        "/faqs",
+        "/",
+        "/privacy",
+        "/product/[slug]",
+        "/reviews",
+        "/store",
+        "/terms",
+        "/[category]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/HeroBanner.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "19a8501511f19cddc2448a8af54ea758",
+      "mtime": 1795140654916.2659,
+      "links": [],
+      "pages": [
+        "/"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/MetaPixel.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "a6b01469e255b7e1cd0192069ccb2cf0",
+      "mtime": 1794706288667.108,
+      "links": [],
+      "pages": [
+        "/about",
+        "/check_out",
+        "/contact",
+        "/faqs",
+        "/",
+        "/privacy",
+        "/product/[slug]",
+        "/reviews",
+        "/store",
+        "/terms",
+        "/thank_you",
+        "/[category]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/MusfirasChoice.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "81d071f4f70e546676c55d0ccef4e585",
+      "mtime": 1794622357361.6843,
+      "links": [
+        {
+          "url": "https://www.musfiras.com/musfiras_choice",
+          "line": 2,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/MusfirasChoiceBanner.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "20cab045f675f406015a6f1b22db9a70",
+      "mtime": 1794622339912.7505,
+      "links": [
+        {
+          "url": "/musfiras_choice",
+          "line": 8,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/MusfirasChoiceCategoryBanner.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "cf3ad2577bd00dd392e2b561482c778b",
+      "mtime": 1794622070413.5671,
+      "links": [
+        {
+          "url": "https://fonts.googleapis.com",
+          "line": 11,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.gstatic.com",
+          "line": 12,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,700;1,6..96,400&family=Montserrat:wght@400;500;600;700;800;900&display=swap",
+          "line": 14,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/[category]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/ProductCard.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "336237bd023d33253dd4d0ceb427dfbc",
+      "mtime": 1794689434585.8855,
+      "links": [
+        {
+          "url": "/product/${p.slug}",
+          "line": 3,
+          "type": "internal",
+          "dynamic": true,
+          "broken": false
+        },
+        {
+          "url": "${href}",
+          "line": 130,
+          "type": "relative",
+          "dynamic": true,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/",
+        "/store",
+        "/[category]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/ProductCardScripts.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "4dbb18c795ba0e44ab73d73b2fc76222",
+      "mtime": 1794795209681.1226,
+      "links": [],
+      "pages": [
+        "/about",
+        "/contact",
+        "/faqs",
+        "/",
+        "/privacy",
+        "/product/[slug]",
+        "/reviews",
+        "/store",
+        "/terms",
+        "/[category]"
+      ],
+      "status": "changed"
+    },
+    {
+      "file": "src/components/ProductDetail.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "4c6154b9dd66575844004a39685c2255",
+      "mtime": 1795035000843.4226,
+      "links": [],
+      "pages": [
+        "/product/[slug]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/ProductNote.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "ec2276aa7d2aaca02dfe5ef87eb1780f",
+      "mtime": 1794970800571.302,
+      "links": [],
+      "pages": [
+        "/product/[slug]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/ProductReviews.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "Close",
+      "hash": "6802dbdfd9c046b01b796359cf95a817",
+      "mtime": 1795127471706.4187,
+      "links": [
+        {
+          "url": "https://fonts.googleapis.com",
+          "line": 26,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,500&display=swap",
+          "line": 27,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://res.cloudinary.com",
+          "line": 28,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/product/[slug]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/ProductStickyBar.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "9a1aaf08160b6d03b695c71a9b196aa0",
+      "mtime": 1795047201185.9968,
+      "links": [
+        {
+          "url": "/",
+          "line": 33,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/product/[slug]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/ReviewsPage.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "Close",
+      "hash": "86852b8a95cdddd3ef8781dbda8fac81",
+      "mtime": 1795128362903.7073,
+      "links": [
+        {
+          "url": "https://fonts.googleapis.com",
+          "line": 25,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap",
+          "line": 26,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://res.cloudinary.com",
+          "line": 27,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://image.pi7.org/resize-image-pixel",
+          "line": 146,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "${esc(prodHref(r))}",
+          "line": 498,
+          "type": "relative",
+          "dynamic": true,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/reviews"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/ReviewTab.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "3fbfedb2d3efd94e9af6b329a7802be4",
+      "mtime": 1794696966868.3767,
+      "links": [],
+      "pages": [
+        "/about",
+        "/contact",
+        "/faqs",
+        "/",
+        "/privacy",
+        "/product/[slug]",
+        "/reviews",
+        "/store",
+        "/terms",
+        "/[category]"
+      ],
+      "status": "changed"
+    },
+    {
+      "file": "src/components/SupportChat.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "6baf88058173db4f63efed15f8e978b0",
+      "mtime": 1794696950117.428,
+      "links": [],
+      "pages": [
+        "/about",
+        "/check_out",
+        "/contact",
+        "/faqs",
+        "/",
+        "/privacy",
+        "/product/[slug]",
+        "/reviews",
+        "/store",
+        "/terms",
+        "/[category]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/components/WhatsAppFloat.astro",
+      "kind": "component",
+      "route": null,
+      "category": "components",
+      "title": "",
+      "hash": "6968c3a1b054a1f2b2c4bc724a690ff3",
+      "mtime": 1794268122000,
+      "links": [],
+      "pages": [],
+      "status": ""
+    },
+    {
+      "file": "src/config/site.js",
+      "kind": "other",
+      "route": null,
+      "category": "config",
+      "title": "",
+      "hash": "4bfb3fd70577c7f314629c0502bc5699",
+      "mtime": 1794453902324.4456,
+      "links": [
+        {
+          "url": "/reviews",
+          "line": 35,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/store/",
+          "line": 47,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/bags_carrying",
+          "line": 48,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/fashion_accessories",
+          "line": 49,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/musfiras_choice",
+          "line": 50,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://web.facebook.com/MusfirasOfficial/",
+          "line": 56,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://www.instagram.com/musfiras_com/",
+          "line": 57,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://www.pinterest.com/musfiras_com/",
+          "line": 58,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/",
+          "line": 59,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/terms",
+          "line": 65,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/faqs",
+          "line": 66,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/privacy",
+          "line": 67,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/contact",
+          "line": 68,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/about",
+          "line": 69,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://wa.me/${site.whatsapp.number}?text=${encodeURIComponent(msg)}",
+          "line": 75,
+          "type": "external",
+          "dynamic": true,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/about",
+        "/check_out",
+        "/contact",
+        "/faqs",
+        "/",
+        "/privacy",
+        "/product/[slug]",
+        "/reviews",
+        "/store",
+        "/terms",
+        "/[category]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/data/categories.js",
+      "kind": "data",
+      "route": null,
+      "category": "data",
+      "title": "",
+      "hash": "5373eacacce267fe8c16ba4d9c3e6e4a",
+      "mtime": 1794622101175.6064,
+      "links": [
+        {
+          "url": "/tbnr.jpeg",
+          "line": 11,
+          "type": "asset",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/store/",
+          "line": 15,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/tbnr.jpeg",
+          "line": 27,
+          "type": "asset",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/store/",
+          "line": 31,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/mbnr.jpeg",
+          "line": 41,
+          "type": "asset",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/fashion_accessories/",
+          "line": 45,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/lbnr.jpeg",
+          "line": 55,
+          "type": "asset",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/musfiras_choice/",
+          "line": 59,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/about",
+        "/check_out",
+        "/contact",
+        "/faqs",
+        "/",
+        "/privacy",
+        "/product/[slug]",
+        "/reviews",
+        "/store",
+        "/terms",
+        "/[category]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/data/products.js",
+      "kind": "data",
+      "route": null,
+      "category": "data",
+      "title": "",
+      "hash": "71dae28e2b7ad1552988125e6c012ad7",
+      "mtime": 1795044422345.694,
+      "links": [
+        {
+          "url": "https://www.musfiras.com/check_out",
+          "line": 1,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/handbag.jpeg",
+          "line": 6,
+          "type": "asset",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/photo.jpeg",
+          "line": 78,
+          "type": "asset",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/black.jpeg",
+          "line": 173,
+          "type": "asset",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/beige.jpeg",
+          "line": 173,
+          "type": "asset",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/pink.jpeg",
+          "line": 173,
+          "type": "asset",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/main.jpeg",
+          "line": 173,
+          "type": "asset",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/img2.jpeg",
+          "line": 173,
+          "type": "asset",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/img3.jpeg",
+          "line": 173,
+          "type": "asset",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/img4.jpeg",
+          "line": 173,
+          "type": "asset",
+          "dynamic": false,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/about",
+        "/check_out",
+        "/contact",
+        "/faqs",
+        "/",
+        "/privacy",
+        "/product/[slug]",
+        "/reviews",
+        "/store",
+        "/terms",
+        "/[category]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/layouts/InfoPage.astro",
+      "kind": "layout",
+      "route": null,
+      "category": "layouts",
+      "title": "",
+      "hash": "f48567d3840e1b4878050c3d5c9b679d",
+      "mtime": 1794268139000,
+      "links": [],
+      "pages": [
+        "/about",
+        "/contact",
+        "/faqs",
+        "/privacy",
+        "/terms"
+      ],
+      "status": ""
+    },
+    {
+      "file": "src/layouts/Layout.astro",
+      "kind": "layout",
+      "route": null,
+      "category": "layouts",
+      "title": "{title}",
+      "hash": "af8b54ee796b4bf6be9c2d1ae78e041a",
+      "mtime": 1794794781630.113,
+      "links": [
+        {
+          "url": "/mlogo.png?v=2",
+          "line": 70,
+          "type": "asset",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/mlogo.png?v=2",
+          "line": 71,
+          "type": "asset",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.googleapis.com",
+          "line": 73,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.gstatic.com",
+          "line": 74,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Montserrat:wght@400;500;600;700;800;900&display=swap",
+          "line": 75,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap",
+          "line": 77,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/about",
+        "/contact",
+        "/faqs",
+        "/",
+        "/privacy",
+        "/product/[slug]",
+        "/reviews",
+        "/store",
+        "/terms",
+        "/[category]"
+      ],
+      "status": "changed"
+    },
+    {
+      "file": "src/pages/about.astro",
+      "kind": "page",
+      "route": "/about",
+      "category": "main",
+      "title": "Our Story | Musfira",
+      "hash": "2079c0ca2006546e4ced85fb21613417",
+      "mtime": 1794268173000,
+      "links": [],
+      "pages": [
+        "/about"
+      ],
+      "status": ""
+    },
+    {
+      "file": "src/pages/check_out.astro",
+      "kind": "page",
+      "route": "/check_out",
+      "category": "main",
+      "title": "Secure Checkout | Musfira's",
+      "hash": "1bccb988c39cfa188315f88b107ee5f0",
+      "mtime": 1795035028554.4253,
+      "links": [
+        {
+          "url": "https://fonts.googleapis.com",
+          "line": 18,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.gstatic.com",
+          "line": 19,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400..900;1,400..900&family=Montserrat:wght@500;600;700;800&display=swap",
+          "line": 20,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/check_out"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/pages/contact.astro",
+      "kind": "page",
+      "route": "/contact",
+      "category": "main",
+      "title": "Contact Us | Musfira",
+      "hash": "6c0eaa469b153cc19346c913a38c7ae6",
+      "mtime": 1794268209000,
+      "links": [
+        {
+          "url": "mailto:${site.email}",
+          "line": 17,
+          "type": "contact",
+          "dynamic": true,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/contact"
+      ],
+      "status": ""
+    },
+    {
+      "file": "src/pages/faqs.astro",
+      "kind": "page",
+      "route": "/faqs",
+      "category": "main",
+      "title": "Frequently Asked Questions | Musfira",
+      "hash": "07d3dfed60eaa2573537a8efe427e600",
+      "mtime": 1794268209000,
+      "links": [
+        {
+          "url": "/about",
+          "line": 31,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/privacy",
+          "line": 35,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "mailto:${site.email}",
+          "line": 36,
+          "type": "contact",
+          "dynamic": true,
+          "broken": false
+        },
+        {
+          "url": "https://wa.me/${site.whatsapp.number}",
+          "line": 36,
+          "type": "external",
+          "dynamic": true,
+          "broken": false
+        },
+        {
+          "url": "/contact",
+          "line": 36,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "mailto:${site.email}",
+          "line": 40,
+          "type": "contact",
+          "dynamic": true,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/faqs"
+      ],
+      "status": ""
+    },
+    {
+      "file": "src/pages/index.astro",
+      "kind": "page",
+      "route": "/",
+      "category": "main",
+      "title": "Musfira",
+      "hash": "153aa7e6adf9ddbfafa787230fa4c739",
+      "mtime": 1794536276798.707,
+      "links": [],
+      "pages": [
+        "/"
+      ],
+      "status": "changed"
+    },
+    {
+      "file": "src/pages/privacy.astro",
+      "kind": "page",
+      "route": "/privacy",
+      "category": "main",
+      "title": "Privacy Policy | Musfira",
+      "hash": "10e8ac0d38b403dc0ecb94f3ff70ba52",
+      "mtime": 1794268173000,
+      "links": [
+        {
+          "url": "mailto:${site.email}",
+          "line": 63,
+          "type": "contact",
+          "dynamic": true,
+          "broken": false
+        },
+        {
+          "url": "https://wa.me/${site.whatsapp.number}",
+          "line": 63,
+          "type": "external",
+          "dynamic": true,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/privacy"
+      ],
+      "status": ""
+    },
+    {
+      "file": "src/pages/product/[slug].astro",
+      "kind": "page",
+      "route": "/product/[slug]",
+      "category": "product",
+      "title": "",
+      "hash": "042db46f676c205c78b0d83074e4cd50",
+      "mtime": 1795125553270.9434,
+      "links": [
+        {
+          "url": "/store",
+          "line": 34,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/product/[slug]"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/pages/reviews.astro",
+      "kind": "page",
+      "route": "/reviews",
+      "category": "main",
+      "title": "Customer Reviews | Musfira",
+      "hash": "4c99a3e7dd43cadb9031ba7059bed8fa",
+      "mtime": 1794358411460.455,
+      "links": [],
+      "pages": [
+        "/reviews"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/pages/search-index.json.js",
+      "kind": "endpoint",
+      "route": "/search-index.json",
+      "category": "api",
+      "title": "",
+      "hash": "bd2be1c2d71a9e1647a74a620a04a555",
+      "mtime": 1794952108431.7766,
+      "links": [],
+      "pages": [],
+      "status": "new"
+    },
+    {
+      "file": "src/pages/store.astro",
+      "kind": "page",
+      "route": "/store",
+      "category": "main",
+      "title": "Store | Musfira",
+      "hash": "aba8c94756220b788e35d1c2b4658707",
+      "mtime": 1794451674352.813,
+      "links": [],
+      "pages": [
+        "/store"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/pages/terms.astro",
+      "kind": "page",
+      "route": "/terms",
+      "category": "main",
+      "title": "Terms & Conditions | Musfira",
+      "hash": "2d578afd59dd27c7a427e5ca48d78eb7",
+      "mtime": 1794268209000,
+      "links": [
+        {
+          "url": "/privacy",
+          "line": 55,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/contact",
+          "line": 61,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "mailto:${site.email}",
+          "line": 61,
+          "type": "contact",
+          "dynamic": true,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/terms"
+      ],
+      "status": ""
+    },
+    {
+      "file": "src/pages/thank_you.astro",
+      "kind": "page",
+      "route": "/thank_you",
+      "category": "main",
+      "title": "Order received | Musfira's",
+      "hash": "1664bc952f28ea9bde02bed027b22542",
+      "mtime": 1794860722820.678,
+      "links": [
+        {
+          "url": "/store",
+          "line": 73,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.googleapis.com",
+          "line": 90,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.gstatic.com",
+          "line": 91,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400..900&display=swap",
+          "line": 93,
+          "type": "external",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/",
+          "line": 106,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/",
+          "line": 111,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/store",
+          "line": 125,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        },
+        {
+          "url": "/",
+          "line": 132,
+          "type": "internal",
+          "dynamic": false,
+          "broken": false
+        }
+      ],
+      "pages": [
+        "/thank_you"
+      ],
+      "status": "new"
+    },
+    {
+      "file": "src/pages/[category].astro",
+      "kind": "page",
+      "route": "/[category]",
+      "category": "main",
+      "title": "",
+      "hash": "c448feb7e960f26f2889ae48de5c6307",
+      "mtime": 1794622116661.202,
+      "links": [],
+      "pages": [
+        "/[category]"
+      ],
+      "status": "new"
+    }
+  ],
+  "pages": [
+    {
+      "route": "/about",
+      "file": "src/pages/about.astro",
+      "title": "Our Story | Musfira"
+    },
+    {
+      "route": "/check_out",
+      "file": "src/pages/check_out.astro",
+      "title": "Secure Checkout | Musfira's"
+    },
+    {
+      "route": "/contact",
+      "file": "src/pages/contact.astro",
+      "title": "Contact Us | Musfira"
+    },
+    {
+      "route": "/faqs",
+      "file": "src/pages/faqs.astro",
+      "title": "Frequently Asked Questions | Musfira"
+    },
+    {
+      "route": "/",
+      "file": "src/pages/index.astro",
+      "title": "Musfira"
+    },
+    {
+      "route": "/privacy",
+      "file": "src/pages/privacy.astro",
+      "title": "Privacy Policy | Musfira"
+    },
+    {
+      "route": "/product/[slug]",
+      "file": "src/pages/product/[slug].astro",
+      "title": ""
+    },
+    {
+      "route": "/reviews",
+      "file": "src/pages/reviews.astro",
+      "title": "Customer Reviews | Musfira"
+    },
+    {
+      "route": "/store",
+      "file": "src/pages/store.astro",
+      "title": "Store | Musfira"
+    },
+    {
+      "route": "/terms",
+      "file": "src/pages/terms.astro",
+      "title": "Terms & Conditions | Musfira"
+    },
+    {
+      "route": "/thank_you",
+      "file": "src/pages/thank_you.astro",
+      "title": "Order received | Musfira's"
+    },
+    {
+      "route": "/[category]",
+      "file": "src/pages/[category].astro",
+      "title": ""
+    }
+  ],
+  "events": [
+    {
+      "t": 1795140654928,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795140371720,
+      "type": "add",
+      "file": "public/products/bnr2.webp"
+    },
+    {
+      "t": 1795140371681,
+      "type": "add",
+      "file": "public/products/bnr1.webp"
+    },
+    {
+      "t": 1795140371649,
+      "type": "add",
+      "file": "public/products/bnr8.webp"
+    },
+    {
+      "t": 1795140371601,
+      "type": "add",
+      "file": "public/products/bnr7.webp"
+    },
+    {
+      "t": 1795140371576,
+      "type": "add",
+      "file": "public/products/bnr6.webp"
+    },
+    {
+      "t": 1795140371540,
+      "type": "add",
+      "file": "public/products/bnr5.webp"
+    },
+    {
+      "t": 1795140371476,
+      "type": "add",
+      "file": "public/products/bnr4.webp"
+    },
+    {
+      "t": 1795140371425,
+      "type": "add",
+      "file": "public/products/bnr3.webp"
+    },
+    {
+      "t": 1795140282900,
+      "type": "unlink",
+      "file": "public/products/bnr8.webp"
+    },
+    {
+      "t": 1795140277259,
+      "type": "unlink",
+      "file": "public/products/bnr7.webp"
+    },
+    {
+      "t": 1795140271910,
+      "type": "unlink",
+      "file": "public/products/bnr6.webp"
+    },
+    {
+      "t": 1795140267937,
+      "type": "unlink",
+      "file": "public/products/bnr5.webp"
+    },
+    {
+      "t": 1795140264614,
+      "type": "unlink",
+      "file": "public/products/bnr4.webp"
+    },
+    {
+      "t": 1795140260514,
+      "type": "unlink",
+      "file": "public/products/bnr3.webp"
+    },
+    {
+      "t": 1795140257054,
+      "type": "unlink",
+      "file": "public/products/bnr2.webp"
+    },
+    {
+      "t": 1795140253083,
+      "type": "unlink",
+      "file": "public/products/bnr1.webp"
+    },
+    {
+      "t": 1795139508324,
+      "type": "add",
+      "file": "public/products/bnr5.webp"
+    },
+    {
+      "t": 1795139508288,
+      "type": "add",
+      "file": "public/products/bnr6.webp"
+    },
+    {
+      "t": 1795139508233,
+      "type": "add",
+      "file": "public/products/bnr8.webp"
+    },
+    {
+      "t": 1795139508227,
+      "type": "add",
+      "file": "public/products/bnr7.webp"
+    },
+    {
+      "t": 1795139508098,
+      "type": "add",
+      "file": "public/products/bnr1.webp"
+    },
+    {
+      "t": 1795139507968,
+      "type": "add",
+      "file": "public/products/bnr2.webp"
+    },
+    {
+      "t": 1795139507907,
+      "type": "add",
+      "file": "public/products/bnr4.webp"
+    },
+    {
+      "t": 1795139507830,
+      "type": "add",
+      "file": "public/products/bnr3.webp"
+    },
+    {
+      "t": 1795139333286,
+      "type": "unlink",
+      "file": "public/products/bnr (8).png"
+    },
+    {
+      "t": 1795139328719,
+      "type": "unlink",
+      "file": "public/products/bnr (7).png"
+    },
+    {
+      "t": 1795139324946,
+      "type": "unlink",
+      "file": "public/products/bnr (6).png"
+    },
+    {
+      "t": 1795139321313,
+      "type": "unlink",
+      "file": "public/products/bnr (5).png"
+    },
+    {
+      "t": 1795139315890,
+      "type": "unlink",
+      "file": "public/products/bnr (4).png"
+    },
+    {
+      "t": 1795139312412,
+      "type": "unlink",
+      "file": "public/products/bnr (3).png"
+    },
+    {
+      "t": 1795139308690,
+      "type": "unlink",
+      "file": "public/products/bnr (2).png"
+    },
+    {
+      "t": 1795139304701,
+      "type": "unlink",
+      "file": "public/products/bnr (1).png"
+    },
+    {
+      "t": 1795139263708,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795139263572,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795138282405,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795138072347,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795137683125,
+      "type": "add",
+      "file": "public/products/bnr (8).png"
+    },
+    {
+      "t": 1795137683080,
+      "type": "add",
+      "file": "public/products/bnr (7).png"
+    },
+    {
+      "t": 1795137683052,
+      "type": "add",
+      "file": "public/products/bnr (6).png"
+    },
+    {
+      "t": 1795137683020,
+      "type": "add",
+      "file": "public/products/bnr (5).png"
+    },
+    {
+      "t": 1795137682993,
+      "type": "add",
+      "file": "public/products/bnr (4).png"
+    },
+    {
+      "t": 1795137682946,
+      "type": "add",
+      "file": "public/products/bnr (3).png"
+    },
+    {
+      "t": 1795137682926,
+      "type": "add",
+      "file": "public/products/bnr (2).png"
+    },
+    {
+      "t": 1795137682837,
+      "type": "add",
+      "file": "public/products/bnr (1).png"
+    },
+    {
+      "t": 1795135913033,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135912960,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135830582,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135830516,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135585218,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135585158,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135488557,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135418210,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795135216275,
+      "type": "change",
+      "file": "src/components/HeroBanner.astro"
+    },
+    {
+      "t": 1795128362948,
+      "type": "change",
+      "file": "src/components/ReviewsPage.astro"
+    },
+    {
+      "t": 1795127487584,
+      "type": "change",
+      "file": "src/components/ReviewsPage.astro"
+    },
+    {
+      "t": 1795127487450,
+      "type": "change",
+      "file": "src/components/ReviewsPage.astro"
+    },
+    {
+      "t": 1795127471759,
+      "type": "change",
+      "file": "src/components/ProductReviews.astro"
+    },
+    {
+      "t": 1795127124679,
+      "type": "change",
+      "file": "src/components/ReviewsPage.astro"
+    },
+    {
+      "t": 1795126319520,
+      "type": "change",
+      "file": "src/components/ProductReviews.astro"
+    },
+    {
+      "t": 1795126264879,
+      "type": "change",
+      "file": "src/components/ProductReviews.astro"
+    },
+    {
+      "t": 1795126084658,
+      "type": "change",
+      "file": "src/components/ProductReviews.astro"
+    },
+    {
+      "t": 1795125913214,
+      "type": "change",
+      "file": "src/components/ProductReviews.astro"
+    },
+    {
+      "t": 1794963757956,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794962638636,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794962181377,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794961818972,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794961357610,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794961346930,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794961346910,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794961272562,
+      "type": "change",
+      "file": "src/data/products.js"
+    },
+    {
+      "t": 1794961068404,
+      "type": "add",
+      "file": "public/tonebag (5).jpg"
+    },
+    {
+      "t": 1794961068399,
+      "type": "add",
+      "file": "public/tonebag (4).jpg"
+    },
+    {
+      "t": 1794961068393,
+      "type": "add",
+      "file": "public/tonebag (3).jpg"
+    },
+    {
+      "t": 1794961068369,
+      "type": "add",
+      "file": "public/tonebag (2).jpg"
+    },
+    {
+      "t": 1794961068291,
+      "type": "add",
+      "file": "public/tonebag (1).jpg"
+    },
+    {
+      "t": 1794957075015,
+      "type": "change",
+      "file": "public/musfira-desk-x7k29.html"
+    },
+    {
+      "t": 1794957069214,
+      "type": "change",
+      "file": "public/musfira-desk-x7k29.html"
+    },
+    {
+      "t": 1794957069191,
+      "type": "change",
+      "file": "public/musfira-desk-x7k29.html"
+    },
+    {
+      "t": 1794952956032,
+      "type": "change",
+      "file": "src/components/Header.astro"
+    },
+    {
+      "t": 1794952956014,
+      "type": "change",
+      "file": "src/components/Header.astro"
+    },
+    {
+      "t": 1794952108475,
+      "type": "change",
+      "file": "src/pages/search-index.json.js"
+    },
+    {
+      "t": 1794951930920,
+      "type": "change",
+      "file": "src/components/Header.astro"
+    },
+    {
+      "t": 1794706868324,
+      "type": "change",
+      "file": "src/pages/check_out.astro"
+    },
+    {
+      "t": 1794706400798,
+      "type": "change",
+      "file": "src/pages/thank_you.astro"
+    },
+    {
+      "t": 1794706351177,
+      "type": "change",
+      "file": "src/pages/check_out.astro"
+    },
+    {
+      "t": 1794706319375,
+      "type": "change",
+      "file": "src/layouts/Layout.astro"
+    },
+    {
+      "t": 1794706288679,
+      "type": "change",
+      "file": "src/components/MetaPixel.astro"
+    },
+    {
+      "t": 1794706278561,
+      "type": "change",
+      "file": "src/components/MetaPixel.astro"
+    },
+    {
+      "t": 1794706275253,
+      "type": "add",
+      "file": "src/components/MetaPixel.astro"
+    },
+    {
+      "t": 1794705526313,
+      "type": "change",
+      "file": "src/layouts/Layout.astro"
+    },
+    {
+      "t": 1794705492738,
+      "type": "change",
+      "file": "src/pages/check_out.astro"
+    },
+    {
+      "t": 1794705459724,
+      "type": "change",
+      "file": "src/pages/thank_you.astro"
+    },
+    {
+      "t": 1794705140575,
+      "type": "change",
+      "file": "src/components/Analytics.astro"
+    },
+    {
+      "t": 1794705127635,
+      "type": "change",
+      "file": "src/components/Analytics.astro"
+    },
+    {
+      "t": 1794705123458,
+      "type": "add",
+      "file": "src/components/Analytics.astro"
+    },
+    {
+      "t": 1794699987018,
+      "type": "change",
+      "file": "src/components/ProductStickyBar.astro"
+    },
+    {
+      "t": 1794699986868,
+      "type": "change",
+      "file": "src/components/ProductStickyBar.astro"
+    },
+    {
+      "t": 1794699965317,
+      "type": "change",
+      "file": "src/components/ProductDetail.astro"
+    },
+    {
+      "t": 1794699965245,
+      "type": "change",
+      "file": "src/components/ProductDetail.astro"
+    }
+  ]
+}

@@ -13,7 +13,7 @@
 <title>Musfira Desk</title>
 </head>
 <body style="margin:0;background:#f6f7fb;">
-<style>
+<style is:inline>
 #mDash {--maroon: #800000;
   --purple-postex: #5d25b2;
   --card-bg: #ffffff;
@@ -736,8 +736,8 @@
 </div><!-- /secureArea -->
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-<script>
+<script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script is:inline>
 const BASE_URL = "https://store.musfiras.workers.dev";
 
 // Saari numbers hamesha English digits mein (admin ke phone ki language kuch bhi ho)
@@ -2594,7 +2594,7 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
 
 </script>
 
-<script>
+<script is:inline>
 (function(){
   if(window.__mlAddon) return; window.__mlAddon=true;
   const $=id=>document.getElementById(id);
@@ -2818,7 +2818,7 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
   }
 })();
 </script>
-<script>
+<script is:inline>
 (function(){
   if(window.__dkAddon) return; window.__dkAddon=true;
   const $=id=>document.getElementById(id);
@@ -3039,7 +3039,7 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
      Kahan paste karna hai: dashboard ke bilkul END mein, aakhri </script> ke baad
      aur </body> se pehle. Baqi poora code bilkul same rehta hai.
      ===================================================================== -->
-<script>
+<script is:inline>
 (function(){
   if(window.__anxAddon) return; window.__anxAddon=true;
   const $=id=>document.getElementById(id);
@@ -3482,7 +3482,7 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
 })();
 </script>
 
-<script>
+<script is:inline>
 (function(){
   if(window.__fixAddon) return; window.__fixAddon=true;
 
@@ -3563,6 +3563,194 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
 </script>
 
 
+
+<!-- ============ [NEW] COURIER TRACKING ADD-ON (store order status se bilkul alag) ============ -->
+<script is:inline>
+(function(){
+  if(window.__trkAddon) return; window.__trkAddon=true;
+  const $=id=>document.getElementById(id);
+  // Ye list Worker ke TRACK_STATUSES jaisi honi chahiye
+  const STATUSES=["Dispatched","In Transit","Out for Delivery","Delivered","Delayed","Returned"];
+
+  const css=document.createElement('style');
+  css.textContent=`
+#mDash .trk-btn{grid-column:1 / -1;width:100%;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}
+#mDash .trk-btn.trk-saved{background:#3730a3;color:#fff;border-color:#3730a3}
+#mDash .trk-info{margin-top:6px;padding:6px 8px;border-radius:8px;background:#eef2ff;border:1px dashed #a5b4fc;font-size:10.5px;line-height:1.5;color:#312e81;overflow-wrap:anywhere}
+#mDash .trk-info b{display:inline;font-size:10.5px}
+#mDash .trk-sum{background:#f8fafc;border:1px solid var(--border-color);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+#mDash .trk-sum a{color:var(--purple-postex);font-weight:700}
+#mDash .trk-edit{display:block;background:none;border:none;color:var(--purple-postex);font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;margin:0 0 14px;padding:0}`;
+  document.head.appendChild(css);
+
+  const bg=document.createElement('div');
+  bg.id='trkPopupBg'; bg.className='tracking-popup-bg';
+  bg.innerHTML=`
+  <div class="tracking-popup">
+    <h3 id="trkTitle"></h3>
+    <p id="trkHelp"></p>
+    <div id="trkSum" class="trk-sum"></div>
+    <div id="trkDetails">
+      <label for="trkCourier">Courier Name <span class="req">*</span></label>
+      <input type="text" id="trkCourier" maxlength="40" autocomplete="off" placeholder="Courier company ka naam">
+      <label for="trkLink">Courier Tracking Link <span class="req">*</span></label>
+      <input type="text" id="trkLink" maxlength="500" autocomplete="off" placeholder="https://...">
+      <label for="trkId">Tracking ID <span class="req">*</span></label>
+      <input type="text" id="trkId" maxlength="60" autocomplete="off" placeholder="Courier wali ID">
+    </div>
+    <div id="trkStatusBox">
+      <label for="trkStatus">Courier Status <span class="req">*</span></label>
+      <select id="trkStatus"></select>
+    </div>
+    <button type="button" id="trkEdit" class="trk-edit">✏️ Galti theek karni hai? Edit details</button>
+    <div class="tracking-popup-btns">
+      <button type="button" id="trkCancel" class="popup-cancel-btn">Cancel</button>
+      <button type="button" id="trkOk" class="popup-confirm-btn"></button>
+    </div>
+  </div>`;
+  $('secureArea').appendChild(bg);
+  STATUSES.forEach(s=>$('trkStatus').add(new Option(s,s)));
+
+  let cur=null, mode='new', busy=false;
+
+  const findRow=ref=>allOrders.find(r=>ref.oid ? r['order id']===ref.oid : r.rowNumber===ref.rn);
+  const saved=row=>!!String(row['track id']||'').trim();
+  const key=s=>nd(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+
+  function setMode(m){
+    const row=findRow(cur); if(!row){ close(); return; }
+    mode=m;
+    $('trkTitle').textContent = m==='new'?'📦 Courier Tracking Add karein' : m==='status'?'🔄 Courier Status Update' : '✏️ Courier Details Theek karein';
+    $('trkHelp').textContent = (row['customer: name']||'Customer')+' — '+
+      (m==='new'?'ye details sirf ek baar deni hain.' : m==='status'?'sirf courier status badlein.' : 'status aur last updated waqt nahi badlega.')+
+      ' Store order status par koi asar nahi.';
+    $('trkDetails').style.display = m==='status'?'none':'';
+    $('trkStatusBox').style.display = m==='fix'?'none':'';
+    $('trkSum').style.display = m==='status'?'':'none';
+    $('trkEdit').style.display = m==='status'?'':'none';
+    $('trkOk').textContent = m==='new'?'Save Tracking ✅' : m==='status'?'Update Status ✅' : 'Save Changes ✅';
+    $('trkCancel').textContent = m==='fix'?'Back':'Cancel';
+    ['trkCourier','trkLink','trkId'].forEach(id=>$(id).classList.remove('input-error'));
+    $('trkCourier').value=row['track courier']||'';
+    $('trkLink').value=row['track link']||'';
+    $('trkId').value=row['track id']||'';
+    $('trkStatus').value=STATUSES.indexOf(row['track status'])>-1?row['track status']:STATUSES[0];
+    const sum=$('trkSum'); sum.textContent='';
+    [['Courier',row['track courier']],['Tracking ID',row['track id']],['Current status',row['track status']],['Last updated',row['track updated']]].forEach(x=>{
+      const d=document.createElement('div'), b=document.createElement('strong');
+      b.textContent=x[0]+': '; d.appendChild(b); d.appendChild(document.createTextNode(x[1]||'—')); sum.appendChild(d);
+    });
+    const link=String(row['track link']||'');
+    if(/^https:\/\//i.test(link)){
+      const a=document.createElement('a'); a.href=link; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='🔗 Courier site kholein';
+      sum.appendChild(a);
+    }
+  }
+  function open(rn){
+    const row=allOrders.find(r=>r.rowNumber===rn); if(!row) return;
+    cur={rn:rn, oid:row['order id']||''};
+    setMode(saved(row)?'status':'new');
+    bg.style.display='flex';
+  }
+  function close(){ bg.style.display='none'; cur=null; }
+
+  function bad(id,msg){ const e=$(id); e.classList.add('input-error'); e.focus(); showEliteAlert(msg); return null; }
+  function readDetails(){
+    ['trkCourier','trkLink','trkId'].forEach(id=>$(id).classList.remove('input-error'));
+    const courier=$('trkCourier').value.trim(), tid=$('trkId').value.trim();
+    let link=$('trkLink').value.trim();
+    if(!courier) return bad('trkCourier','Courier ka naam likhein.');
+    if(link && !/^[a-z][a-z0-9+.\-]*:/i.test(link)) link='https://'+link;
+    if(!/^https:\/\//i.test(link) || !normalizeLink(link)) return bad('trkLink','Courier ka sahi https:// wala link paste karein.');
+    if(key(tid).length<4) return bad('trkId','Tracking ID likhein (kam az kam 4 harf / number).');
+    const twin=allOrders.find(r=>r!==findRow(cur) && saved(r) && key(r['track id'])===key(tid));
+    if(twin && !confirm('⚠️ Ye Tracking ID pehle se "'+(twin['customer: name']||'dusre order')+'" ke order par lagi hai. Customer ko sirf sab se naya update dikhega. Phir bhi save karein?')) return null;
+    return {courier:courier, link:link, tid:tid};
+  }
+
+  function submit(){
+    if(busy || !cur) return;
+    const ref=cur, m=mode;
+    if(!findRow(ref)){ close(); showEliteAlert('Order nahi mila. Dashboard refresh karein.'); return; }
+    let p;
+    if(m==='status') p={action:'trackStatus', status:$('trkStatus').value};
+    else {
+      const d=readDetails(); if(!d) return;
+      p=Object.assign({action:m==='new'?'trackSave':'trackFix'}, d);
+      if(m==='new') p.status=$('trkStatus').value;
+    }
+    p.row=ref.rn; p.orderId=ref.oid;
+    busy=true; showLoader(true);
+    api(p).then(res=>{
+      if(isDenied(res)){ close(); handleDenied(); return; }
+      if(res && res.status==='success' && res.track){
+        const r=findRow(ref), t=res.track;
+        if(r) Object.assign(r,{'track courier':t.courier,'track link':t.link,'track id':t.tid,'track status':t.status,'track updated':t.updated,'track updated ms':t.updated_ms});
+        close(); renderTable(allOrders);
+        showEliteAlert(m==='new'?'Tracking save ho gayi.':m==='status'?'Courier status update ho gaya.':'Courier details theek ho gayin.');
+      } else {
+        showEliteAlert((res&&res.message)||'Save nahi hua. Dobara try karein.');
+        if(m==='new') refreshDash(true);
+      }
+    })
+    .catch(()=>showEliteAlert('Network error. Save confirm nahi hua, dashboard refresh karke check karein.'))
+    .then(()=>{ busy=false; showLoader(false); });
+  }
+
+  $('trkOk').onclick=submit;
+  $('trkCancel').onclick=()=>{ if(mode==='fix') setMode('status'); else close(); };
+  $('trkEdit').onclick=()=>setMode('fix');
+  ['trkCourier','trkLink','trkId'].forEach(id=>{
+    $(id).oninput=function(){ this.classList.remove('input-error'); };
+    $(id).onkeydown=e=>{ if(e.key==='Enter') submit(); };
+  });
+
+  function decorate(){
+    document.querySelectorAll('#ordersBody .order-card').forEach((card,i)=>{
+      const rn=shownRowNums[i];
+      const row=allOrders.find(r=>r.rowNumber===rn);
+      const group=card.querySelector('.action-group');
+      if(!row || !group || card.querySelector('.trk-btn')) return;
+      const has=saved(row);
+      const b=document.createElement('button');
+      b.type='button'; b.className='btn-action trk-btn'+(has?' trk-saved':'');
+      b.textContent=has?'🔄 Courier Status Update':'📦 Add Courier Tracking';
+      b.onclick=()=>open(rn);
+      group.appendChild(b);
+      const col=card.querySelector('.oc-status');
+      if(has && col){
+        const box=document.createElement('div'); box.className='trk-info';
+        [['📦 Courier status: ',row['track status']],['🚚 ',row['track courier']],['🔢 ',row['track id']],['🕒 ',row['track updated']]].forEach(x=>{
+          const d=document.createElement('div'), s=document.createElement('b');
+          s.textContent=x[1]||'—'; d.appendChild(document.createTextNode(x[0])); d.appendChild(s); box.appendChild(d);
+        });
+        col.appendChild(box);
+      }
+    });
+  }
+  const _rt=renderTable;
+  renderTable=function(rows){ _rt(rows); try{ decorate(); }catch(e){ console.error(e); } };
+
+  // Lock hone par popup band
+  const _lock=showLock;
+  showLock=function(msg){ close(); _lock(msg); };
+
+  // WhatsApp dispatch popup: saved tracking ho to teeno khane khud bhar jate hain
+  const _wa=handleWAClick;
+  handleWAClick=function(){
+    _wa.apply(this,arguments);
+    const rn=parseInt(arguments[7],10);
+    const row=allOrders.find(r=>r.rowNumber===rn);
+    if(String(arguments[0]).includes('dispatch') && row && saved(row)){
+      $('courierNameInput').value=row['track courier']||'';
+      $('trackingIdInput').value=row['track id']||'';
+      $('trackingLinkInput').value=row['track link']||'';
+    }
+  };
+
+  try{ if(allOrders&&allOrders.length) renderTable(allOrders); }catch(e){}
+})();
+</script>
 
 </body>
 </html>

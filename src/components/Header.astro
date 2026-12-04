@@ -33,7 +33,7 @@ import HelpLinks from './HelpLinks.astro';
                         <button type="button" class="dropdown-close" onclick="closeDropdown(event)" aria-label="Close menu">✕</button>
                     </div>
                 </div>
-                <a href="/track.html" class="nav-link-maroon">TRACK ORDER</a>
+                <a href="/track" class="nav-link-maroon">TRACK ORDER</a>
             </div>
         </div>
         <div class="nav-center-logo">
@@ -89,7 +89,7 @@ import HelpLinks from './HelpLinks.astro';
     </div>
     <div class="drawer-links">
         <a href={site.home} class="maroon-mob"><span>HOME</span></a>
-        <a href="/track.html" class="maroon-mob"><span>TRACK ORDER</span></a>
+        <a href="/track" class="maroon-mob"><span>TRACK ORDER</span></a>
         <div class="collections-heading collections-heading-mob">-THE COLLECTIONS-</div>
         {site.collections.map((c) => (
             <a href={c.href} class="pink-mob"><span>{c.label}</span></a>

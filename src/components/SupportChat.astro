@@ -475,6 +475,42 @@ html.msc-lock, html.msc-lock body{ overflow:hidden !important; }
   .msc-body{ min-height:60px; }
 }
 
+/* ───── [NEW] patle buttons, text ke liye zyada jagah, box thora bara ───── */
+.msc-chips{ gap:5px; padding:7px 10px 8px; }
+.msc-chips .msc-chip{ box-sizing:border-box; min-height:30px; padding:4px 11px; font-size:11.5px; line-height:1.2; border-width:1px; }
+.msc-chips .msc-chip.agent, .msc-chips .msc-chip.email{ min-height:34px; padding:3px 7px; gap:7px; border-radius:11px; }
+.msc-two{ line-height:1.15; }
+.msc-two b{ font-size:11.5px; }
+.msc-two small{ font-size:9.5px; }
+.msc-chip.agent svg, .msc-chip.email .msc-mail-ic{ width:14px; height:14px; }
+.msc-note{ padding:0 4px 1px; font-size:9.5px; line-height:1.4; }
+.msc-chipwrap{ max-height:42%; }
+.msc-body{ min-height:130px; }
+@media (min-width:521px) and (min-height:501px){
+  .msc-root:not(.msc-no-launcher) .msc-panel{
+    width:420px;
+    height:min(700px, calc(100vh - 84px));
+    height:min(700px, calc(100dvh - 84px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
+  }
+}
+@media (max-width:520px) and (min-height:501px){
+  .msc-root:not(.msc-no-launcher) .msc-panel{
+    left:8px; right:8px; left:max(8px, env(safe-area-inset-left,0px)); right:max(8px, env(safe-area-inset-right,0px));
+    bottom:58px; bottom:calc(58px + env(safe-area-inset-bottom,0px));
+    height:min(720px, calc(100vh - 66px));
+    height:min(720px, calc(100dvh - 66px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));
+  }
+}
+@media (max-height:620px){
+  .msc-body{ min-height:84px; }
+  .msc-chipwrap{ max-height:48%; }
+}
+@media (max-height:500px){
+  .msc-body{ min-height:60px; }
+  .msc-chipwrap{ max-height:55%; }
+  .msc-chips .msc-chip.agent, .msc-chips .msc-chip.email{ min-height:32px; }
+}
+
 @media (prefers-reduced-motion: reduce){
   .msc-launcher, .msc-panel, .msc-backdrop, .msc-chip, .msc-msg, .msc-more, .msc-offers, .msc-offer{ transition:none; animation:none; }
   .msc-launcher::before, .msc-launcher::after{ animation:none; }

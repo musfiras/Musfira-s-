@@ -16,10 +16,15 @@ import Layout from '../layouts/Layout.astro';
       <input id="trk-tid" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Enter tracking ID">
       <button class="btn" id="trk-go" type="submit">Track Parcel</button>
       <div class="msg" id="trk-msg" role="alert" hidden></div>
+      <div class="help" id="trk-help" hidden>
+        <p>Facing any issue? Please contact us through the chat box.</p>
+        <button type="button" class="help-btn" id="trk-helpBtn">Need help?</button>
+      </div>
       <p class="note">Please enter the correct ID. Too many wrong attempts will block tracking for a while.</p>
     </form>
 
     <section class="card" id="trk-result" aria-live="polite" hidden>
+      <div class="hello" id="trk-hello">Hello, <strong id="trk-name"></strong></div>
       <div class="eyebrow">Courier status</div>
       <h2 id="trk-state"></h2>
       <ol class="steps" id="trk-steps"></ol>
@@ -68,25 +73,65 @@ import Layout from '../layouts/Layout.astro';
   #mTrack dl div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
   #mTrack dt{color:var(--muted)}
   #mTrack dd{font-weight:700;text-align:right;overflow-wrap:anywhere}
+  /* [NEW] maroon / orange / pink / magenta theme */
+  #mTrack .card{border-top:0;position:relative;overflow:hidden;border-color:#f6d5e4}
+  #mTrack .card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#800000,#f97316,#ec4899,#d9127a)}
+  #mTrack input:focus{border-color:#d9127a;box-shadow:0 0 0 3px rgba(236,72,153,.15)}
+  #mTrack .btn{background:linear-gradient(110deg,#800000 0%,#a3122f 35%,#f97316 70%,#ec4899 100%);background-size:220% 100%;background-position:0 0;box-shadow:0 8px 20px rgba(128,0,0,.22);transition:background-position .45s ease,transform .2s ease,box-shadow .3s ease}
+  #mTrack .btn:not(:disabled):hover,#mTrack .btn:not(:disabled):focus-visible{background-position:100% 0;transform:translateY(-2px);box-shadow:0 12px 26px rgba(217,18,122,.38)}
+  #mTrack .btn:not(:disabled):active{background-position:100% 0;transform:translateY(0)}
+  #mTrack .btn.alt{border:2px solid transparent;color:#800000;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(110deg,#800000,#f97316,#ec4899,#d9127a) border-box}
+  #mTrack .btn.alt:not(:disabled):hover,#mTrack .btn.alt:not(:disabled):focus-visible,#mTrack .btn.alt:not(:disabled):active{color:#fff;background:linear-gradient(110deg,#f97316,#ec4899,#d9127a) padding-box,linear-gradient(110deg,#f97316,#ec4899,#d9127a) border-box}
+  #mTrack .msg.solid{background:linear-gradient(120deg,#800000,#b0124f 60%,#d9127a);border:0;color:#fff;font-size:14px;font-weight:800;box-shadow:0 10px 24px rgba(176,18,79,.3)}
+  #mTrack .help{margin-top:12px;padding:14px;border-radius:12px;background:#fff5f9;border:1px solid #fbcfe0;text-align:center}
+  #mTrack .help p{font-size:13px;line-height:1.6;color:#800000;font-weight:600}
+  #mTrack .help-btn{background:none;border:0;margin-top:8px;font:inherit;font-size:14px;font-weight:800;color:#d9127a;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+  #mTrack .help-btn:hover,#mTrack .help-btn:focus-visible{color:#f97316}
+  #mTrack .hello{font-size:15px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #f6d5e4;overflow-wrap:anywhere}
+  #mTrack .hello strong{color:#800000;font-size:18px;display:block;margin-top:2px}
+  #mTrack #trk-state{background:linear-gradient(90deg,#800000,#d9127a);-webkit-background-clip:text;background-clip:text;color:transparent;display:table}
+  #mTrack .steps li{padding:2px 0 22px 38px}
+  #mTrack .steps li:last-child{padding-bottom:2px}
+  #mTrack .steps li::before{left:0;top:0;width:22px;height:22px;border:2px solid #f5b8d2;background:#fff5f9}
+  #mTrack .steps li:not(:last-child)::after{left:10px;top:24px;bottom:2px;width:3px;border-radius:3px;background:#fbdbe9}
+  #mTrack .steps li.done::before{content:"✓";display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;border:0;background:linear-gradient(135deg,#800000,#ec4899);box-shadow:0 4px 10px rgba(217,18,122,.3)}
+  #mTrack .steps li.done:not(:last-child)::after{background:linear-gradient(180deg,#ec4899,#800000)}
+  #mTrack .steps li.now{color:#800000;font-size:14px}
+  #mTrack .steps li.now::before{box-shadow:0 0 0 5px rgba(236,72,153,.2),0 4px 12px rgba(217,18,122,.4)}
   </style>
 
   <script is:inline>
   (function(){
     const API="https://store.musfiras.workers.dev";
     const REFRESH_MS=60000;
+    const BLOCK_HOURS=12;   // Worker ke TRACK_BLOCK_HOURS jaisa rakhein
     const FLOW=["Dispatched","In Transit","Out for Delivery","Delivered"];
     const $=id=>document.getElementById("trk-"+id);
     let activeId="", busy=false, timer=null, blocked=false, waiting=false;
 
+    // is phone / browser ki random ID: block sirf isi customer par lage
+    const DEVICE=(function(){
+      const make=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
+      try{
+        let v=localStorage.getItem("mfsTrackDevice");
+        if(!v){ v=make(); localStorage.setItem("mfsTrackDevice",v); }
+        return v;
+      }catch(e){ return make(); }
+    })();
+
     function call(extra){
       return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},cache:"no-store",
-        body:JSON.stringify(Object.assign({action:"trackLookup"},extra))}).then(r=>r.json());
+        body:JSON.stringify(Object.assign({action:"trackLookup",device:DEVICE},extra))}).then(r=>r.json());
     }
-    function message(text,warn){
-      const m=$("msg"); m.textContent=text||""; m.hidden=!text; m.className="msg"+(warn?" warn":"");
+    function message(text,warn,solid){
+      const m=$("msg"); m.textContent=text||""; m.hidden=!text; m.className="msg"+(warn?" warn":"")+(solid?" solid":"");
+    }
+    function twoLeft(lead){
+      message(lead+"⚠️ WARNING: Only 2 attempts left. If both are wrong, tracking will be blocked for "+BLOCK_HOURS+" hours.",false,true);
     }
     function controls(){
       $("tid").disabled=blocked;
+      $("help").hidden=!blocked;
       $("go").disabled=blocked||waiting||busy;
       $("again").disabled=busy;
     }
@@ -108,7 +153,7 @@ import Layout from '../layouts/Layout.astro';
     }
     function lastAttempt(sec,lead){
       $("go").textContent="Track Parcel (last attempt)";
-      const ready=()=>{ waiting=false; controls(); message(lead+"This is your LAST attempt. Check your ID carefully. If it is wrong, tracking will be blocked.",true); };
+      const ready=()=>{ waiting=false; controls(); message(lead+"This is your LAST attempt. Check your ID carefully. If it is wrong, tracking will be blocked for "+BLOCK_HOURS+" hours.",false,true); };
       if(!sec){ stopTimer(); ready(); return; }
       waiting=true; controls();
       countdown(sec,left=>message(lead+"Warning: only ONE attempt is left. Please check your ID. You can try in "+left+" second"+(left===1?"":"s")+".",true),ready);
@@ -123,12 +168,13 @@ import Layout from '../layouts/Layout.astro';
       stopTimer(); waiting=false; blocked=false; message(""); $("go").textContent="Track Parcel"; controls();
       const state=d.state||"Processing";
       $("state").textContent=state;
+      $("name").textContent=d.name||""; $("hello").hidden=!d.name;
       $("courier").textContent=d.courier||"—";
       $("shownId").textContent=activeId;
       $("updated").textContent=d.updated?d.updated+(d.tz?" ("+d.tz+")":""):"—";
       const list=$("steps"), at=FLOW.indexOf(state);
       list.textContent=""; list.hidden=at<0;   // Delayed / Returned par steps nahi
-      FLOW.forEach((s,i)=>{ const li=document.createElement("li"); li.textContent=s; if(i<=at) li.className="done"; list.appendChild(li); });
+      FLOW.forEach((s,i)=>{ const li=document.createElement("li"); li.textContent=s; if(i<=at) li.className=i===at?"done now":"done"; list.appendChild(li); });
       const has=/^https:\/\//i.test(d.link||"");
       $("link").hidden=!has; $("linkNote").hidden=!has;
       if(has) $("link").href=d.link; else $("link").removeAttribute("href");
@@ -142,6 +188,7 @@ import Layout from '../layouts/Layout.astro';
       if(s==="blocked") block(d.retry_after);
       else if(s==="wrong"){
         if(d.warn) lastAttempt(d.wait,"Tracking ID not found. ");
+        else if(d.left===2) twoLeft("Tracking ID not found. ");
         else message("Tracking ID not found. "+d.left+" attempts left. Please enter the correct ID, wrong attempts can block you.");
       }
       else if(s==="warn_last"||s==="wait") lastAttempt(d.wait,"");
@@ -167,6 +214,7 @@ import Layout from '../layouts/Layout.astro';
         if(busy||activeId) return;
         if(d.status==="blocked") block(d.retry_after);
         else if(d.status==="state"&&d.warn) lastAttempt(d.wait,"");
+        else if(d.status==="state"&&d.left===2) twoLeft("");
       }).catch(()=>{});
     }
     const refresh=()=>{ if(activeId) lookup(activeId,true); };
@@ -179,6 +227,10 @@ import Layout from '../layouts/Layout.astro';
       lookup(id,false);
     });
     $("again").addEventListener("click",refresh);
+    $("helpBtn").addEventListener("click",()=>{
+      // store ka chat box kholta hai (SupportChat.astro)
+      if(window.openSupportChat) window.openSupportChat(); else location.href="/contact";
+    });
     $("link").addEventListener("click",()=>{
       try{ navigator.clipboard.writeText(activeId).catch(()=>{}); }catch(e){}
       refresh();

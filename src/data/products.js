@@ -94,7 +94,7 @@ const DEFAULT_DELIVERY = { min: 1, max: 3 }; // delivery na likho to 1-3 working
 // Kisi product ka alag note chahiye to us product me  multiNote: '...'  likho.
 // Note band karna ho to us product me  multi: false  likho.
 const MULTI_RE = /multi/i;
-const DEFAULT_MULTI_NOTE = 'Shades may vary with availability';
+const DEFAULT_MULTI_NOTE = 'Color, Design, and Size may vary based on availability';
 
 // Filter ke delivery buckets (max din ke hisaab se). Yahin se badal sakte ho.
 export const DELIVERY_BUCKETS = [

@@ -17,7 +17,7 @@ import Layout from '../layouts/Layout.astro';
       <button class="btn" id="trk-go" type="submit">Track Parcel</button>
       <div class="msg" id="trk-msg" role="alert" hidden></div>
       <div class="help" id="trk-help" hidden>
-        <p>Facing any issue? Please contact us through the chat box.</p>
+        <p id="trk-helpText">Facing any issue? Please contact us through the chat box.</p>
         <button type="button" class="help-btn" id="trk-helpBtn">Need help?</button>
       </div>
       <p class="note">Please enter the correct ID. Too many wrong attempts will block tracking for a while.</p>
@@ -107,7 +107,7 @@ import Layout from '../layouts/Layout.astro';
     const BLOCK_HOURS=12;   // Worker ke TRACK_BLOCK_HOURS jaisa rakhein
     const FLOW=["Dispatched","In Transit","Out for Delivery","Delivered"];
     const $=id=>document.getElementById("trk-"+id);
-    let activeId="", busy=false, timer=null, blocked=false, waiting=false;
+    let activeId="", busy=false, timer=null, blocked=false, waiting=false, final=false;
 
     // is phone / browser ki random ID: block sirf isi customer par lage
     const DEVICE=(function(){
@@ -131,7 +131,10 @@ import Layout from '../layouts/Layout.astro';
     }
     function controls(){
       $("tid").disabled=blocked;
-      $("help").hidden=!blocked;
+      $("help").hidden=!(blocked||final);
+      $("helpText").textContent=blocked
+        ?"Facing any issue? Please contact us through the chat box."
+        :"💡 Recommended: before your next attempt, check the tracking ID in the message we sent you, or talk to our support. That is better than another wrong try.";
       $("go").disabled=blocked||waiting||busy;
       $("again").disabled=busy;
     }
@@ -152,6 +155,7 @@ import Layout from '../layouts/Layout.astro';
       return z(Math.floor(s/3600))+":"+z(Math.floor(s%3600/60))+":"+z(s%60);
     }
     function lastAttempt(sec,lead){
+      final=true; controls();
       $("go").textContent="Track Parcel (last attempt)";
       const ready=()=>{ waiting=false; controls(); message(lead+"This is your LAST attempt. Check your ID carefully. If it is wrong, tracking will be blocked for "+BLOCK_HOURS+" hours.",false,true); };
       if(!sec){ stopTimer(); ready(); return; }
@@ -159,13 +163,13 @@ import Layout from '../layouts/Layout.astro';
       countdown(sec,left=>message(lead+"Warning: only ONE attempt is left. Please check your ID. You can try in "+left+" second"+(left===1?"":"s")+".",true),ready);
     }
     function block(sec){
-      blocked=true; waiting=false; activeId=""; $("result").hidden=true; controls();
+      blocked=true; waiting=false; final=false; activeId=""; $("result").hidden=true; controls();
       $("go").textContent="Track Parcel";
       countdown(sec,left=>message("Tracking is blocked because of too many wrong attempts. Try again in "+clock(left)+"."),
         ()=>{ blocked=false; message(""); controls(); peek(); });
     }
     function show(d){
-      stopTimer(); waiting=false; blocked=false; message(""); $("go").textContent="Track Parcel"; controls();
+      stopTimer(); waiting=false; blocked=false; final=false; message(""); $("go").textContent="Track Parcel"; controls();
       const state=d.state||"Processing";
       $("state").textContent=state;
       $("name").textContent=d.name||""; $("hello").hidden=!d.name;
@@ -185,6 +189,7 @@ import Layout from '../layouts/Layout.astro';
       const s=d&&d.status;
       if(s==="found"){ show(d); return; }
       $("result").hidden=true; activeId="";
+      if(s==="wrong") final=false;
       if(s==="blocked") block(d.retry_after);
       else if(s==="wrong"){
         if(d.warn) lastAttempt(d.wait,"Tracking ID not found. ");

@@ -1,10 +1,11 @@
 ---
 // track.astro : customer ka tracking page (header aur footer Layout se aate hain)
 import Layout from '../layouts/Layout.astro';
+import { site } from '../config/site.js';
 ---
 <Layout title="Track Your Parcel | Musfira's" description="Track your Musfira's parcel with your courier tracking ID.">
   <meta slot="head" name="robots" content="noindex, nofollow" />
-  <section id="mTrack">
+  <section id="mTrack" data-wa={site.whatsapp.number}>
     <div class="wrap">
     <div class="intro">
       <h1>Track Your Parcel</h1>
@@ -18,6 +19,13 @@ import Layout from '../layouts/Layout.astro';
       <div class="msg" id="trk-msg" role="alert" hidden></div>
       <div class="help" id="trk-help" hidden>
         <p id="trk-helpText">Facing any issue? Please contact us through the chat box.</p>
+        <div id="trk-unblock" hidden>
+          <div class="code">Your code: <strong id="trk-code"></strong></div>
+          <div class="send">
+            <a id="trk-wa" class="send-wa" target="_blank" rel="noopener noreferrer"><b>WhatsApp</b><small>Mostly instant</small></a>
+            <a id="trk-mail" class="send-mail"><b>Email us</b><small>Reply in 1–2 days</small></a>
+          </div>
+        </div>
         <button type="button" class="help-btn" id="trk-helpBtn">Need help?</button>
       </div>
       <p class="note">Please enter the correct ID. Too many wrong attempts will block tracking for a while.</p>
@@ -98,6 +106,15 @@ import Layout from '../layouts/Layout.astro';
   #mTrack .steps li.done:not(:last-child)::after{background:linear-gradient(180deg,#ec4899,#800000)}
   #mTrack .steps li.now{color:#800000;font-size:14px}
   #mTrack .steps li.now::before{box-shadow:0 0 0 5px rgba(236,72,153,.2),0 4px 12px rgba(217,18,122,.4)}
+  #mTrack .code{margin-top:10px;font-size:12px;color:#800000;font-weight:600}
+  #mTrack .code strong{display:inline-block;margin-left:4px;padding:3px 10px;border:1px dashed #d9127a;border-radius:8px;background:#fff;font-size:15px;letter-spacing:1.5px;user-select:all}
+  #mTrack .send{display:flex;gap:8px;margin-top:10px}
+  #mTrack .send a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:10px 6px;border-radius:12px;color:#fff;text-decoration:none;line-height:1.35;transition:transform .2s ease,box-shadow .2s ease}
+  #mTrack .send b{font-size:13px}
+  #mTrack .send small{font-size:10.5px;opacity:.92}
+  #mTrack .send-wa{background:linear-gradient(135deg,#128c4a,#22b866)}
+  #mTrack .send-mail{background:linear-gradient(135deg,#800000,#d9127a)}
+  #mTrack .send a:hover,#mTrack .send a:focus-visible{transform:translateY(-2px);box-shadow:0 8px 18px rgba(128,0,0,.22)}
   </style>
 
   <script is:inline>
@@ -107,7 +124,7 @@ import Layout from '../layouts/Layout.astro';
     const BLOCK_HOURS=12;   // Worker ke TRACK_BLOCK_HOURS jaisa rakhein
     const FLOW=["Dispatched","In Transit","Out for Delivery","Delivered"];
     const $=id=>document.getElementById("trk-"+id);
-    let activeId="", busy=false, timer=null, blocked=false, waiting=false, final=false;
+    let blockRef="", activeId="", busy=false, timer=null, blocked=false, waiting=false, final=false;
 
     // is phone / browser ki random ID: block sirf isi customer par lage
     const DEVICE=(function(){
@@ -133,10 +150,11 @@ import Layout from '../layouts/Layout.astro';
       $("tid").disabled=blocked;
       $("help").hidden=!(blocked||final);
       $("helpText").textContent=blocked
-        ?"Facing any issue? Please contact us through the chat box."
+        ?(blockRef?"Want to get unblocked sooner? Tap a button below and press send. Your code is already written.":"Facing any issue? Please contact us through the chat box.")
         :"💡 Recommended: before your next attempt, check the tracking ID in the message we sent you, or talk to our support. That is better than another wrong try.";
       $("go").disabled=blocked||waiting||busy;
       $("again").disabled=busy;
+      unblockLinks();
     }
     function stopTimer(){ clearInterval(timer); timer=null; }
     // seconds ka countdown (device ki ghari ke hisaab se, tab band rehne par bhi sahi)
@@ -154,7 +172,19 @@ import Layout from '../layouts/Layout.astro';
       const z=n=>String(n).padStart(2,"0");
       return z(Math.floor(s/3600))+":"+z(Math.floor(s%3600/60))+":"+z(s%60);
     }
-    function lastAttempt(sec,lead){
+    // block hone par WhatsApp / Email message mein code pehle se likha hota hai
+      function unblockLinks(){
+        const show=blocked&&!!blockRef;
+        $("unblock").hidden=!show;
+        if(!show) return;
+        const text="Hi Musfira's, my parcel tracking is blocked. Please unblock me. Code: "+blockRef;
+        const num=document.getElementById("mTrack").getAttribute("data-wa")||"";
+        $("code").textContent=blockRef;
+        $("wa").hidden=!num;
+        $("wa").href="https://wa.me/"+num+"?text="+encodeURIComponent(text);
+        $("mail").href="mailto:info@musfiras.com?subject="+encodeURIComponent("Tracking unblock: "+blockRef)+"&body="+encodeURIComponent(text);
+      }
+      function lastAttempt(sec,lead){
       final=true; controls();
       $("go").textContent="Track Parcel (last attempt)";
       const ready=()=>{ waiting=false; controls(); message(lead+"This is your LAST attempt. Check your ID carefully. If it is wrong, tracking will be blocked for "+BLOCK_HOURS+" hours.",false,true); };
@@ -162,7 +192,8 @@ import Layout from '../layouts/Layout.astro';
       waiting=true; controls();
       countdown(sec,left=>message(lead+"Warning: only ONE attempt is left. Please check your ID. You can try in "+left+" second"+(left===1?"":"s")+".",true),ready);
     }
-    function block(sec){
+    function block(sec,ref){
+      blockRef=ref||"";
       blocked=true; waiting=false; final=false; activeId=""; $("result").hidden=true; controls();
       $("go").textContent="Track Parcel";
       countdown(sec,left=>message("Tracking is blocked because of too many wrong attempts. Try again in "+clock(left)+"."),
@@ -190,7 +221,7 @@ import Layout from '../layouts/Layout.astro';
       if(s==="found"){ show(d); return; }
       $("result").hidden=true; activeId="";
       if(s==="wrong") final=false;
-      if(s==="blocked") block(d.retry_after);
+      if(s==="blocked") block(d.retry_after,d.ref);
       else if(s==="wrong"){
         if(d.warn) lastAttempt(d.wait,"Tracking ID not found. ");
         else if(d.left===2) twoLeft("Tracking ID not found. ");
@@ -217,11 +248,21 @@ import Layout from '../layouts/Layout.astro';
     function peek(){
       call({peek:true}).then(d=>{
         if(busy||activeId) return;
-        if(d.status==="blocked") block(d.retry_after);
+        if(d.status==="blocked") block(d.retry_after,d.ref);
         else if(d.status==="state"&&d.warn) lastAttempt(d.wait,"");
         else if(d.status==="state"&&d.left===2) twoLeft("");
       }).catch(()=>{});
     }
+    // support ne unlock kar diya ho to page khud khul jaye
+    function recheck(){
+      if(!blocked||document.hidden) return;
+      call({peek:true}).then(d=>{
+        if(blocked&&d.status==="state"){ stopTimer(); blocked=false; blockRef=""; message(""); controls(); }
+      }).catch(()=>{});
+    }
+    setInterval(recheck,20000);
+    document.addEventListener("visibilitychange",recheck);
+
     const refresh=()=>{ if(activeId) lookup(activeId,true); };
 
     $("form").addEventListener("submit",e=>{

@@ -3752,5 +3752,108 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
 })();
 </script>
 
+<!-- ============ [NEW] TRACKING BLOCKS + UNLOCK ADD-ON ============ -->
+<script>
+(function(){
+  if(window.__blkAddon) return; window.__blkAddon=true;
+  const $=id=>document.getElementById(id);
+  const css=document.createElement('style');
+  css.textContent=`
+#mDash #blkCard .m-table-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
+#mDash .blk-count{display:inline-block;min-width:20px;padding:1px 7px;margin-left:6px;border-radius:999px;background:#800000;color:#fff;font-size:11px;text-align:center}
+#mDash .blk-body{padding:12px}
+#mDash .blk-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#mDash .blk-tools input{flex:1;min-width:150px;padding:9px 11px;border:1px solid #e5e7eb;border-radius:9px;font-size:16px}
+#mDash .blk-b{padding:9px 14px;border:0;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer;background:#eef2ff;color:#3730a3}
+#mDash .blk-b.go{background:#16a34a;color:#fff}
+#mDash .blk-b.all{background:#fee2e2;color:#991b1b}
+#mDash .blk-item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid #f3d0dc;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff8fa;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+#mDash .blk-item strong{font-size:14px;color:#800000}
+#mDash .blk-empty{font-size:12px;color:#6b7280;text-align:center;padding:8px}`;
+  document.head.appendChild(css);
+
+  const card=document.createElement('div');
+  card.className='m-table-card'; card.id='blkCard';
+  card.innerHTML=`
+  <div class="m-table-header" id="blkHead"><span>🚫 Tracking Blocks<span class="blk-count" id="blkCount">0</span></span><span id="blkCaret">▼ Show</span></div>
+  <div class="blk-body" id="blkBody" style="display:none">
+    <div class="blk-tools">
+      <input type="text" id="blkSearch" autocomplete="off" placeholder="Reference code ya ID dhoondein">
+      <button type="button" class="blk-b" id="blkRefresh">🔄 Refresh</button>
+      <button type="button" class="blk-b all" id="blkAll">🔓 Sab unlock</button>
+    </div>
+    <div id="blkList"></div>
+  </div>`;
+  const orders=$('ordersBody') && $('ordersBody').closest('.m-table-card');
+  if(orders) orders.parentNode.insertBefore(card,orders); else $('secureArea').appendChild(card);
+
+  let list=[], loadedAt=0, note='Load ho raha hai...', busy=false;
+  function left(sec){
+    const t=Math.ceil(Math.max(0,sec)/60), h=Math.floor(t/60), m=t%60;
+    return (h?h+' ghante ':'')+m+' min';
+  }
+  function draw(){
+    const box=$('blkList'); box.textContent='';
+    const gone=Math.floor((Date.now()-loadedAt)/1000);
+    const live=list.filter(b=>b.left_sec-gone>0);
+    $('blkCount').textContent=live.length;
+    const q=$('blkSearch').value.trim().toLowerCase();
+    const shown=live.filter(b=>!q || (b.ref+' '+b.tried).toLowerCase().indexOf(q)>-1);
+    if(note || !shown.length){
+      const d=document.createElement('div'); d.className='blk-empty';
+      d.textContent=note || (q?'Is code / ID ka koi block nahi mila.':'Abhi koi block nahi hai ✅');
+      box.appendChild(d); return;
+    }
+    shown.forEach(b=>{
+      const item=document.createElement('div'); item.className='blk-item';
+      const info=document.createElement('div');
+      const title=document.createElement('strong');
+      title.textContent=(b.network?'🌐 Poora network · ':'👤 Customer · ')+b.ref;
+      info.appendChild(title);
+      [['Aakhri galat ID: ',b.tried||'—'],['Block hua: ',b.at?new Date(b.at).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true}):'—'],['Baqi waqt: ',left(b.left_sec-gone)]].forEach(x=>{
+        const d=document.createElement('div'); d.textContent=x[0]+x[1]; info.appendChild(d);
+      });
+      const btn=document.createElement('button');
+      btn.type='button'; btn.className='blk-b go'; btn.textContent='🔓 Unlock';
+      btn.onclick=()=>unlock({key:b.key}, b.ref+' ko unlock karein?');
+      item.appendChild(info); item.appendChild(btn); box.appendChild(item);
+    });
+  }
+  function load(){
+    if(!ADMIN_KEY) return;
+    api({action:'trackBlocks'}).then(res=>{
+      if(isDenied(res)){ handleDenied(); return; }
+      if(res && res.status==='success' && Array.isArray(res.blocks)){ list=res.blocks; loadedAt=Date.now(); note=''; }
+      else { list=[]; note='List nahi mili. Naya Worker deploy karein.'; }
+      draw();
+    }).catch(()=>{ list=[]; note='Network error ya purana Worker. Refresh karein.'; draw(); });
+  }
+  function unlock(params, question){
+    if(busy || !confirm(question)) return;
+    busy=true; showLoader(true);
+    api(Object.assign({action:'trackUnblock'},params)).then(res=>{
+      if(isDenied(res)){ handleDenied(); return; }
+      showEliteAlert(res && res.status==='success' ? 'Unlock ho gaya.' : ((res&&res.message)||'Unlock nahi hua.'));
+      load();
+    }).catch(()=>showEliteAlert('Network error. List refresh karke check karein.'))
+    .then(()=>{ busy=false; showLoader(false); });
+  }
+  const isOpen=()=>$('blkBody').style.display!=='none';
+  $('blkHead').onclick=()=>{
+    const open=!isOpen(); $('blkBody').style.display=open?'block':'none';
+    $('blkCaret').textContent=open?'▲ Hide':'▼ Show'; if(open) load();
+  };
+  $('blkRefresh').onclick=load;
+  $('blkSearch').oninput=draw;
+  $('blkAll').onclick=()=>unlock({all:true},'Sab customers aur networks ko unlock karein?');
+  const _show=showApp;
+  showApp=function(){ const first=$('secureArea').style.display==='none'; _show(); if(first) load(); };
+  const _wipe=wipeScreen;
+  wipeScreen=function(){ _wipe(); list=[]; note='Load ho raha hai...'; $('blkList').textContent=''; $('blkCount').textContent='0'; };
+  setInterval(()=>{ if(!document.hidden && $('secureArea').style.display!=='none') load(); },60000);
+  if($('secureArea').style.display!=='none') load();
+})();
+</script>
+
 </body>
 </html>

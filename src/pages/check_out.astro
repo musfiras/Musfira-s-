@@ -1,7 +1,8 @@
 ---
-// src/pages/order.astro : standalone checkout page.
+// src/pages/check_out.astro : standalone checkout page.
 // Yahan koi site Layout use NAHI hota, is liye store ka header / footer / links / cart yahan auto nahi aate.
 // Sirf SupportChat component use hota hai (floating icon ke baghair), "Need help?" text button se khulta hai.
+// [v15] Cloudflare Turnstile (bot captcha) jura hai: asli customer ko kuch dikhai nahi deta.
 import SupportChat from '../components/SupportChat.astro';
 import Analytics from '../components/Analytics.astro';
 import MetaPixel from '../components/MetaPixel.astro';
@@ -18,6 +19,9 @@ import MetaPixel from '../components/MetaPixel.astro';
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400..900;1,400..900&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Cloudflare Turnstile (free bot protection) -->
+  <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 
   <!-- Google Analytics -->
   <Analytics />
@@ -146,6 +150,10 @@ import MetaPixel from '../components/MetaPixel.astro';
                 </div>
 
                 <input type="text" id="company_site" name="company_site" style="display:none !important;" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+                <!-- Turnstile: normal customer ko kuch nazar nahi aata (sirf shak hone par chhota check) -->
+                <div id="tsBox" class="m-ts-wrap"></div>
+
                 <button type="button" id="orderBtn" class="m-confirm-btn">CONFIRM ORDER →</button>
 
                 <p class="m-secure-text">🛡️ Secure SSL Encrypted Checkout</p>
@@ -337,6 +345,10 @@ import MetaPixel from '../components/MetaPixel.astro';
     .m-phone-code { margin-left: 7px; font-size: 15px; font-weight: 700; color: var(--maroon); letter-spacing: 0.3px; }
     .m-phone-input { padding-left: 124px !important; }
 
+    /* Turnstile: normal customer ke liye khali (0 height), challenge aaye to dikhta hai */
+    .m-ts-wrap { display: flex; justify-content: center; margin-top: 8px; }
+    .m-ts-wrap:empty { margin-top: 0; }
+
     /* CONFIRM BUTTON: halka rounded, ubhra hua */
     .m-confirm-btn { width: 100%; min-height: 60px; padding: 21px; background: var(--maroon); color: white; border: 1px solid var(--maroon); border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 16px; letter-spacing: 2px; transition: all 0.4s ease; box-shadow: 0 6px 8px -4px rgba(80,20,40,0.40), 0 1px 2px rgba(80,20,40,0.12); margin-top: 20px; font-family: inherit; scroll-margin-bottom: 24px; }
     .m-confirm-btn:hover { background: var(--pink); border-color: var(--pink); transform: translateY(-2px); box-shadow: 0 8px 10px -4px rgba(230,0,126,0.40), 0 1px 2px rgba(80,20,40,0.10); }
@@ -409,11 +421,14 @@ import MetaPixel from '../components/MetaPixel.astro';
 // =====================================================================
 //  SETTINGS (sirf yahan)
 // =====================================================================
-const SCRIPT_URL = "https://store.musfiras.workers.dev";
+const SCRIPT_URL = "https://store.musfiras.workers.dev";   // custom domain (api.musfiras.com) par jane ke baad yahan badal dein
 const ORDER_KEY = "4Zr0aVGBeRo0aqIE52k1Jq";
 const THANK_YOU_URL = "https://www.musfiras.com/thank_you";
 const SHOP_URL = "https://www.musfiras.com/store";
-const PAGE_VERSION = "order-page v14 estimated delivery = slowest product in the bag + color-wise thumbnails + elite floating look (2026-11-30)";
+// Cloudflare Turnstile SITE key (public key, yahan likhna theek hai). Dashboard > Turnstile > widget banao, hostname: musfiras.com
+// Jab tak "PASTE" likha hai, Turnstile band rehta hai aur page pehle ki tarah chalta hai.
+const TURNSTILE_SITEKEY = "0x4AAAAAAGh4sjypBaEf9YiD";
+const PAGE_VERSION = "order-page v15 turnstile + domain-locked worker (2026-12-06)";
 
 // Estimated delivery time: asal mein product page ki delivery line (ProductDetail.astro ka SHIP_LINE)
 // se live uthta hai. Wahan se na mile (page na khule / line na ho) tabhi ye backup text dikhta hai.
@@ -429,19 +444,71 @@ try {
 } catch (e) {}
 
 // =====================================================================
-//  DIGITS: Arabic-Indic (٠١٢٣) aur Persian (۰۱۲۳) digits ko hamesha English (0123) bana do.
-//  Is se customer ke phone / keyboard / language ka koi asar nahi parta.
+//  DIGITS: duniya ki kisi bhi zaban ke digits (Arabic, Urdu, Hindi, Bengali, Thai...) hamesha English (0-9) ban jate hain.
 // =====================================================================
+const DIGIT_STARTS = [0x0660, 0x06F0, 0x07C0, 0x0966, 0x09E6, 0x0A66, 0x0AE6, 0x0B66, 0x0BE6, 0x0C66, 0x0CE6, 0x0D66, 0x0E50, 0x0ED0, 0x0F20, 0x1040, 0xFF10];
+const DIGIT_RE = /[\u0660-\u0669\u06F0-\u06F9\u07C0-\u07C9\u0966-\u096F\u09E6-\u09EF\u0A66-\u0A6F\u0AE6-\u0AEF\u0B66-\u0B6F\u0BE6-\u0BEF\u0C66-\u0C6F\u0CE6-\u0CEF\u0D66-\u0D6F\u0E50-\u0E59\u0ED0-\u0ED9\u0F20-\u0F29\u1040-\u1049\uFF10-\uFF19]/g;
 function latinDigits(s) {
-    return String(s == null ? "" : s)
-        .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
-        .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+    return String(s == null ? "" : s).replace(DIGIT_RE, function (d) {
+        const c = d.charCodeAt(0);
+        for (let i = 0; i < DIGIT_STARTS.length; i++) {
+            if (c >= DIGIT_STARTS[i] && c <= DIGIT_STARTS[i] + 9) return String(c - DIGIT_STARTS[i]);
+        }
+        return d;
+    });
 }
 // URL ya kisi bhi text se poora number nikalna (commas / spaces / Arabic digits sab theek)
 function numParam(v) {
     const s = latinDigits(v).replace(/[,\s\u066B\u066C\u00a0\u202f]/g, "");
     const n = parseInt(s, 10);
     return isNaN(n) ? 0 : n;
+}
+
+// =====================================================================
+//  TURNSTILE (bot captcha). Asli customer ko kuch nazar nahi aata.
+//  Token na mile (adblock / net masla) to order phir bhi jata hai, bas server us par tang limit lagata hai.
+// =====================================================================
+let tsWidget = null;
+let tsToken = "";
+function tsEnabled() { return !!TURNSTILE_SITEKEY && TURNSTILE_SITEKEY.indexOf("PASTE") !== 0; }
+
+(function initTurnstile() {
+    if (!tsEnabled()) return;
+    let tries = 0;
+    (function wait() {
+        if (window.turnstile && document.getElementById('tsBox')) {
+            try {
+                tsWidget = window.turnstile.render('#tsBox', {
+                    sitekey: TURNSTILE_SITEKEY,
+                    appearance: 'interaction-only',
+                    callback: function (t) { tsToken = t; },
+                    'expired-callback': function () { tsToken = ""; try { window.turnstile.reset(tsWidget); } catch (e) {} },
+                    'timeout-callback': function () { tsToken = ""; try { window.turnstile.reset(tsWidget); } catch (e) {} },
+                    'error-callback': function () { tsToken = ""; }
+                });
+            } catch (e) {}
+            return;
+        }
+        if (++tries < 100) setTimeout(wait, 150);
+    })();
+})();
+
+// token ka intezar (max maxMs). Na mile to "" (order phir bhi jata hai)
+function tsGetToken(maxMs) {
+    return new Promise(function (resolve) {
+        if (!tsEnabled()) return resolve("");
+        const t0 = Date.now();
+        (function poll() {
+            if (tsToken) return resolve(tsToken);
+            if (Date.now() - t0 >= maxMs) return resolve("");
+            setTimeout(poll, 150);
+        })();
+    });
+}
+// token sirf ek baar chalta hai: istemal ke baad naya mangwao
+function tsConsume() {
+    tsToken = "";
+    try { if (window.turnstile && tsWidget !== null) window.turnstile.reset(tsWidget); } catch (e) {}
 }
 
 const urlParams = new URLSearchParams(window.location.search);
@@ -793,10 +860,8 @@ function colorImgFromDoc(doc, name, color) {
 
 // =====================================================================
 //  ESTIMATED DELIVERY TIME (LIVE)
-//  Har product ke page ki delivery line (.m-ship-line, jo ProductDetail.astro ke SHIP_LINE se banti hai,
-//  aur wo products.js ke delivery: { min, max } se) se din uthata hai, jaise "2–4 working days".
-//  Bag mein kai products hon to SABSE SLOW product ka time dikhta hai (jaise 1-3 aur 5-7 ho to 5-7).
-//  Wahan badloge to yahan khud badal jayega. Kuch na mile to ETA_DEFAULT dikhta hai.
+//  Har product ke page ki delivery line (.m-ship-line) se din uthata hai, jaise "2–4 working days".
+//  Bag mein kai products hon to SABSE SLOW product ka time dikhta hai. Kuch na mile to ETA_DEFAULT.
 // =====================================================================
 function etaFromDoc(doc) {
     try {
@@ -804,7 +869,6 @@ function etaFromDoc(doc) {
         const el = doc.querySelector('.m-ship-line');
         if (!el) return null;
         const t = latinDigits(el.textContent || '').replace(/\s+/g, ' ').trim();
-        // "2–4 working days" / "2 - 4 business days" / "3 working days" / "1 working day"
         const m = t.match(/(\d{1,2})(?:\s*[\u2013\u2014\-]\s*(\d{1,2}))?\s*((?:working|business)\s+)?days?/i);
         if (!m) return null;
         let a = parseInt(m[1], 10);
@@ -837,7 +901,6 @@ function fmtEta(e) {
     })).then(function (list) {
         const found = list.filter(Boolean);
         if (!found.length) return;
-        // sabse slow product decide karta hai
         let min = 0, max = 0, kind = '';
         found.forEach(function (e) {
             if (e.min > min) min = e.min;
@@ -929,6 +992,7 @@ function showStockIssues(issues) {
     if (btn) { btn.classList.add('is-blocked'); btn.innerHTML = 'UPDATE YOUR BAG'; }
 }
 
+// Worker ab sirf "left" (items) bhejta hai; sold / total chhupe hain, ye page unhe istemal nahi karta
 async function checkLiveStock() {
     try {
         if (!products.length) return null;
@@ -997,6 +1061,7 @@ function classifyReply(res) {
     if (t.indexOf("Error: stock") === 0) return "stock";
     if (t.indexOf("Error: invalid") === 0) return "invalid";
     if (t.indexOf("Error: limit") === 0) return "limit";
+    if (t.indexOf("Error: verify") === 0) return "verify";
     if (t.indexOf("Access Denied") > -1) return "denied";
     return "retry";
 }
@@ -1013,7 +1078,10 @@ async function sendWithRetry(payload) {
     let why = "";
     for (let attempt = 1; attempt <= 3; attempt++) {
         try {
+            // har koshish ke liye taaza Turnstile token (ek token sirf ek baar chalta hai)
+            payload.cf_token = await tsGetToken(attempt === 1 ? 6000 : 9000);
             const res = await postOrder(payload, attempt === 1 ? 12000 : 15000);
+            if (payload.cf_token) tsConsume();
             const kind = classifyReply(res);
             if (kind === "ok") return { ok: true };
             if (kind === "stock") {
@@ -1021,14 +1089,17 @@ async function sendWithRetry(payload) {
                 return { ok: false, stock: true, items: items, msg: "Sorry, some items are no longer available. Please update your bag." };
             }
             if (kind === "invalid") return { ok: false, msg: "Please check your name, phone number and address, then try again." };
-            if (kind === "limit") return { ok: false, msg: "Too many orders from this number. Please try again later." };
+            if (kind === "limit") return { ok: false, msg: "We are receiving a lot of orders right now. Please try again in a few minutes, or tap Need help? and we will assist you." };
             if (kind === "denied") return { ok: false, msg: "Order service is updating. Please try again in a minute. (E-KEY)" };
+            if (kind === "verify") { why = "VERIFY"; continue; }   // naya token le kar dobara
             why = "S" + res.status;
         } catch (e) {
+            if (payload.cf_token) tsConsume();
             why = (e && e.name === "AbortError") ? "TIMEOUT" : "NETWORK";
         }
         if (attempt < 3) await new Promise(r => setTimeout(r, 600 * attempt));
     }
+    if (why === "VERIFY") return { ok: false, msg: "Security check could not be completed. Please refresh the page and try again." };
     return { ok: false, msg: "Order could not be placed (" + why + "). Please check your internet and press Confirm again." };
 }
 
@@ -1044,7 +1115,7 @@ async function sendOrder() {
     if (!(totalPayable > 0)) { showEliteAlert("Order total could not be calculated. Please go back to your bag and try again.", 6000); return; }
 
     const name = document.getElementById('custName').value.trim();
-    // Phone: Arabic / Persian digits bhi theek ho jate hain
+    // Phone: kisi bhi zaban ke digits theek ho jate hain
     let phone = latinDigits(document.getElementById('custPhone').value).replace(/[\s\-()]/g, "");
     const address = document.getElementById('custAddress').value.trim();
     const city = document.getElementById('custCity').value.trim();
@@ -1091,8 +1162,9 @@ async function sendOrder() {
         phone: phone,
         address: address,
         city: city,
-        email: email,          // naya optional field (Worker ignore kare to bhi details mein likha hota hai)
-        details: finalDetails
+        email: email,          // optional field (Worker details mein bhi likh deta hai)
+        details: finalDetails,
+        cf_token: ""           // Turnstile token: sendWithRetry har koshish par taaza bharta hai
     };
 
     const result = await sendWithRetry(payload);
@@ -1138,7 +1210,7 @@ document.getElementById('orderBtn').addEventListener('click', sendOrder);
         });
     });
 
-    // Phone box mein Arabic digits likhe jayen to usi waqt English ban jayen
+    // Phone box mein kisi bhi zaban ke digits likhe jayen to usi waqt English ban jayen
     const ph = document.getElementById('custPhone');
     if (ph) {
         ph.addEventListener('input', function () {

@@ -116,7 +116,7 @@ const SHIP_LINE = `Free UAE delivery · Estimated ${p.deliveryText || '1–3 wor
 
 <style is:global>
 /* =====================================================
-   PRODUCT PAGE UPDATE v29 (v28 + har device ki hardening: iPhone zoom fix, sticky scroll fix, chhoti laptop / badi screen rules)
+   PRODUCT PAGE UPDATE v30 (arrows kat'te the, ab theek + chhote; photo ko zyada jagah; icons card poori chaudai) / v29 (v28 + har device ki hardening: iPhone zoom fix, sticky scroll fix, chhoti laptop / badi screen rules)
    v28
    - NAYA v28: Desktop / laptop / mobile "desktop site" (975px+) par left khali nahi:
            description + neeche ke icons (fast delivery, returns, support) LEFT column mein photo ke neeche,
@@ -182,17 +182,17 @@ body:has(.m-master-box),
          --m-ext-l/r  : itni jagah photo ka card kinaron ki padding mein phailta hai,
                         isi se photo chhoti nahi hoti. Padding ab Header ke barabar (--pg-padl / --pg-padr) hai. */
 .m-master-box {
-  --m-arr-size: 26px;
-  --m-arr-gap: 14px;
-  --m-arr-edge: 4px;
+  --m-arr-size: 22px;
+  --m-arr-gap: 10px;
+  --m-arr-edge: 3px;
   --m-gut: calc(var(--m-arr-size) + var(--m-arr-gap) + var(--m-arr-edge));
   --m-ext-l: calc(var(--pg-padl) - 2px);
   --m-ext-r: calc(var(--pg-padr) - 2px);
 }
 @media (max-width: 480px) {
   .m-master-box {
-    --m-arr-size: 22px;
-    --m-arr-gap: 6px;
+    --m-arr-size: 20px;
+    --m-arr-gap: 4px;
     --m-arr-edge: 2px;
   }
 }
@@ -293,7 +293,10 @@ body:has(.m-master-box),
   stroke-linecap: round; stroke-linejoin: round;
   pointer-events: none;
 }
-@media (max-width: 480px) { .m-master-box .m-img-arrow svg { width: 10px; height: 10px; } }
+.m-master-box .m-img-arrow svg { width: 11px; height: 11px; }
+@media (max-width: 480px) { .m-master-box .m-img-arrow svg { width: 9px; height: 9px; } }
+/* arrow chhota hai par ungli ke liye tap area bara (nazar nahi aata) */
+.m-master-box .m-img-arrow::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
 .m-master-box .m-img-arrow:active {
   background: #e6007e; color: #ffffff; border-color: #e6007e;
   box-shadow: 0 2px 4px -2px rgba(0, 0, 0, .30), 0 1px 2px rgba(0, 0, 0, .16);
@@ -340,6 +343,7 @@ body:has(.m-master-box),
   display: flex; gap: 7px; overflow-x: auto; scroll-behavior: smooth;
   scrollbar-width: none; -webkit-overflow-scrolling: touch;
   scroll-snap-type: x proximity;
+  scroll-padding-left: 3px; scroll-padding-right: 3px;
   padding: 2px 3px 6px; margin: -2px -3px -4px;
 }
 .m-thumbs::-webkit-scrollbar { display: none; }
@@ -654,6 +658,18 @@ body:has(.m-master-box),
   -webkit-text-stroke: .3px currentColor;
 }
 
+/* 6d-0) DESCRIPTION KE BAAD WALE BLOCKS (icons card waghera): poori chaudai, left / right kinare baqi cheezon ke barabar */
+.m-master-box .m-pop-description ~ *,
+.m-master-box .m-desc-col > * {
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  box-sizing: border-box;
+}
+
 /* 6d) DESCRIPTION KE NEECHE WALE ICONS: ubhre hue, thori zyada height */
 .m-pop-description ~ * > * {
   background-color: #ffffff;
@@ -724,6 +740,7 @@ body:has(.m-master-box),
   transition: background .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
   -webkit-tap-highlight-color: transparent;
 }
+.m-back-pill { margin-left: var(--pg-padl) !important; }
 .m-back-pill.m-back-out {
   margin-left: calc(max(0px, (var(--pg-vw, 100vw) - 1400px) / 2) + var(--pg-padl)) !important;
 }
@@ -744,7 +761,7 @@ body:has(.m-master-box),
   width: 100%;
   max-width: min(1400px, 100%) !important;
   margin-left: auto !important; margin-right: auto !important;
-  padding-left: var(--pg-padl) !important; padding-right: var(--pg-padr) !important;
+  padding-left: 0 !important; padding-right: 0 !important;
   box-sizing: border-box !important;
 }
 .m-page-mode .m-master-box,
@@ -761,8 +778,9 @@ body:has(.m-master-box),
   max-width: 100% !important;
   margin-left: 0 !important; margin-right: 0 !important;
   box-sizing: border-box !important;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
+  /* Header wali line: yahin se (overlay ke ANDAR) kinare ki jagah aati hai, isliye photo card aur arrows kat'te nahi */
+  padding-left: var(--pg-padl) !important;
+  padding-right: var(--pg-padr) !important;
 }
 .m-page-mode .m-pop-left,
 .m-page-mode .m-pop-right {

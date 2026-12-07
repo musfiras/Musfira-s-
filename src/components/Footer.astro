@@ -1,272 +1,287 @@
 ---
-// Footer.astro : Elite white footer + site map (white + maroon + pink)
-// Shop column site.collections se khud banta hai. Naam ke aage peeche ke "-" footer mein hata diye jate hain.
-// :root variables aur .mfs-brand / .mfs-email global hain, kyunke baqi pages inhi ko use karte hain. Delete na karein.
-import { site } from '../config/site.js';
+// Footer.astro : header ke SAATH EK HI LINE MEIN.
+//
+// ALIGNMENT (asli masla yahi tha):
+//   Header ka container = max-width 1400px + side padding (20px / 14px / 10px), HOME ya hamburger left par,
+//   cart icon right par. Footer ab bilkul wahi container aur wahi padding use karta hai, upar se
+//   HOME / hamburger ka andar wala hissa (--mfs-lead-l) aur cart ka khali hissa (--mfs-lead-r) bhi jama hota hai.
+//   Natija: footer ka left edge HOME ke bilkul neeche, right edge cart icon ke bilkul neeche, har screen par.
+//   Header ke breakpoints (950 / 767 / 600 / 380) yahan bhi wahi hain, isliye scroll karne par dono ek line mein rehte hain.
+//
+// Links: agar koi page ka address alag ho to sirf neeche ki 2 lines (RETURNS_URL, REVIEWS_URL) badlein.
 const year = new Date().getFullYear();
-const clean = (s) => String(s || '').replace(/^[\s\-–—]+|[\s\-–—]+$/g, '').trim();
+const HOME_URL = 'https://www.musfiras.com/store';
+const RETURNS_URL = '/returns';
+const REVIEWS_URL = '/reviews';
+const LOGO_URL = 'https://d1yei2z3i6k35z.cloudfront.net/13948987/69aa3fe0e2064_Musfiras_handbags_ladies_bags_1_1.png';
+
+const shop = [
+  { label: 'Shop All', href: '/store/' },
+  { label: 'Bags & Carrying', href: '/bags_carrying/' },
+  { label: 'Fashion & Accessories', href: '/fashion_accessories/' },
+  { label: "Musfira's Choice", href: '/musfiras_choice/' }
+];
+const care = [
+  { label: 'Return & Refund', href: RETURNS_URL },
+  { label: 'FAQs', href: '/faqs' },
+  { label: 'Contact Us', href: '/contact' }
+];
+const house = [
+  { label: 'About Us', href: '/about' },
+  { label: 'Terms & Conditions', href: '/terms' },
+  { label: 'Privacy Policy', href: '/privacy' }
+];
 ---
-<footer class="mfs-footer">
+<footer class="mfs-footer" aria-label="Site footer">
   <div class="mfs-footer-inner">
 
-    <!-- BRAND -->
-    <img src="https://d1yei2z3i6k35z.cloudfront.net/13948987/69aa3fe0e2064_Musfiras_handbags_ladies_bags_1_1.png" alt="Musfira's Logo" class="mfs-footer-logo-img">
-    <div class="mfs-footer-tag">Made to adore</div>
-    <div class="mfs-divider" aria-hidden="true"><span></span><i></i><span></span></div>
-    <p class="mfs-footer-about">Ladies' bags, jewellery and accessories, delivered across the UAE with care.</p>
+    <!-- Brand -->
+    <div class="mfs-brand-block">
+      <img src={LOGO_URL} alt="Musfira's" class="mfs-logo" width="132" height="132" loading="lazy" decoding="async" />
+      <div class="mfs-made">Made to adore</div>
+      <div class="mfs-divider" aria-hidden="true"><i></i><b>&#9670;</b><i></i></div>
+      <p class="mfs-desc">Ladies' bags, jewellery and accessories, delivered across the UAE with care.</p>
+    </div>
 
-    <!-- TRUST STRIP -->
+    <!-- Trust strip: left edge se right edge tak -->
     <div class="mfs-trust">
-      <div class="mfs-trust-item">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>
-        <span><b>30-Day</b>Easy Returns</span>
+      <div class="mfs-trust-card">
+        <svg class="mfs-trust-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v5h5"/><path d="M3.6 9A9 9 0 1 1 3 12"/><path d="M12 7.5V12l3 2"/></svg>
+        <span class="mfs-trust-txt"><b>30-Day</b><small>Easy Returns</small></span>
       </div>
-      <div class="mfs-trust-item">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v.01M18 14v.01"/></svg>
-        <span><b>Cash</b>on Delivery</span>
+      <div class="mfs-trust-card">
+        <svg class="mfs-trust-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg>
+        <span class="mfs-trust-txt"><b>Cash</b><small>on Delivery</small></span>
       </div>
-      <div class="mfs-trust-item">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/></svg>
-        <span><b>Delivery</b>Across the UAE</span>
+      <div class="mfs-trust-card">
+        <svg class="mfs-trust-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h11v9h-11z"/><path d="M13.5 9.5h4l3 3.2v2.8h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>
+        <span class="mfs-trust-txt"><b>Delivery</b><small>Across the UAE</small></span>
       </div>
     </div>
 
-    <!-- SITE MAP -->
-    <nav class="mfs-sitemap" aria-label="Site map">
-      <div class="mfs-col">
-        <div class="mfs-col-title">Shop</div>
-        <div class="mfs-col-links">
-          {site.collections.map((c) => <a href={c.href} class="mfs-fl">{clean(c.label)}</a>)}
-        </div>
-      </div>
+    <div class="mfs-rule" aria-hidden="true"></div>
 
-      <div class="mfs-col">
-        <div class="mfs-col-title">Customer Care</div>
-        <div class="mfs-col-links">
-          <a href="/return-refund" class="mfs-fl">Return &amp; Refund</a>
-          <a href="/faqs" class="mfs-fl">FAQs</a>
-          <a href="/contact" class="mfs-fl">Contact Us</a>
-        </div>
+    <!-- Link columns: pehla left edge par, aakhri right edge par -->
+    <nav class="mfs-cols" aria-label="Footer">
+      <div class="mfs-col mfs-col-1">
+        <h4>Shop</h4>
+        <ul>{shop.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
       </div>
-
-      <div class="mfs-col">
-        <div class="mfs-col-title">Our House</div>
-        <div class="mfs-col-links">
-          <a href="/about" class="mfs-fl">About Us</a>
-          <a href="/terms" class="mfs-fl">Terms &amp; Conditions</a>
-          <a href="/privacy" class="mfs-fl">Privacy Policy</a>
-        </div>
+      <div class="mfs-col mfs-col-2">
+        <h4>Customer Care</h4>
+        <ul>{care.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+      </div>
+      <div class="mfs-col mfs-col-3">
+        <h4>Our House</h4>
+        <ul>{house.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
       </div>
     </nav>
 
-    <!-- ACTION BUTTONS -->
+    <!-- Buttons (soft) : pills left edge se, social icons right edge tak -->
     <div class="mfs-actions">
-      <button type="button" id="mfsHelpBtn" class="mfs-act-btn" aria-label="Need help? Open chat">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.3A8 8 0 1 1 21 12z"/><path d="M9 10h6M9 13.5h4"/></svg>
-        <span>Need Help</span>
-      </button>
-      <a href="/reviews" class="mfs-act-btn" aria-label="Customer reviews">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
-        <span>Reviews</span>
-      </a>
-      <a href={site.home} class="mfs-act-btn" aria-label="Back to Home">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
-        <span>Home</span>
-      </a>
+      <div class="mfs-pills">
+        <button type="button" class="mfs-pill" data-mfs-help>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>
+          <span>Need help</span>
+        </button>
+        <a href={REVIEWS_URL} class="mfs-pill">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8L3.5 9.7l5.9-.9z"/></svg>
+          <span>Reviews</span>
+        </a>
+        <a href={HOME_URL} class="mfs-pill" aria-label="Back to Home">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
+          <span>Home</span>
+        </a>
+      </div>
+
+      <div class="mfs-socials">
+        <a href="https://web.facebook.com/MusfirasOfficial/" target="_blank" rel="noopener" class="mfs-social" aria-label="Facebook">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.15 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.91h-2.34V22c4.78-.79 8.44-4.94 8.44-9.94z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/musfiras_com/" target="_blank" rel="noopener" class="mfs-social" aria-label="Instagram">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href="https://www.pinterest.com/musfiras_com/" target="_blank" rel="noopener" class="mfs-social" aria-label="Pinterest">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.64 7.86 6.36 9.32-.09-.79-.16-2.01.04-2.87.18-.78 1.15-4.94 1.15-4.94s-.29-.58-.29-1.44c0-1.35.78-2.36 1.76-2.36.83 0 1.23.62 1.23 1.37 0 .84-.53 2.09-.81 3.25-.23.97.49 1.76 1.44 1.76 1.73 0 3.06-1.82 3.06-4.45 0-2.33-1.67-3.95-4.06-3.95-2.77 0-4.39 2.07-4.39 4.22 0 .83.32 1.73.72 2.22.08.1.09.18.06.28-.07.29-.23.94-.26 1.07-.04.17-.14.21-.32.13-1.18-.55-1.92-2.27-1.92-3.65 0-2.97 2.16-5.7 6.22-5.7 3.27 0 5.81 2.33 5.81 5.44 0 3.25-2.05 5.86-4.89 5.86-.96 0-1.86-.5-2.17-1.09l-.59 2.25c-.21.82-.79 1.84-1.18 2.47.89.27 1.83.42 2.81.42 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>
+        </a>
+        <a href="https://www.musfiras.com/store" target="_blank" rel="noopener" class="mfs-social" aria-label="Website">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>
+        </a>
+      </div>
     </div>
 
-    <!-- SOCIAL -->
-    <div class="mfs-social-row">
-      <a href="https://web.facebook.com/MusfirasOfficial/" target="_blank" rel="noopener" class="mfs-social-icon" aria-label="Facebook">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5 3.66 9.15 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.91h-2.34V22c4.78-.79 8.44-4.94 8.44-9.94z"/></svg>
-      </a>
-      <a href="https://www.instagram.com/musfiras_com/" target="_blank" rel="noopener" class="mfs-social-icon" aria-label="Instagram">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>
-      </a>
-      <a href="https://www.pinterest.com/musfiras_com/" target="_blank" rel="noopener" class="mfs-social-icon" aria-label="Pinterest">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.64 7.86 6.36 9.32-.09-.79-.16-2.01.04-2.87.18-.78 1.15-4.94 1.15-4.94s-.29-.58-.29-1.44c0-1.35.78-2.36 1.76-2.36.83 0 1.23.62 1.23 1.37 0 .84-.53 2.09-.81 3.25-.23.97.49 1.76 1.44 1.76 1.73 0 3.06-1.82 3.06-4.45 0-2.33-1.67-3.95-4.06-3.95-2.77 0-4.39 2.07-4.39 4.22 0 .83.32 1.73.72 2.22.08.1.09.18.06.28-.07.29-.23.94-.26 1.07-.04.17-.14.21-.32.13-1.18-.55-1.92-2.27-1.92-3.65 0-2.97 2.16-5.7 6.22-5.7 3.27 0 5.81 2.33 5.81 5.44 0 3.25-2.05 5.86-4.89 5.86-.96 0-1.86-.5-2.17-1.09l-.59 2.25c-.21.82-.79 1.84-1.18 2.47.89.27 1.83.42 2.81.42 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>
-      </a>
-      <a href="https://www.musfiras.com/store" target="_blank" rel="noopener" class="mfs-social-icon" aria-label="Website">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>
-      </a>
-    </div>
-
-    <div class="mfs-footer-copy">&#169; <span id="mfsYear">{year}</span> <span class="mfs-brand">Musfira's</span> &#183; All Rights Reserved</div>
+    <div class="mfs-copy">&#169; <span id="mfsYear">{year}</span> <span class="mfs-brand">Musfira's</span> &#183; All Rights Reserved</div>
   </div>
 </footer>
 
 <style is:global>
-:root{
-  --mfs-pink: #e6007e;
-  --mfs-maroon: var(--orange-maroon, #a3301f);
-  --mfs-heading-maroon: #9c2954;
-  --mfs-lpink: #fce4f0;
-}
-
-/* Baqi pages (privacy, return-refund, etc.) ke liye, inhein na hatayein */
-.mfs-brand{ color:var(--mfs-pink) !important; font-weight:700; }
-.mfs-email{
-  color:var(--mfs-pink) !important;font-weight:600;text-decoration:none;
-  border-bottom:1px solid rgba(230,0,126,0.35);
-}
-.mfs-email:hover{border-bottom-color:var(--mfs-pink);}
-
-/* ===== ELITE WHITE FOOTER ===== */
-.mfs-footer{position:relative;width:100%;background:#fff;padding:38px 20px 24px;}
-.mfs-footer::before{
-  content:"";position:absolute;top:0;left:0;right:0;height:3px;
-  background:linear-gradient(90deg,var(--mfs-maroon),var(--mfs-pink),var(--mfs-maroon));
-}
-.mfs-footer-inner{max-width:980px;margin:0 auto;text-align:center;}
-
-/* brand */
-.mfs-footer-logo-img{
-  display:block;height:auto;width:clamp(120px,16vw,160px);max-width:60%;
-  object-fit:contain;margin:0 auto 8px;
-  mix-blend-mode:multiply;background:transparent;border:0;box-shadow:none;border-radius:0;
-}
-.mfs-footer-tag{
-  font-family:'Bodoni Moda',serif;font-style:italic;font-size:16px;font-weight:500;
-  letter-spacing:2px;color:var(--mfs-pink);margin:0 0 14px;
-}
-.mfs-divider{display:flex;align-items:center;justify-content:center;gap:10px;max-width:220px;margin:0 auto 14px;}
-.mfs-divider span{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--mfs-pink));}
-.mfs-divider span:last-child{background:linear-gradient(90deg,var(--mfs-pink),transparent);}
-.mfs-divider i{width:7px;height:7px;background:var(--mfs-pink);transform:rotate(45deg);flex-shrink:0;}
-.mfs-footer-about{
-  font-family:'Montserrat',sans-serif;font-size:12px;line-height:1.7;
-  color:#7a7a7a;max-width:460px;margin:0 auto 24px;
-}
-
-/* trust strip */
-.mfs-trust{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:760px;margin:0 auto 30px;}
-.mfs-trust-item{
-  display:flex;align-items:center;justify-content:center;gap:12px;
-  padding:14px 12px;border-radius:14px;text-align:left;
-  background:linear-gradient(160deg,#fff 0%,var(--mfs-lpink) 100%);
-  border:1px solid #f5cfe3;
-  font-family:'Montserrat',sans-serif;font-size:11px;color:#6b6b6b;line-height:1.4;
-}
-.mfs-trust-item svg{color:var(--mfs-pink);flex-shrink:0;}
-.mfs-trust-item b{
-  display:block;color:var(--mfs-maroon);font-weight:800;
-  letter-spacing:1px;text-transform:uppercase;font-size:11px;
-}
-
-/* site map */
-.mfs-sitemap{
-  display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;
-  max-width:760px;margin:0 auto 28px;text-align:left;
-  padding:26px 0 6px;border-top:1px solid #f5eaf0;
-}
-.mfs-col{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;}
-
-/* HEADINGS: brand pink (links maroon hain, is liye heading alag nazar aati hai) */
-.mfs-col-title{
-  font-family:'Bodoni Moda',serif;font-size:17px;font-weight:700;
-  color:var(--mfs-pink);letter-spacing:.6px;padding-bottom:8px;position:relative;
-}
-.mfs-col-title::after{
-  content:"";position:absolute;left:0;bottom:0;width:30px;height:2px;
-  background:linear-gradient(90deg,var(--mfs-pink),var(--mfs-maroon));border-radius:2px;
-}
-.mfs-col-links{display:flex;flex-direction:column;align-items:flex-start;gap:10px;}
-
-/* text links: maroon, hover par pink + chhoti pink line */
-.mfs-fl{
-  font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;letter-spacing:.3px;
-  color:var(--mfs-maroon);text-decoration:none;white-space:nowrap;
-  background:linear-gradient(var(--mfs-pink),var(--mfs-pink)) 0 100% / 0 1.5px no-repeat;
-  padding-bottom:2px;
-  transition:color .25s ease, background-size .3s ease;
-  -webkit-tap-highlight-color:transparent;
-}
-.mfs-fl:hover,.mfs-fl:active{color:var(--mfs-pink);background-size:100% 1.5px;}
-
-/* action buttons */
-.mfs-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:0 auto 20px;}
-.mfs-act-btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:9px 22px;border-radius:999px;cursor:pointer;
-  font-family:'Montserrat',sans-serif;font-size:11px;font-weight:800;
-  letter-spacing:1.6px;text-transform:uppercase;text-decoration:none;
-  color:var(--mfs-maroon);background:#fff;border:1.5px solid var(--mfs-maroon);
-  transition:all .25s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
-}
-.mfs-act-btn svg{flex-shrink:0;transition:transform .3s ease;}
-.mfs-act-btn:active{background:var(--mfs-pink);color:#fff;border-color:var(--mfs-pink);transform:scale(.97);}
-@media (hover:hover){
-  .mfs-act-btn:hover{
-    background:var(--mfs-pink);color:#fff;border-color:var(--mfs-pink);
-    transform:translateY(-2px);box-shadow:0 8px 18px rgba(230,0,126,0.3);
+  .mfs-footer {
+    --mfs-pink: #e6007e;
+    --mfs-maroon: var(--orange-maroon, #a3301f);
+    --mfs-soft-text: #a8505c;          /* buttons / links ka naram maroon */
+    --mfs-line: #f6d9e6;
+    --mfs-soft: #fde8f2;
+    --mfs-wash: #fff7fb;
+    /* Header ke saath alignment: nav-container padding + HOME/hamburger ka andar wala hissa + cart ka khali hissa */
+    --mfs-np: 20px;
+    --mfs-lead-l: 13px;                /* HOME pill ka andar wala padding (desktop) */
+    --mfs-lead-r: 15px;                /* cart wrapper padding + icon ka khali hissa */
+    width: 100%;
+    box-sizing: border-box;
+    background: #fff;
+    border-top: 1.5px solid #f5eaf0;
+    padding: 42px 0 calc(28px + env(safe-area-inset-bottom, 0px));
+    font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
-  .mfs-act-btn:hover svg{transform:scale(1.1);}
-}
+  .mfs-footer *, .mfs-footer *::before, .mfs-footer *::after { box-sizing: border-box; }
+  .mfs-footer a, .mfs-footer button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 
-/* social */
-.mfs-social-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px;}
-.mfs-social-icon{
-  width:36px;height:36px;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  background:#fff;color:var(--mfs-maroon);border:1.5px solid var(--mfs-maroon);
-  transition:all .25s ease;
-}
-.mfs-social-icon:hover{
-  background:var(--mfs-pink);color:#fff;border-color:var(--mfs-pink);
-  transform:translateY(-2px);box-shadow:0 8px 18px rgba(230,0,126,0.3);
-}
+  .mfs-footer-inner {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-left: calc(max(var(--mfs-np), env(safe-area-inset-left, 0px)) + var(--mfs-lead-l));
+    padding-right: calc(max(var(--mfs-np), env(safe-area-inset-right, 0px)) + var(--mfs-lead-r));
+  }
+  /* header ke breakpoints ke bilkul barabar */
+  @media (max-width: 950px) { .mfs-footer { --mfs-lead-l: 10px; } }              /* hamburger */
+  @media (max-width: 767px) { .mfs-footer { --mfs-lead-r: 14.5px; } }
+  @media (max-width: 600px) { .mfs-footer { --mfs-np: 14px; } }
+  @media (max-width: 380px) { .mfs-footer { --mfs-np: 10px; } }
 
-/* copyright */
-.mfs-footer-copy{
-  font-family:'Montserrat',sans-serif;font-size:11px;font-weight:400;
-  color:#8a8a8a;letter-spacing:0.2px;max-width:440px;margin:0 auto;
-  padding-top:14px;border-top:1px solid #f5eaf0;
-}
-.mfs-footer .mfs-footer-copy .mfs-brand{font-weight:600;font-size:inherit;}
+  /* ---------- Brand ---------- */
+  .mfs-brand-block { text-align: center; }
+  .mfs-logo { display: block; margin: 0 auto 8px; width: clamp(96px, 11vw, 132px); height: auto; max-width: 60%; object-fit: contain; }
+  .mfs-made { font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-style: italic; font-size: clamp(20px, 2.2vw, 26px); font-weight: 500; letter-spacing: 3px; color: var(--mfs-pink); line-height: 1.2; }
+  .mfs-divider { display: flex; align-items: center; justify-content: center; gap: 12px; max-width: 280px; margin: 14px auto 12px; color: var(--mfs-pink); }
+  .mfs-divider i { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(230,0,126,0), var(--mfs-pink)); }
+  .mfs-divider i:last-child { background: linear-gradient(90deg, var(--mfs-pink), rgba(230,0,126,0)); }
+  .mfs-divider b { font-size: 9px; font-weight: 400; }
+  .mfs-desc { margin: 0 auto; max-width: 520px; font-size: 12.5px; line-height: 1.6; color: #9a8890; }
 
-/* ===== TABLET / MOBILE ===== */
-@media(max-width:760px){
-  .mfs-footer{padding:30px 16px 20px;}
-  .mfs-trust{grid-template-columns:1fr;gap:10px;max-width:420px;}
-  .mfs-trust-item{justify-content:flex-start;padding:12px 16px;}
-  .mfs-sitemap{grid-template-columns:1fr 1fr;gap:26px 20px;padding-top:22px;}
-  .mfs-col:first-child{grid-column:1 / -1;}
-  .mfs-col:first-child .mfs-col-links{display:grid;grid-template-columns:repeat(2,auto);gap:10px 28px;justify-content:start;}
-}
-@media(max-width:480px){
-  .mfs-footer-logo-img{width:clamp(100px,32vw,130px);}
-  .mfs-footer-tag{font-size:14px;}
-  .mfs-act-btn{padding:8px 16px;font-size:10.5px;letter-spacing:1.2px;}
-  .mfs-social-icon{width:34px;height:34px;}
-}
-@media (prefers-reduced-motion: reduce){
-  .mfs-act-btn, .mfs-act-btn svg, .mfs-social-icon, .mfs-fl{transition:none;}
-}
+  /* ---------- Trust strip ---------- */
+  .mfs-trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
+  .mfs-trust-card {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    padding: 16px 14px; border: 1px solid #f6d3e3; border-radius: 16px;
+    background: linear-gradient(135deg, #fffafc, #fdecf4);
+    transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease;
+  }
+  @media (hover: hover) { .mfs-trust-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(230,0,126,0.10); } }
+  .mfs-trust-ico { width: 26px; height: 26px; flex: 0 0 auto; color: var(--mfs-pink); }
+  .mfs-trust-txt { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+  .mfs-trust-txt b { font-size: 12px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mfs-maroon); }
+  .mfs-trust-txt small { font-size: 12px; font-weight: 500; color: #8f7f87; }
+
+  .mfs-rule { height: 1px; background: #f5eaf0; margin: 28px 0 30px; }
+
+  /* ---------- Columns: pehla left, beech wala center, aakhri right ---------- */
+  .mfs-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .mfs-col h4 { margin: 0 0 12px; font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 19px; font-weight: 600; letter-spacing: .3px; color: var(--mfs-pink); line-height: 1.2; }
+  .mfs-col h4::after { content: ""; display: block; width: 24px; height: 2px; margin-top: 9px; border-radius: 2px; background: linear-gradient(90deg, var(--mfs-maroon), var(--mfs-pink)); }
+  .mfs-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+  .mfs-col a {
+    display: inline-block; padding: 7px 0;
+    font-size: 11.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; text-decoration: none;
+    color: var(--mfs-maroon); opacity: .92;
+    transition: color .25s ease, transform .3s cubic-bezier(.22,.61,.36,1), opacity .25s ease;
+  }
+  .mfs-col a:focus-visible, .mfs-pill:focus-visible, .mfs-social:focus-visible { outline: 2px solid #f6b3d4; outline-offset: 3px; border-radius: 8px; }
+  @media (hover: hover) { .mfs-col a:hover { color: var(--mfs-pink); opacity: 1; transform: translateX(3px); } }
+  .mfs-col a:active { color: var(--mfs-pink); }
+
+  .mfs-col-1 { text-align: left; }
+  .mfs-col-1 ul { align-items: flex-start; }
+  .mfs-col-2 { text-align: center; }
+  .mfs-col-2 ul { align-items: center; }
+  .mfs-col-2 h4::after { margin-left: auto; margin-right: auto; }
+  .mfs-col-3 { text-align: right; }
+  .mfs-col-3 ul { align-items: flex-end; }
+  .mfs-col-3 h4::after { margin-left: auto; }
+  @media (hover: hover) { .mfs-col-3 a:hover { transform: translateX(-3px); } .mfs-col-2 a:hover { transform: translateY(-1px); } }
+
+  /* ---------- Buttons: naram (soft) ---------- */
+  .mfs-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: 30px; }
+  .mfs-pills { display: flex; flex-wrap: wrap; gap: 10px; }
+  .mfs-pill {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 10px 20px; border-radius: 999px;
+    border: 1px solid var(--mfs-line); background: var(--mfs-wash); color: var(--mfs-soft-text);
+    font-family: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; text-decoration: none; white-space: nowrap;
+    cursor: pointer; line-height: 1;
+    transition: background .3s ease, color .3s ease, border-color .3s ease, transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease;
+  }
+  .mfs-pill svg { flex: 0 0 auto; }
+  .mfs-pill:active { background: var(--mfs-soft); color: var(--mfs-pink); border-color: #f3bfd8; transform: scale(.97); }
+  @media (hover: hover) {
+    .mfs-pill:hover { background: var(--mfs-soft); color: var(--mfs-pink); border-color: #f3bfd8; transform: translateY(-2px); box-shadow: 0 8px 18px rgba(230,0,126,0.12); }
+  }
+
+  .mfs-socials { display: flex; align-items: center; gap: 10px; }
+  .mfs-social {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--mfs-line); background: var(--mfs-wash); color: var(--mfs-soft-text); text-decoration: none;
+    transition: background .3s ease, color .3s ease, border-color .3s ease, transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease;
+  }
+  .mfs-social:active { background: var(--mfs-soft); color: var(--mfs-pink); }
+  @media (hover: hover) {
+    .mfs-social:hover { background: var(--mfs-soft); color: var(--mfs-pink); border-color: #f3bfd8; transform: translateY(-2px); box-shadow: 0 8px 18px rgba(230,0,126,0.12); }
+  }
+
+  /* ---------- Copyright ---------- */
+  .mfs-copy { margin-top: 28px; padding-top: 16px; border-top: 1px solid #f5eaf0; text-align: center; font-size: 11px; font-weight: 400; letter-spacing: .2px; color: #8a8a8a; }
+  .mfs-copy .mfs-brand { color: var(--mfs-pink); font-weight: 600; opacity: .9; }
+
+  /* ---------- Tablet / Phone ---------- */
+  @media (max-width: 767px) {
+    .mfs-footer { padding-top: 34px; }
+    .mfs-trust { gap: 10px; margin-top: 22px; }
+    .mfs-trust-card { flex-direction: column; gap: 6px; padding: 14px 6px; text-align: center; border-radius: 14px; }
+    .mfs-trust-ico { width: 24px; height: 24px; }
+    .mfs-trust-txt { align-items: center; }
+    .mfs-trust-txt b { font-size: 10.5px; letter-spacing: .9px; }
+    .mfs-trust-txt small { font-size: 11px; }
+    .mfs-rule { margin: 24px 0 26px; }
+
+    /* 2 columns: Shop left, Customer Care right (right edge cart ke neeche), Our House neeche poori chaudai mein */
+    .mfs-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
+    .mfs-col-2 { text-align: right; }
+    .mfs-col-2 ul { align-items: flex-end; }
+    .mfs-col-2 h4::after { margin-left: auto; margin-right: 0; }
+    .mfs-col-3 { grid-column: 1 / -1; text-align: center; }
+    .mfs-col-3 h4::after { margin-left: auto; margin-right: auto; }
+    .mfs-col-3 ul { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 20px; }
+    @media (hover: hover) { .mfs-col-3 a:hover { transform: translateY(-1px); } .mfs-col-2 a:hover { transform: translateX(-3px); } }
+
+    .mfs-actions { flex-direction: column; align-items: stretch; gap: 16px; margin-top: 26px; }
+    .mfs-pills { flex-wrap: nowrap; gap: 8px; }
+    .mfs-pill { flex: 1 1 0; min-width: 0; padding: 11px 6px; gap: 6px; font-size: 9.5px; letter-spacing: 1px; }
+    .mfs-socials { justify-content: center; gap: 12px; }
+  }
+  @media (max-width: 380px) {
+    .mfs-pill svg { display: none; }
+    .mfs-col a { font-size: 11px; letter-spacing: .4px; }
+    .mfs-col h4 { font-size: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mfs-footer * { transition-duration: .01s !important; }
+  }
+  @media print { .mfs-footer { display: none; } }
 </style>
 
 <script is:inline>
-  document.getElementById('mfsYear').textContent = new Date().getFullYear();
-
-  // NEED HELP: site ka maujooda support chat box kholta hai
   (function () {
-    var btn = document.getElementById('mfsHelpBtn');
-    if (!btn) return;
-    btn.addEventListener('click', function () {
-      var fns = ['openSupportChat','openSupport','openChat','toggleSupportChat','openSupportChatBox','mfsOpenChat','openSupportWidget'];
-      for (var i = 0; i < fns.length; i++) {
-        if (typeof window[fns[i]] === 'function') { window[fns[i]](); return; }
-      }
-      var sels = [
-        '[data-support-open]','[data-open-chat]','#supportLauncher','#support-launcher',
-        '#supportChatLauncher','.support-launcher','.support-chat-launcher',
-        '[id*="support"][id*="launcher"]','[class*="support"][class*="launcher"]',
-        '[id*="chat"][id*="launcher"]','[class*="chat"][class*="launcher"]',
-        '[id*="chat"][id*="toggle"]','[class*="chat"][class*="fab"]','[id*="support"][id*="btn"]'
-      ];
-      for (var j = 0; j < sels.length; j++) {
-        var el = document.querySelector(sels[j]);
-        if (el && el !== btn) { el.click(); return; }
-      }
+    var y = document.getElementById('mfsYear');
+    if (y) { y.textContent = new Date().getFullYear(); }
+    // Need help: SupportChat khulta hai; chat na ho to Contact page
+    document.querySelectorAll('[data-mfs-help]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (typeof window.openSupportChat === 'function') { window.openSupportChat(); }
+        else { window.location.href = '/contact'; }
+      });
     });
   })();
 </script>

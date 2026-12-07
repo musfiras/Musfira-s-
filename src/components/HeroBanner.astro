@@ -299,7 +299,7 @@ const renderShop = (s: any, idx: number) => {
     <div class="mfs-wm" aria-hidden="true">Musfira's</div>${sparks}
     <div class="mfs-shop-inner">
       <div class="mfs-copy">
-        <h2 class="mfs-title"><span class="mfs-t1">${s.line1}</span><span class="mfs-t2">${s.line2}</span></h2>
+        <div class="mfs-title" role="heading" aria-level="2"><span class="mfs-t1">${s.line1}</span><span class="mfs-t2">${s.line2}</span></div>
         <div class="mfs-subrow"><ul class="mfs-icons" aria-hidden="true">${icons}</ul><p class="mfs-sub">${s.sub}</p></div>
       </div>
       <div class="mfs-stage" aria-hidden="true">${items}<div class="mfs-scene"><div class="mfs-scene-art">${art}</div></div></div>
@@ -374,10 +374,10 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
 
                   <div class="mfs-promo-inner">
                     <div class="mfs-copy">
-                      <h2 class="mfs-title">
+                      <div class="mfs-title" role="heading" aria-level="2">
                         <span class="mfs-t1">{PROMO.line1}</span>
                         <span class="mfs-t2">{PROMO.line2}</span>
-                      </h2>
+                      </div>
                       <div class="mfs-subrow">
                         <ul class="mfs-icons" aria-hidden="true">
                           {PROMO.icons.map((k) => (
@@ -607,6 +607,33 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
   }
   .mfs-title span {
     display: block;
+  }
+  /* [FIX v3] Site ka global h2 style (center text, neeche line, padding) banner ke title par chadh raha tha:
+     isi se upar white line aati thi aur text neeche se kat raha tha. Ab title div hai aur sab reset. */
+  .mfs-hero-wrap .mfs-title {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    text-align: left !important;
+    text-transform: none !important;
+    background: none;
+    width: auto !important;
+    max-width: none !important;
+    position: static !important;
+  }
+  .mfs-hero-wrap .mfs-title::before,
+  .mfs-hero-wrap .mfs-title::after {
+    content: none !important;
+    display: none !important;
+  }
+  .mfs-hero-wrap .mfs-copy,
+  .mfs-hero-wrap .mfs-subrow,
+  .mfs-hero-wrap .mfs-sub {
+    text-align: left;
+  }
+  .mfs-hero-wrap .mfs-sub {
+    margin: 0 !important;
+    padding: 0 !important;
   }
   .mfs-t1 {
     color: #ffffff;

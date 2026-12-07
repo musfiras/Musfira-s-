@@ -116,7 +116,8 @@ const SHIP_LINE = `Free UAE delivery · Estimated ${p.deliveryText || '1–3 wor
 
 <style is:global>
 /* =====================================================
-   PRODUCT PAGE UPDATE v28
+   PRODUCT PAGE UPDATE v29 (v28 + har device ki hardening: iPhone zoom fix, sticky scroll fix, chhoti laptop / badi screen rules)
+   v28
    - NAYA v28: Desktop / laptop / mobile "desktop site" (975px+) par left khali nahi:
            description + neeche ke icons (fast delivery, returns, support) LEFT column mein photo ke neeche,
            RIGHT column (buying panel) sticky: scroll par color, qty, Buy / Bag hamesha saamne
@@ -142,14 +143,13 @@ const SHIP_LINE = `Free UAE delivery · Estimated ${p.deliveryText || '1–3 wor
 :root {
   --pg-np: 20px;
   --pg-lead-l: 13px;
-  --pg-lead-r: 15px;
+  --pg-lead-r: 11px;   /* cart button (44px) mein icon (30px) ke dono taraf 7px + icon ke andar ~4px khali */
   --pg-padl: calc(max(var(--pg-np), env(safe-area-inset-left, 0px)) + var(--pg-lead-l));
   --pg-padr: calc(max(var(--pg-np), env(safe-area-inset-right, 0px)) + var(--pg-lead-r));
 }
 @media (max-width: 950px) { :root { --pg-lead-l: 10px; } }
-@media (max-width: 767px) { :root { --pg-lead-r: 14.5px; } }
-@media (max-width: 600px) { :root { --pg-np: 14px; } }
-@media (max-width: 380px) { :root { --pg-np: 10px; } }
+@media (max-width: 600px) { :root { --pg-np: 14px; --pg-lead-r: 10.5px; } }   /* cart button 42px, icon 29px */
+@media (max-width: 380px) { :root { --pg-np: 10px; --pg-lead-r: 9.5px; } }    /* cart button 40px, icon 29px */
 
 /* Floating look ke liye common values (yahin se sab badal sakte ho) */
 .m-master-box {
@@ -717,7 +717,7 @@ body:has(.m-master-box),
   color: #800000 !important;
   background: #ffffff !important;
   border: 1px solid #e3a6c4 !important;
-  border-radius: 999px !important;
+  border-radius: 7px !important;   /* round kam / ziada karna ho to yahi number badlo (999px = poora pill) */
   box-shadow: 0 3px 4px -2px rgba(80, 20, 40, .24), 0 1px 1px rgba(80, 20, 40, .06) !important;
   text-decoration: none !important;
   cursor: pointer;
@@ -725,7 +725,7 @@ body:has(.m-master-box),
   -webkit-tap-highlight-color: transparent;
 }
 .m-back-pill.m-back-out {
-  margin-left: calc(max(0px, (100vw - 1400px) / 2) + var(--pg-padl)) !important;
+  margin-left: calc(max(0px, (var(--pg-vw, 100vw) - 1400px) / 2) + var(--pg-padl)) !important;
 }
 @media (hover: hover) and (pointer: fine) {
   .m-back-pill:hover {
@@ -813,10 +813,12 @@ body:has(.m-master-box),
     top: calc(56px + env(safe-area-inset-top, 0px));
     align-self: start !important;
     max-height: calc(100vh - 68px - env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - 68px - env(safe-area-inset-top, 0px));
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: none;
-    overscroll-behavior: contain;
+    /* auto: panel ke end par page ka scroll aage chalta rahe, mouse panel par ho tab bhi atakta nahi */
+    overscroll-behavior: auto;
     /* shadows kategi nahi: thori andar ki jagah, bahar barabar wapas */
     padding: 0 6px 12px !important;
     margin-left: -6px !important;
@@ -824,6 +826,42 @@ body:has(.m-master-box),
   }
   .m-page-mode .m-pop-right.m-pop-right::-webkit-scrollbar { display: none; }
 }
+
+/* 10b) HAR DEVICE KE LIYE PAKKA KARNE WALI RULES */
+
+/* iPhone landscape / Android: browser apne se font bara na kare */
+.m-master-box { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* iPhone Safari: input ka font 16px se chhota ho to page khud zoom ho jata hai (qty dabate waqt).
+   Touch screen par qty ka number 16px kar diya, zoom nahi hoga. */
+@media (pointer: coarse) {
+  .m-qty-box input { font-size: 16px !important; }
+}
+
+/* Chhota laptop / iPad landscape (975 - 1180px): dono columns tang na hon */
+@media (min-width: 975px) and (max-width: 1180px) {
+  .m-page-mode .m-pop-layout.m-pop-layout { column-gap: 24px !important; }
+  .m-master-box { --m-arr-gap: 10px; }
+}
+
+/* Bohot badi screen (1800px+): photo / panel ek hi line mein, phailte nahi */
+@media (min-width: 1800px) {
+  .m-page-mode .m-pop-layout.m-pop-layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) !important; }
+}
+
+/* Kam height wali laptop screen (jaise 1366x768 ya browser zoom): sticky panel ka upar ka gap thora kam */
+@media (min-width: 975px) and (max-height: 700px) {
+  .m-page-mode .m-pop-right.m-pop-right {
+    top: calc(52px + env(safe-area-inset-top, 0px));
+    max-height: calc(100vh - 60px - env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - 60px - env(safe-area-inset-top, 0px));
+  }
+  .m-master-box .m-track img { max-height: 72vh !important; }
+}
+
+/* Sticky panel chhupne na paye: koi bhi photo / description ki cheez uske upar na charhe */
+.m-page-mode .m-pop-left { position: relative; z-index: 1; }
+.m-page-mode .m-pop-right { z-index: 2; }
 
 /* LEFT mein aane wala description block (script banati hai) */
 .m-desc-col { width: 100%; box-sizing: border-box; margin-top: 4px; }
@@ -1021,6 +1059,14 @@ body:has(.m-master-box),
   }
   tagBack();
   window.addEventListener('load', tagBack);
+
+  /* Asli screen ki chaudai (scrollbar ke bagair), taake Back button Header ke bilkul neeche aaye */
+  function setVw() {
+    document.documentElement.style.setProperty('--pg-vw', document.documentElement.clientWidth + 'px');
+  }
+  setVw();
+  window.addEventListener('resize', setVw);
+  window.addEventListener('load', setVw);
 
   /* color -> photo number (products.js ke colorImages se aata hai) */
   var colorIndex = {};

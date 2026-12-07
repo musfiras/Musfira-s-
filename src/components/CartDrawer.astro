@@ -26,6 +26,10 @@
      top-right kone se naapa jata hai. Isliye har device par (mobile, iPhone, tab, laptop, PC)
      icon ke kone se touch karta hai, upar chhupta nahi aur door nahi jata.
    - Position badalni ho to script mein DOT_UP (upar) aur DOT_RIGHT (right) ki value badlen.
+
+   [v6 ROUNDNESS]
+   - Drawer, items, photo, buttons ke round corners kam kiye (pehle 26 / 14 / 12px aur gol).
+   - Kam / zyada karna ho to :root ke --c-r-panel, --c-r-box, --c-r-small badlen.
 */
 import HelpLinks from './HelpLinks.astro';
 ---
@@ -62,6 +66,10 @@ import HelpLinks from './HelpLinks.astro';
         --c-bd: #e3a6c4;
         --c-float: 0 4px 6px -3px rgba(80, 20, 40, .30), 0 1px 2px rgba(80, 20, 40, .08);
         --c-float-sm: 0 3px 4px -2px rgba(80, 20, 40, .28), 0 1px 1px rgba(80, 20, 40, .06);
+        /* [ROUNDNESS] corner sizes: sirf yahan se kam/zyada karo */
+        --c-r-panel: 10px;   /* drawer ke bahar ke corners (pehle 26px) */
+        --c-r-box: 8px;      /* cart item, buttons, notice boxes (pehle 12-14px / gol) */
+        --c-r-small: 6px;    /* photo thumbnail (pehle 12px) */
     }
 
     /* ══════════ ICON BADGE: chhota soft circle (script banati hai) ══════════
@@ -118,7 +126,7 @@ import HelpLinks from './HelpLinks.astro';
         background: #fff;
         z-index: 2147483647;
         display: flex; flex-direction: column;
-        border-radius: 26px 0 0 26px;
+        border-radius: var(--c-r-panel) 0 0 var(--c-r-panel);
         overflow: hidden;
         box-shadow: -18px 0 50px rgba(0, 0, 0, 0.22);
         transform: translate3d(105%, 0, 0);
@@ -165,7 +173,7 @@ import HelpLinks from './HelpLinks.astro';
     .m-drawer-close {
         width: 30px; height: 30px; flex-shrink: 0;
         display: flex; align-items: center; justify-content: center;
-        border-radius: 50%;
+        border-radius: var(--c-r-box);
         border: 1px solid rgba(255, 255, 255, 0.35);
         background: rgba(255, 255, 255, 0.08);
         color: #fff; font-size: 21px; line-height: 1; padding: 0;
@@ -200,7 +208,7 @@ import HelpLinks from './HelpLinks.astro';
     .m-cart-item {
         display: flex; align-items: center; gap: 12px;
         margin: 0 0 14px; padding: 12px 12px;
-        border: 1px solid var(--c-bd); border-radius: 14px;
+        border: 1px solid var(--c-bd); border-radius: var(--c-r-box);
         background: #ffffff;
         box-shadow: var(--c-float);
         position: relative;
@@ -213,7 +221,7 @@ import HelpLinks from './HelpLinks.astro';
     /* Color wali photo */
     .m-cart-thumb {
         width: 72px; height: 72px; flex-shrink: 0; box-sizing: border-box;
-        border-radius: 12px; border: 1px solid var(--c-bd); background: #fff;
+        border-radius: var(--c-r-small); border: 1px solid var(--c-bd); background: #fff;
         box-shadow: var(--c-float-sm);
         overflow: hidden; display: flex; align-items: center; justify-content: center;
     }
@@ -251,7 +259,7 @@ import HelpLinks from './HelpLinks.astro';
         position: relative; overflow: hidden;
         width: 100%; min-height: 52px; padding: 15px 20px;
         background: linear-gradient(135deg, #8c2112, #b5381c);
-        color: #fff; border: none; border-radius: 12px;
+        color: #fff; border: none; border-radius: var(--c-r-box);
         font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 13px; letter-spacing: 2px;
         cursor: pointer; touch-action: manipulation;
         box-shadow: 0 10px 20px rgba(150, 45, 15, 0.25);
@@ -708,7 +716,7 @@ function renderCart() {
     const groups = cartOfferGroups(MUSFIRAS_CART.filter(i => i.selected && !i.soldOut));
     let totalDiscount = 0;
     let offerHtml = "";
-    const boxStyle = "text-align:center; margin:10px 0; padding:8px 10px; background:#ffffff; border:1px solid #e3a6c4; box-shadow:0 3px 4px -2px rgba(80,20,40,.28); border-radius:10px; font-size:11.5px; font-weight:600; color:#9c2954; line-height:1.5;";
+    const boxStyle = "text-align:center; margin:10px 0; padding:8px 10px; background:#ffffff; border:1px solid #e3a6c4; box-shadow:0 3px 4px -2px rgba(80,20,40,.28); border-radius:8px; font-size:11.5px; font-weight:600; color:#9c2954; line-height:1.5;";
     groups.forEach(g => {
         totalDiscount += g.discount;
         let lines = "";
@@ -724,7 +732,7 @@ function renderCart() {
     if (html) html += offerHtml;
 
     if (html && _cartNotice) {
-        html = `<div class="m-cart-notice" style="margin:0 0 12px; padding:10px 12px; background:#fff5f9; border:1px solid #e3a6c4; box-shadow:0 3px 4px -2px rgba(80,20,40,.28); border-radius:12px; font-size:11.5px; font-weight:700; color:#800000; line-height:1.5;">&#9888; ${cEsc(_cartNotice)}</div>` + html;
+        html = `<div class="m-cart-notice" style="margin:0 0 12px; padding:10px 12px; background:#fff5f9; border:1px solid #e3a6c4; box-shadow:0 3px 4px -2px rgba(80,20,40,.28); border-radius:8px; font-size:11.5px; font-weight:700; color:#800000; line-height:1.5;">&#9888; ${cEsc(_cartNotice)}</div>` + html;
     }
 
     container.innerHTML = html || "<div class='m-cart-empty'><b>&#9670;</b><span>Your bag is waiting</span><span>Fill it with something you will adore</span></div>";

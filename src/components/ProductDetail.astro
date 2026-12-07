@@ -105,6 +105,8 @@ const SHIP_LINE = `Free UAE delivery · Estimated ${p.deliveryText || '1–3 wor
             ⚠️ Please select color & quantity first!
           </div>
 
+          <!-- Description + uske neeche wale icons: laptop / desktop view par script inhe LEFT column mein photo ke neeche le jati hai.
+               Phone / tablet par ye yahin (right/neeche) rehte hain. -->
           <div class="m-pop-description" set:html={p.descriptionHtml}></div>
         </div>
       </div>
@@ -114,26 +116,40 @@ const SHIP_LINE = `Free UAE delivery · Estimated ${p.deliveryText || '1–3 wor
 
 <style is:global>
 /* =====================================================
-   PRODUCT PAGE UPDATE v27
-   - NAYA v27: Multi color ka "Shades may vary" note ab PINK text mein (nazar aaye)
-   - Photo popup mein arrows chhote + soft, X aur CLOSE dono chhote soft elite,
-           koi bhi screen par kabhi chhupte nahi (display:none kahin nahi, sirf phone landscape mein pill)
+   PRODUCT PAGE UPDATE v28
+   - NAYA v28: Desktop / laptop / mobile "desktop site" (975px+) par left khali nahi:
+           description + neeche ke icons (fast delivery, returns, support) LEFT column mein photo ke neeche,
+           RIGHT column (buying panel) sticky: scroll par color, qty, Buy / Bag hamesha saamne
+   - NAYA v28: Page ka content Header aur Footer ke saath EK LINE mein:
+           wohi 1400px container + wohi side padding (20 / 14 / 10) + HOME / hamburger aur cart ka andar wala hissa.
+           Left edge HOME ke neeche, right edge cart icon ke neeche. Back button bhi usi line par.
+   - v27: Multi color ka "Shades may vary" note PINK text mein
+   - Photo popup mein arrows chhote + soft, X aur CLOSE dono chhote soft elite
    - Photo hover zoom (laptop) + full screen popup (tap/click)
-   - Multi color product par color box ke barabar ek chhota elite note (.m-multi-note)
-   - Photo BARI: arrows ki jagah photo se nahi, page ke kinaron ki khali padding se li hai
-   - Arrow kabhi photo par nahi charhta; grey ubhra hua shadow (phailta nahi)
-   - Photo ki height screen ke 79% tak (bari screen par bhi screen se bahar nahi)
-   - Thumbnail / arrow se photo hamesha poori ek baar mein aati hai (gap/padding zero + snap)
+   - Photo BARI: arrows ki jagah page ke kinaron ki khali padding se li hai
+   - Thumbnail / arrow se photo hamesha poori ek baar mein aati hai
    - Color select karne par us color ki photo slider mein aati hai (script mein)
-   - Note ("Colors & size may vary"): text/layout overrides nahi, sirf border + shadow
    - Note ke neeche chhoti soft delivery line (SHIP_LINE)
-   - Product photo card, poore card aur description box ki border/shadow khatam, pure white
-   - Description ke upar soft divider, product name extra bold, Back button pill, content thora khula
-   - "You save" ki jaga pehle se reserve
-   - Description box ubhra hua, icons wale boxes thore bare
    - Pure white page, tight shadows
    - Desktop switch 975px par
    ===================================================== */
+
+/* ---------- Header / Footer wali alignment values (teeno jagah same) ----------
+   --pg-np     : nav-container ki side padding
+   --pg-lead-l : HOME pill / hamburger ka andar wala hissa
+   --pg-lead-r : cart wrapper ka khali hissa
+   Header ke breakpoints (950 / 767 / 600 / 380) yahan bhi wahi hain. */
+:root {
+  --pg-np: 20px;
+  --pg-lead-l: 13px;
+  --pg-lead-r: 15px;
+  --pg-padl: calc(max(var(--pg-np), env(safe-area-inset-left, 0px)) + var(--pg-lead-l));
+  --pg-padr: calc(max(var(--pg-np), env(safe-area-inset-right, 0px)) + var(--pg-lead-r));
+}
+@media (max-width: 950px) { :root { --pg-lead-l: 10px; } }
+@media (max-width: 767px) { :root { --pg-lead-r: 14.5px; } }
+@media (max-width: 600px) { :root { --pg-np: 14px; } }
+@media (max-width: 380px) { :root { --pg-np: 10px; } }
 
 /* Floating look ke liye common values (yahin se sab badal sakte ho) */
 .m-master-box {
@@ -163,16 +179,15 @@ body:has(.m-master-box),
          --m-arr-gap  : arrow aur photo ke beech ki doori
          --m-arr-edge : arrow aur kinare ke beech ki jagah
          --m-gut      : har taraf ki poori jagah arrow ko chahiye
-         --m-pad      : page ki apni kinare wali khali jagah (.m-pop-box ki padding jaisi)
-         --m-ext      : itni jagah photo ke card ko kinaron mein (padding mein) phailne di jati hai,
-                        isi se photo chhoti nahi hoti. Photo sirf (gut - ext) kam hoti hai. */
+         --m-ext-l/r  : itni jagah photo ka card kinaron ki padding mein phailta hai,
+                        isi se photo chhoti nahi hoti. Padding ab Header ke barabar (--pg-padl / --pg-padr) hai. */
 .m-master-box {
   --m-arr-size: 26px;
   --m-arr-gap: 14px;
   --m-arr-edge: 4px;
   --m-gut: calc(var(--m-arr-size) + var(--m-arr-gap) + var(--m-arr-edge));
-  --m-pad: clamp(14px, 3.6vw, 44px);
-  --m-ext: calc(var(--m-pad) - 2px);
+  --m-ext-l: calc(var(--pg-padl) - 2px);
+  --m-ext-r: calc(var(--pg-padr) - 2px);
 }
 @media (max-width: 480px) {
   .m-master-box {
@@ -182,7 +197,7 @@ body:has(.m-master-box),
   }
 }
 @media (min-width: 975px) {
-  .m-master-box { --m-ext: 22px; }
+  .m-master-box { --m-ext-l: 22px; --m-ext-r: 22px; }
 }
 
 /* 0b) PRODUCT PHOTO CARD: charon taraf ki pink line / shadow khatam.
@@ -201,8 +216,8 @@ body:has(.m-master-box),
   /* dono taraf arrows ke liye jagah; card kinaron mein phailta hai, isliye photo bari rehti hai */
   padding-left: var(--m-gut) !important;
   padding-right: var(--m-gut) !important;
-  margin-left: calc(-1 * var(--m-ext)) !important;
-  margin-right: calc(-1 * var(--m-ext)) !important;
+  margin-left: calc(-1 * var(--m-ext-l)) !important;
+  margin-right: calc(-1 * var(--m-ext-r)) !important;
 }
 /* arrows na hon (sirf 1 photo) to gutter ki zaroorat nahi */
 .m-master-box .m-slider-container:not(:has(.m-img-arrow)) {
@@ -688,7 +703,9 @@ body:has(.m-master-box),
 }
 
 /* 9b) BACK BUTTON: chhota elite pill, pink hover, thora header se niche.
-       (class "m-back-pill" script khud us "Back" button par laga deti hai) */
+       (class "m-back-pill" script khud us "Back" button par laga deti hai)
+       Agar Back button page wrap ke bahar ho to script "m-back-out" bhi lagati hai,
+       tab usi Header wali line (container + padding) par aa jata hai. */
 .m-back-pill {
   display: inline-flex !important; align-items: center; gap: 5px;
   box-sizing: border-box;
@@ -707,6 +724,9 @@ body:has(.m-master-box),
   transition: background .25s ease, color .25s ease, border-color .25s ease, transform .25s ease;
   -webkit-tap-highlight-color: transparent;
 }
+.m-back-pill.m-back-out {
+  margin-left: calc(max(0px, (100vw - 1400px) / 2) + var(--pg-padl)) !important;
+}
 @media (hover: hover) and (pointer: fine) {
   .m-back-pill:hover {
     background: #e6007e !important; color: #ffffff !important; border-color: #e6007e !important;
@@ -716,16 +736,16 @@ body:has(.m-master-box),
 .m-back-pill:active { background: #e6007e !important; color: #ffffff !important; border-color: #e6007e !important; }
 .m-back-pill * { color: inherit !important; }
 
-/* 9c) CONTENT KHULA: left-right ki khali jagah kam.
-       Gutter (kinare ki jagah) SIRF ek jagah (.m-pop-box) se aati hai, baqi sab andar ke
-       padding / max-width zero kiye hain, taake jagah do-teen baar na kate.
-       Kuch cut nahi hota: sab 100% width ke andar hi rehta hai. */
+/* 9c) CONTENT HEADER / FOOTER KI LINE PAR:
+       Kinare ki jagah SIRF ek jagah (.m-product-page-wrap) se aati hai, aur wo bilkul Header wali hai
+       (max-width 1400 + --pg-padl / --pg-padr). Baqi sab andar ke padding / max-width zero hain,
+       taake jagah do-teen baar na kate. Kuch cut nahi hota. Back button bhi isi wrap ke andar isi line par. */
 .m-product-page-wrap {
   width: 100%;
   max-width: min(1400px, 100%) !important;
   margin-left: auto !important; margin-right: auto !important;
-  padding-left: 0 !important; padding-right: 0 !important;
-  box-sizing: border-box;
+  padding-left: var(--pg-padl) !important; padding-right: var(--pg-padr) !important;
+  box-sizing: border-box !important;
 }
 .m-page-mode .m-master-box,
 .m-page-mode .m-pop-overlay,
@@ -741,8 +761,8 @@ body:has(.m-master-box),
   max-width: 100% !important;
   margin-left: 0 !important; margin-right: 0 !important;
   box-sizing: border-box !important;
-  padding-left: clamp(14px, 3.6vw, 44px) !important;
-  padding-right: clamp(14px, 3.6vw, 44px) !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 .m-page-mode .m-pop-left,
 .m-page-mode .m-pop-right {
@@ -753,7 +773,7 @@ body:has(.m-master-box),
 }
 
 /* Phone / tablet: page ke upar wale container ki apni padding bhi bypass,
-   taake screen ke kinaron tak sahi gutter mile */
+   taake screen ke kinaron se Header wali jagah barabar mile */
 @media (max-width: 974px) {
   .m-product-page-wrap {
     width: 100vw !important;
@@ -763,7 +783,9 @@ body:has(.m-master-box),
   }
 }
 
-/* 10) LAPTOP / PC / MOBILE KA "DESKTOP SITE" MODE (975px se upar): 2 columns, poori width use */
+/* 10) LAPTOP / PC / MOBILE KA "DESKTOP SITE" MODE (975px se upar): 2 columns, poori width use
+       LEFT  = photo + thumbnails + description + neeche ke icons (script description ko yahan laati hai)
+       RIGHT = buying panel, STICKY (scroll par saath rehta hai) */
 @media (min-width: 975px) {
   .m-page-mode .m-pop-layout.m-pop-layout {
     display: grid !important;
@@ -783,7 +805,29 @@ body:has(.m-master-box),
     margin-right: 0 !important;
     box-sizing: border-box;
   }
+
+  /* RIGHT PANEL STICKY: header ke neeche chipak jata hai.
+     Panel screen se lamba ho to apne andar scroll hota hai (scrollbar chhupa), kuch kabhi cut nahi hota. */
+  .m-page-mode .m-pop-right.m-pop-right {
+    position: sticky !important;
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    align-self: start !important;
+    max-height: calc(100vh - 68px - env(safe-area-inset-top, 0px));
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+    /* shadows kategi nahi: thori andar ki jagah, bahar barabar wapas */
+    padding: 0 6px 12px !important;
+    margin-left: -6px !important;
+    margin-right: -6px !important;
+  }
+  .m-page-mode .m-pop-right.m-pop-right::-webkit-scrollbar { display: none; }
 }
+
+/* LEFT mein aane wala description block (script banati hai) */
+.m-desc-col { width: 100%; box-sizing: border-box; margin-top: 4px; }
+.m-desc-col .m-pop-description { margin-top: 14px !important; }
 
 /* =====================================================
    11) PHOTO ZOOM (hover) + FULL SCREEN POPUP
@@ -968,7 +1012,12 @@ body:has(.m-master-box),
       /* sabse andar wala (jis ke andar koi aur match na ho) */
       pick = rest.filter(function (el) { return !rest.some(function (o) { return o !== el && el.contains(o); }); })[0];
     }
-    if (pick) pick.classList.add('m-back-pill');
+    if (pick) {
+      pick.classList.add('m-back-pill');
+      /* Back button page wrap ke bahar ho to usay bhi Header wali line par lao */
+      var wrapEl = document.querySelector('.m-product-page-wrap');
+      if (wrapEl && !wrapEl.contains(pick)) pick.classList.add('m-back-out');
+    }
   }
   tagBack();
   window.addEventListener('load', tagBack);
@@ -1256,6 +1305,49 @@ body:has(.m-master-box),
   cfg.addEventListener('change', queue);
   window.addEventListener('load', function () { queue(); placeOffer(); fixBill(); placeAddBtn(); setTimeout(function () { queue(); placeOffer(); fixBill(); placeAddBtn(); }, 500); });
   queue();
+})();
+</script>
+
+<script is:inline>
+/* =====================================================
+   DESKTOP LAYOUT BALANCE (975px+)
+   Description aur uske neeche wale saare elements (icons waghera) LEFT column mein,
+   photo + thumbnails ke neeche chale jate hain. Right column sirf buying panel rehta hai (sticky).
+   Chhoti screen (phone / tablet) par sab wapas apni purani jagah (right column ke neeche) aa jata hai.
+   Resize / rotate / desktop-site toggle par khud adjust hota hai.
+   ===================================================== */
+(function () {
+  var root = document.querySelector('.m-product-page-wrap .m-master-box') || document.querySelector('.m-master-box');
+  if (!root) return;
+  var left = root.querySelector('.m-pop-left');
+  var right = root.querySelector('.m-pop-right');
+  var desc = root.querySelector('.m-pop-description');
+  if (!left || !right || !desc || !window.matchMedia) return;
+
+  var mq = window.matchMedia('(min-width: 975px)');
+  var col = document.createElement('div');
+  col.className = 'm-desc-col';
+
+  function place() {
+    if (mq.matches) {
+      if (col.parentNode !== left) left.appendChild(col);
+      /* description aur uske baad ke saare siblings (icons waghera) left mein le aao */
+      if (desc.parentNode === right) {
+        var nodes = [], el = desc;
+        while (el) { nodes.push(el); el = el.nextElementSibling; }
+        nodes.forEach(function (n) { col.appendChild(n); });
+      }
+    } else if (col.parentNode) {
+      while (col.firstChild) right.appendChild(col.firstChild);
+      col.parentNode.removeChild(col);
+    }
+  }
+
+  place();
+  if (mq.addEventListener) mq.addEventListener('change', place);
+  else if (mq.addListener) mq.addListener(place);
+  window.addEventListener('load', place);
+  window.addEventListener('resize', place);
 })();
 </script>
 

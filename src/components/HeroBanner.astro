@@ -635,6 +635,41 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     margin: 0 !important;
     padding: 0 !important;
   }
+  /* [FIX v3b] Text block ke upar / neeche koi bhi line, border ya extra jagah na aaye (site ke global style se) */
+  .mfs-hero-wrap .mfs-copy,
+  .mfs-hero-wrap .mfs-subrow,
+  .mfs-hero-wrap .mfs-icons,
+  .mfs-hero-wrap .mfs-promo-inner,
+  .mfs-hero-wrap .mfs-shop-inner {
+    border: 0 !important;
+    box-shadow: none !important;
+    background-image: none;
+  }
+  .mfs-hero-wrap .mfs-copy::before,
+  .mfs-hero-wrap .mfs-copy::after,
+  .mfs-hero-wrap .mfs-subrow::before,
+  .mfs-hero-wrap .mfs-subrow::after,
+  .mfs-hero-wrap .mfs-icons::before,
+  .mfs-hero-wrap .mfs-icons::after,
+  .mfs-hero-wrap .mfs-t1::before,
+  .mfs-hero-wrap .mfs-t1::after,
+  .mfs-hero-wrap .mfs-t2::before,
+  .mfs-hero-wrap .mfs-t2::after,
+  .mfs-hero-wrap .mfs-sub::before,
+  .mfs-hero-wrap .mfs-sub::after {
+    content: none !important;
+    display: none !important;
+  }
+  .mfs-hero-wrap .mfs-copy {
+    align-self: center;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .mfs-hero-wrap .mfs-promo-inner,
+  .mfs-hero-wrap .mfs-shop-inner {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
   .mfs-t1 {
     color: #ffffff;
   }

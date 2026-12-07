@@ -3855,5 +3855,465 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
 })();
 </script>
 
+<!-- =====================================================================
+  MUSFIRA DESK v9 ADD-ON  (Worker v8 ke saath)
+  Kahan paste karna hai: dashboard ke bilkul END mein, Tracking Blocks wale
+  aakhri </script> ke BAAD aur </body> se pehle.
+  ===================================================================== -->
+<script is:inline>
+(function(){
+  if(window.__v9Addon) return; window.__v9Addon=true;
+  const $=id=>document.getElementById(id);
+
+  const TRACK_PAGE='https://www.musfiras.com/track/';   // dispatch WhatsApp mein yehi link jayega
+  const POLL_MS=60000;        // auto refresh: har 60 second (sirf halka readVersion)
+  const DAY_LIMIT=20000;      // is device par roz ki requests ki hadd: phir auto refresh ruk jata hai
+  const OVERDUE_H=24, DUP_H=24;
+  const REQ_KEY='musfirasReq_v9', AUTO_KEY='musfirasAuto_v9', ONE_KEY='musfirasOneClick_v9', OLD_ZM='musfirasZambeel_v1';
+
+  /* ---------------- CSS ---------------- */
+  const st=document.createElement('style');
+  st.textContent=`
+#mDash .m-nav-btns{flex-wrap:wrap;justify-content:flex-end}
+#mDash .v9-nb{background:#f1f5f9;color:#334155;border:1px solid var(--border-color);padding:9px 13px;border-radius:30px;font-weight:700;cursor:pointer;font-size:11.5px;white-space:nowrap}
+#mDash .v9-nb:hover{background:#0f172a;color:#fff;border-color:#0f172a}
+#mDash .v9-nb.on{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+#mDash .v9-nb.off{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+#mDash .v9-b{background:#fff;color:#334155;border:1px solid #cbd5e1;padding:8px 12px;border-radius:20px;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap}
+#mDash .v9-b:hover:not(:disabled){background:#0f172a;color:#fff;border-color:#0f172a}
+#mDash .v9-b:disabled{opacity:.4;cursor:not-allowed}
+#mDash .v9-b.wa{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
+#mDash .v9-b.zm{background:#faf5ff;color:#7c3aed;border-color:#ddd6fe}
+#mDash .v9-b.cx{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+#mDash .bulk-btns{flex-wrap:wrap;justify-content:flex-end}
+#mDash .flg{display:inline-block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;padding:2px 8px;border-radius:5px;font-size:10px;font-weight:800;cursor:help}
+#mDash .flg.late{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+#mDash .order-card.oc-flagged{box-shadow:0 0 0 2px rgba(220,38,38,.28),0 10px 28px rgba(15,23,42,.08)}
+`;
+  document.head.appendChild(st);
+
+  /* ---------------- Request counter + network error ---------------- */
+  const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+  let reqDay=todayKey(), reqN=0;
+  try{ const o=JSON.parse(localStorage.getItem(REQ_KEY)||'{}'); if(o.d===reqDay) reqN=o.n||0; }catch(e){}
+  let autoOn=true; try{ autoOn=localStorage.getItem(AUTO_KEY)!=='0'; }catch(e){}
+  let oneClick=true; try{ oneClick=localStorage.getItem(ONE_KEY)!=='0'; }catch(e){}
+
+  function reqBump(){
+    const t=todayKey(); if(t!==reqDay){ reqDay=t; reqN=0; }
+    reqN++;
+    try{ localStorage.setItem(REQ_KEY,JSON.stringify({d:reqDay,n:reqN})); }catch(e){}
+    paintNav();
+  }
+  let lastErrAt=0;
+  const _api=api;
+  api=function(p){
+    // Tracking Blocks panel band ho to uski poll request bhejte hi nahi (free limit bachti hai)
+    if(p&&p.action==='trackBlocks'){ const bb0=$('blkBody'); if(bb0&&bb0.style.display==='none') return new Promise(()=>{}); }
+    reqBump();
+    return _api(p).catch(e=>{
+      const n=Date.now();
+      if(n-lastErrAt>60000){ lastErrAt=n; showEliteAlert('Server se jawab nahi aaya. Internet check karein. Agar Cloudflare ki roz ki free limit khatam ho gayi ho to wo subah 5 baje (Pakistan) khud reset hoti hai.'); }
+      throw e;
+    });
+  };
+
+  /* ---------------- Nav buttons ---------------- */
+  const navBtns=document.querySelector('#mDash .m-nav-btns');
+  function nb(id,txt,fn){ const b=document.createElement('button'); b.type='button'; b.id=id; b.className='v9-nb'; b.textContent=txt; b.onclick=fn; return b; }
+  const bAuto=nb('v9Auto','',function(){ autoOn=!autoOn; try{localStorage.setItem(AUTO_KEY,autoOn?'1':'0');}catch(e){} paintNav(); if(autoOn) poll(); });
+  const bOne=nb('v9One','',function(){ oneClick=!oneClick; try{localStorage.setItem(ONE_KEY,oneClick?'1':'0');}catch(e){} paintNav(); });
+  const bAlert=nb('v9Alert','🔔 Alerts',function(){
+    if(!('Notification' in window)){ showEliteAlert('Is browser mein notification nahi hota. Aawaz phir bhi aayegi.'); beep(); return; }
+    Notification.requestPermission().then(p=>{ showEliteAlert(p==='granted'?'Notification on ho gaye ✅':'Notification block hain (browser settings se allow karein).'); paintNav(); });
+    beep();
+  });
+  const bRep=nb('v9Rep','📋 Aaj ki report',function(){ copyReport(); });
+  if(navBtns){ [bAuto,bOne,bAlert,bRep].forEach(b=>navBtns.insertBefore(b,navBtns.firstChild)); }
+  function paintNav(){
+    if(!bAuto) return;
+    const lim=reqN>=DAY_LIMIT;
+    bAuto.textContent=(lim?'⛔ Auto band (limit)':(autoOn?'🟢 Auto 60s':'⏸ Auto band'))+' · '+reqN+' req';
+    bAuto.className='v9-nb '+((autoOn&&!lim)?'on':'off');
+    bOne.textContent='⚡ 1-click WA: '+(oneClick?'ON':'OFF');
+    bOne.className='v9-nb '+(oneClick?'on':'off');
+    const perm=('Notification' in window)?Notification.permission:'denied';
+    bAlert.className='v9-nb '+(perm==='granted'?'on':'');
+  }
+  paintNav();
+
+  /* ---------------- Aawaz + naye order ka alert ---------------- */
+  function beep(){
+    try{
+      const A=window.AudioContext||window.webkitAudioContext; if(!A) return;
+      const c=new A(), o=c.createOscillator(), g=c.createGain();
+      o.connect(g); g.connect(c.destination); o.frequency.value=880;
+      g.gain.setValueAtTime(.15,c.currentTime); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);
+      o.start(); o.stop(c.currentTime+.6); setTimeout(()=>{ try{c.close();}catch(e){} },900);
+    }catch(e){}
+  }
+  let known=null;
+  function checkNew(rows){
+    const ids=new Set(rows.map(r=>r['order id']));
+    if(known===null){ if(rows.length) known=ids; return; }
+    const fresh=rows.filter(r=>!known.has(r['order id']));
+    known=ids;
+    if(!fresh.length) return;
+    beep();
+    showEliteAlert('🔔 '+fresh.length+' naya order aaya');
+    try{
+      if('Notification' in window && Notification.permission==='granted'){
+        const r=fresh[0];
+        new Notification('Naya order · Musfira\'s',{body:String(r['customer: name']||'')+' · '+String(r.city||'')+(fresh.length>1?' (+'+(fresh.length-1)+' aur)':'')});
+      }
+    }catch(e){}
+  }
+
+  /* ---------------- Auto refresh (sirf halka readVersion) ---------------- */
+  let lastVer=null, polling=false;
+  const _rd=refreshDash;
+  refreshDash=function(silent){
+    if(!ADMIN_KEY){ _rd(silent); return; }
+    api({action:'readVersion'}).then(r=>{ if(r&&r.status==='success') lastVer=r.ver; }).catch(()=>{}).then(()=>_rd(silent));
+  };
+  function canPoll(){
+    return autoOn && reqN<DAY_LIMIT && ADMIN_KEY && !document.hidden && $('secureArea') && $('secureArea').style.display!=='none';
+  }
+  function poll(){
+    if(polling||!canPoll()) return;
+    polling=true;
+    api({action:'readVersion'}).then(r=>{
+      if(isDenied(r)){ handleDenied(); return; }
+      if(r&&r.status==='success'&&r.ver!==lastVer){ lastVer=r.ver; _rd(true); }
+    }).catch(()=>{}).then(()=>{ polling=false; });
+  }
+  setInterval(poll,POLL_MS);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) poll(); });
+
+  // sirf rows dobara laata hai (WhatsApp se pehle taake isi order ka sahi data ho)
+  function freshRows(){
+    return api({action:'readRows'}).then(d=>{
+      if(isDenied(d)){ handleDenied(); throw new Error('denied'); }
+      if(Array.isArray(d)){ allOrders=d; renderTable(d); try{renderStock();}catch(e){} }
+    });
+  }
+
+  /* ---------------- Order ki auto jaanch (red flags) ---------------- */
+  const isPending=r=>String(r['status']||'Pending').toLowerCase().includes('pending');
+  const isCancelled=r=>String(r['status']||'').toLowerCase().includes('cancel');
+  const ageH=r=>{ const d=parseDate(r['date & time']); return d?(Date.now()-d.getTime())/3600000:0; };
+  const isOverdue=r=>isPending(r)&&ageH(r)>=OVERDUE_H;
+  let idx={}, idxFor=null;
+  function ensureIdx(){
+    if(idxFor===allOrders) return;
+    idx={};
+    allOrders.forEach(r=>{ const p=toWaNumber(r['phone: #']); (idx[p]=idx[p]||[]).push(r); });
+    idxFor=allOrders;
+  }
+  function flagsOf(row){
+    const out=[];
+    if(!isPending(row)) return out;
+    ensureIdx();
+    const p=toWaNumber(row['phone: #']);
+    if(!/^971\d{9}$/.test(p)) out.push({t:'📵 Phone galat',tip:'UAE number 971 + 9 digits hona chahiye. Mila: '+p});
+    const addr=String(row.address||'').trim(), city=String(row.city||'').trim();
+    if(addr.length<12||!city) out.push({t:'📍 Address adhoora',tip:'Address bahut chhota hai ya city khali hai.'});
+    const same=(idx[p]||[]).filter(r=>r!==row), d0=parseDate(row['date & time']);
+    const dup=same.filter(r=>{ if(isCancelled(r)) return false; const d=parseDate(r['date & time']); return d&&d0&&Math.abs(d-d0)<DUP_H*3600000; });
+    if(dup.length) out.push({t:'🔁 Duplicate? ('+dup.length+')',tip:'Isi phone ke aur order (24 ghante ke andar): '+dup.map(orderIdOf).join(', ')});
+    const cx=same.filter(isCancelled);
+    if(cx.length) out.push({t:'⛔ Pehle '+cx.length+' cancel',tip:'Is phone ke pehle order cancel ho chuke hain: '+cx.map(orderIdOf).join(', ')});
+    const h=ageH(row);
+    if(h>=OVERDUE_H) out.push({late:1,t:'⏰ Overdue '+Math.floor(h)+'h',tip:'24 ghante se Pending hai.'});
+    return out;
+  }
+  const hasFlag=r=>flagsOf(r).some(f=>!f.late);
+  const zmPending=r=>isPending(r)&&!zmDone(r);
+
+  const _mf=matchesFilter;
+  matchesFilter=function(row,f){
+    if(f==='flag') return hasFlag(row);
+    if(f==='overdue') return isOverdue(row);
+    if(f==='zmp') return zmPending(row);
+    return _mf(row,f);
+  };
+  const chipsBox=document.querySelector('#mDash .filter-chips');
+  const CUSTOM={flag:['🚩 Flagged','f-cancelled'],overdue:['⏰ Overdue','f-pending'],zmp:['🛒 ZM Pending','f-all']};
+  if(chipsBox){
+    Object.keys(CUSTOM).forEach(k=>{
+      const b=document.createElement('button');
+      b.id='v9f-'+k; b.className='f-chip '+CUSTOM[k][1];
+      b.innerHTML=CUSTOM[k][0]+' <span class="f-count" id="v9c-'+k+'">0</span>';
+      b.onclick=()=>setFilter(k);
+      chipsBox.appendChild(b);
+    });
+  }
+  function paintFilters(){
+    const rows=allOrders||[];
+    const c={flag:rows.filter(hasFlag).length,overdue:rows.filter(isOverdue).length,zmp:rows.filter(zmPending).length};
+    Object.keys(CUSTOM).forEach(k=>{
+      const n=$('v9c-'+k), b=$('v9f-'+k); if(!n||!b) return;
+      n.textContent=c[k]; b.classList.toggle('active',currentFilter===k);
+    });
+    if(CUSTOM[currentFilter]){
+      const fi=$('filterInfo'); if(fi) fi.innerText='Filter: '+CUSTOM[currentFilter][0]+' — '+shownRowNums.length+' order(s) (total '+rows.length+')';
+    }
+  }
+  function decorateFlags(){
+    document.querySelectorAll('#ordersBody .order-card').forEach((card,i)=>{
+      const row=allOrders.find(x=>x.rowNumber===shownRowNums[i]);
+      const left=card.querySelector('.oc-head-left');
+      if(!row||!left||card.querySelector('.flg')) return;
+      const fl=flagsOf(row);
+      if(!fl.length) return;
+      if(fl.some(f=>!f.late)) card.classList.add('oc-flagged');
+      fl.forEach(f=>{ const s=document.createElement('span'); s.className='flg'+(f.late?' late':''); s.textContent=f.t; s.title=f.tip||''; left.appendChild(s); });
+    });
+  }
+
+  /* ---------------- ZM state: ab server par (phone / laptop par same) ---------------- */
+  zmDone=function(row){ return !!String((row&&row['zm done'])||'').trim(); };
+
+  function setZmRows(rows,on){
+    const list=rows.filter(r=>orderIdOf(r));
+    if(!list.length) return Promise.resolve(false);
+    const chunks=[]; for(let i=0;i<list.length;i+=60) chunks.push(list.slice(i,i+60));
+    let ok=true;
+    return chunks.reduce((p,ch)=>p.then(()=>{
+      if(!ok) return;
+      return api({action:'setZm',orderIds:ch.map(orderIdOf),value:on}).then(res=>{
+        if(isDenied(res)){ handleDenied(); ok=false; return; }
+        if(res&&res.status==='success'){ ch.forEach(r=>{ r['zm done']=on?(res.at||sheetTimeNow()):''; }); }
+        else ok=false;
+      });
+    }),Promise.resolve()).then(()=>ok).catch(()=>false);
+  }
+
+  openZm=function(rowNum){
+    const row=allOrders.find(x=>x.rowNumber===rowNum);
+    if(!row){ showEliteAlert('Order nahi mila. Refresh karke dobara try karein.'); return; }
+    zmRow=rowNum;
+    const id=orderIdOf(row);
+    $('zmInfo').innerText=(id?('Order #'+id+' — '):'')+String(row['customer: name']||'');
+    const t=String(row['zm done']||'').trim();
+    const line=$('zmStateLine');
+    if(t){ line.className='zm-state is-done'; line.innerText='✔ ZM Done · '+t+' (sab devices par nazar aata hai)'; }
+    else { line.className='zm-state'; line.innerText='⏳ ZM Pending — abhi Zambeel par nahi gaya'; }
+    $('zmUndoBtn').style.display=t?'block':'none';
+    $('zmPopupBg').style.display='flex';
+  };
+  function zmSaveOne(row,on,okMsg){
+    if(!orderIdOf(row)){ showEliteAlert('Is order ka OrderID nahi, ZM state save nahi ho sakti.'); return; }
+    showLoader(true);
+    setZmRows([row],on).then(ok=>{
+      showLoader(false);
+      if(ok){ closeZm(); renderTable(allOrders); showEliteAlert(okMsg); }
+      else showEliteAlert('ZM save nahi hua. Dobara try karein.');
+    });
+  }
+  zmMarkDone=function(){ const row=zmCurrentRow(); if(row) zmSaveOne(row,true,'ZM Done ✅ (manual mark)'); };
+  zmMarkPending=function(){ const row=zmCurrentRow(); if(row) zmSaveOne(row,false,'ZM wapas Pending kar diya.'); };
+
+  function downloadCsv(csv,name){
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a'); a.href=url; a.download=name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }
+  const stamp=()=>{ const d=new Date(),z=n=>String(n).padStart(2,'0'); return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate()); };
+  zmDownload=function(){
+    const row=zmCurrentRow(); if(!row) return;
+    let csv; try{ csv=zmBuildCsv(row); }catch(e){ showEliteAlert('CSV nahi ban saki. Refresh karke dobara try karein.'); return; }
+    downloadCsv(csv,('Zambeel_'+(orderIdOf(row)||'order')+'_'+stamp()).replace(/[^A-Za-z0-9_\-]/g,'-')+'.csv');
+    zmSaveOne(row,true,'CSV download ho gayi ⬇️ — ZM Done ✅');
+  };
+
+  // purane browser ki ZM state ek baar server par bhej do
+  let migrated=false;
+  function migrateZm(){
+    migrated=true;
+    let s={}; try{ s=JSON.parse(localStorage.getItem(OLD_ZM)||'{}')||{}; }catch(e){ return; }
+    const keys=Object.keys(s);
+    if(!keys.length) return;
+    const rows=allOrders.filter(r=>{ const id=orderIdOf(r); return id&&s[id]&&!zmDone(r); });
+    if(!rows.length){ try{localStorage.removeItem(OLD_ZM);}catch(e){} return; }
+    setZmRows(rows,true).then(ok=>{
+      if(ok){ try{localStorage.removeItem(OLD_ZM);}catch(e){} showEliteAlert(rows.length+' purane ZM Done server par save ho gaye ✅'); renderTable(allOrders); }
+    });
+  }
+
+  /* ---------------- Dispatch / WhatsApp: hamesha usi card ka data ---------------- */
+  const waType=r=>{ const l=String(r.status||'Pending').toLowerCase(); return l.includes('dispatch')?'dispatched':l.includes('deliver')?'delivered':l.includes('cancel')?'cancelled':'pending'; };
+
+  function openDispatchPopup(r){
+    pendingDispatchRow={
+      name:String(r['customer: name']||''), phone:String(r['phone: #']||''), orderId:orderIdOf(r),
+      details:String(r['product details']||''), address:String(r.address||''), city:String(r.city||''), rowNum:r.rowNumber
+    };
+    ['courierNameInput','trackingIdInput','trackingLinkInput'].forEach(id=>$(id).classList.remove('input-error'));
+    $('courierNameInput').value=r['track courier']||'';
+    $('trackingIdInput').value=r['track id']||'';
+    $('trackingLinkInput').value=TRACK_PAGE;     // courier ka link nahi, store ka track page
+    const lbl=document.querySelector('label[for="trackingLinkInput"]');
+    if(lbl) lbl.innerHTML='Tracking Page Link (Musfira\'s store) <span class="req">*</span>';
+    const p=document.querySelector('#trackingPopupBg p');
+    if(p) p.textContent='Order #'+(pendingDispatchRow.orderId||'—')+' — '+pendingDispatchRow.name+'. '+
+      (r['track id']?'Courier aur Tracking ID is order ki saved tracking se aaye hain.':'Is order ki courier tracking abhi save nahi hui: neeche likhein (ya pehle "Add Courier Tracking" karein).')+
+      ' Link store ka track page hai.';
+    $('trackingPopupBg').style.display='flex';
+  }
+  function openWAFor(rn,forcedLow){
+    const row=allOrders.find(r=>r.rowNumber===rn);
+    if(!row){ showEliteAlert('Order nahi mila. Refresh karein.'); return; }
+    const low=forcedLow||String(row.status||'Pending').trim().toLowerCase();
+    if(low.includes('dispatch')){
+      showLoader(true);
+      freshRows().catch(()=>{}).then(()=>{
+        showLoader(false);
+        const r=allOrders.find(x=>x.rowNumber===rn)||row;
+        openDispatchPopup(r);
+      });
+      return;
+    }
+    sendStatusWA(low,String(row['customer: name']||''),String(row['phone: #']||''),orderIdOf(row),String(row['product details']||''),
+      String(row.address||''),String(row.city||''),'','','',rn);
+  }
+  handleWAClick=function(statusLow,name,phone,orderId,details,address,city,rowNum){
+    const rn=parseInt(rowNum,10);
+    if(isNaN(rn)){ showEliteAlert('Order nahi mila. Refresh karein.'); return; }
+    openWAFor(rn);
+  };
+
+  // Ek click, do kaam: Dispatch / Deliver dabate hi status badle + WhatsApp khule
+  doUpdateStatus=function(rowNum,status,orderId,phone){
+    showLoader(true);
+    api({action:'updateStatus',row:rowNum,status:status,orderId:orderId||''}).then(res=>{
+      if(isDenied(res)){ handleDenied(); return; }
+      if(res&&res.status==='success'){
+        const row=allOrders.find(r=>r.rowNumber===rowNum);
+        if(row) row.status=status;
+        showLoader(false);
+        renderTable(allOrders);
+        if(oneClick&&row&&status==='Dispatched'){ openWAFor(rowNum,'dispatched'); return; }
+        if(oneClick&&row&&status==='Delivered'){ openWAFor(rowNum,'delivered'); }
+        refreshDash(true);
+      } else { showEliteAlert('Update error. Please try again.'); showLoader(false); }
+    }).catch(()=>{ showLoader(false); });
+  };
+
+  /* ---------------- Bulk actions ---------------- */
+  const selRows=()=>Array.from(selectedRows).map(rn=>allOrders.find(r=>r.rowNumber===rn)).filter(Boolean).sort((a,b)=>a.rowNumber-b.rowNumber);
+  function waQueue(){
+    const rows=selectedRows.size?selRows():shownRowNums.map(rn=>allOrders.find(r=>r.rowNumber===rn)).filter(Boolean);
+    return rows.filter(r=>!String(r['wa '+waType(r)]||'').trim());
+  }
+  function bulkSetStatus(status){
+    const rows=selRows(), ids=rows.map(orderIdOf).filter(Boolean);
+    if(!ids.length){ showEliteAlert('Pehle kam az kam ek order tick karein.'); return; }
+    if(!confirm(ids.length+' order(s) ka status "'+status+'" kar dein?'+(status==='Cancelled'?'\n\n(Stock: in orders ki qty stock mein wapas aa jayegi.)':''))) return;
+    showLoader(true);
+    const chunks=[]; for(let i=0;i<ids.length;i+=60) chunks.push(ids.slice(i,i+60));
+    let changed=0, denied=false, fail=false;
+    chunks.reduce((p,ch)=>p.then(()=>{
+      if(denied||fail) return;
+      return api({action:'bulkStatus',status:status,orderIds:ch}).then(res=>{
+        if(isDenied(res)){ denied=true; return; }
+        if(res&&res.status==='success') changed+=res.changed||0; else fail=true;
+      });
+    }),Promise.resolve()).catch(()=>{ fail=true; }).then(()=>{
+      showLoader(false);
+      if(denied){ handleDenied(); return; }
+      showEliteAlert(fail?'Kuch orders update nahi hue. Refresh karke check karein.':(changed+' order(s) → '+status+' ✅'+((status==='Dispatched'||status==='Delivered')?'  Ab "Next WA" dabate jayein.':'')));
+      refreshDash(true);
+    });
+  }
+  function bulkZm(){
+    const rows=selRows();
+    if(!rows.length){ showEliteAlert('Pehle kam az kam ek order tick karein.'); return; }
+    const already=rows.filter(zmDone).length;
+    if(!confirm(rows.length+' orders ki EK hi CSV download hogi aur sab "ZM Done" mark honge.'+(already?'\n('+already+' pehle se ZM Done hain.)':'')+'\n\nTheek hai?')) return;
+    let csv;
+    try{
+      const parts=rows.map(zmBuildCsv);
+      csv=parts[0]+parts.slice(1).map(p=>'\r\n'+p.replace(/^\ufeff/,'').split('\r\n').slice(1).join('\r\n')).join('');
+    }catch(e){ showEliteAlert('CSV nahi ban saki. Refresh karke dobara try karein.'); return; }
+    downloadCsv(csv,'Zambeel_bulk_'+rows.length+'orders_'+stamp()+'.csv');
+    showLoader(true);
+    setZmRows(rows,true).then(ok=>{
+      showLoader(false); renderTable(allOrders);
+      showEliteAlert(ok?('CSV download ho gayi ⬇️ — '+rows.length+' orders ZM Done ✅'):'CSV download ho gayi, lekin ZM Done save nahi hua. Dobara try karein.');
+    });
+  }
+  const bb=document.querySelector('#bulkBar .bulk-btns');
+  function bbtn(id,txt,cls,fn){ const b=document.createElement('button'); b.type='button'; b.id=id; b.className='v9-b '+cls; b.textContent=txt; b.onclick=fn; return b; }
+  if(bb){
+    [bbtn('v9Next','📲 Next WA','wa',()=>{ const q=waQueue(); if(!q.length){ showEliteAlert('Koi WhatsApp message baqi nahi ✅'); return; } openWAFor(q[0].rowNumber); }),
+     bbtn('v9Disp','🚚 Dispatch','',()=>bulkSetStatus('Dispatched')),
+     bbtn('v9Del','✅ Deliver','',()=>bulkSetStatus('Delivered')),
+     bbtn('v9Can','❌ Cancel','cx',()=>bulkSetStatus('Cancelled')),
+     bbtn('v9Zm','🛒 ZM CSV','zm',bulkZm)
+    ].reverse().forEach(b=>bb.insertBefore(b,bb.firstChild));
+  }
+  function paintBulk(){
+    const n=selectedRows.size;
+    ['v9Disp','v9Del','v9Can','v9Zm'].forEach(id=>{ const b=$(id); if(b) b.disabled=(n===0); });
+    const z=$('v9Zm'); if(z) z.textContent=n?('🛒 ZM CSV ('+n+')'):'🛒 ZM CSV';
+    const nx=$('v9Next'); if(nx){ const q=waQueue().length; nx.textContent='📲 Next WA ('+q+')'; nx.disabled=(q===0); }
+  }
+  const _ub=updateBulkBar;
+  updateBulkBar=function(){ _ub(); try{ paintBulk(); }catch(e){} };
+
+  /* ---------------- Rozana report (copy) ---------------- */
+  function copyReport(){
+    if(!allOrders.length){ showEliteAlert('Pehle dashboard load hone dein.'); return; }
+    const k=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate(), now=new Date();
+    let n=0,rev=0,cx=0;
+    allOrders.forEach(r=>{
+      const d=parseDate(r['date & time']); if(!d||k(d)!==k(now)) return;
+      if(isCancelled(r)){ cx++; return; }
+      n++; rev+=getPriceFromRow(r);
+    });
+    const lines=[];
+    if(stockLoaded){
+      const calc=computeStock();
+      allStock.forEach(s=>{
+        const e=calc.map[sKey(s.product,s.color)];
+        const left=s.total-(e?e.sold:0);
+        if(left<=LOW_LIMIT) lines.push((left<=0?'⛔ ':'⚠️ ')+s.product+(s.color&&s.color!=='-'?' ['+s.color+']':'')+': '+Math.max(0,left));
+      });
+    }
+    const txt='📊 AAJ KA SUMMARY ('+now.toLocaleDateString('en-GB')+')\n\n'+
+      'Naye orders: '+n+(cx?' (+'+cx+' cancelled)':'')+'\n'+
+      'Revenue: AED '+fmtN(rev)+' (COD)\n'+
+      'Pending abhi: '+allOrders.filter(isPending).length+' (24h se purane: '+allOrders.filter(isOverdue).length+')\n'+
+      'ZM baqi (Pending): '+allOrders.filter(zmPending).length+
+      (lines.length?'\n\n📦 Stock kam / khatam:\n'+lines.join('\n'):'');
+    copyText(txt).then(()=>showEliteAlert('Aaj ki report copy ho gayi ✅')).catch(()=>showEliteAlert('Copy nahi ho saka.'));
+  }
+
+  /* ---------------- Courier tracking popup: courier link ab zaroori nahi ---------------- */
+  (function(){
+    const lbl=document.querySelector('label[for="trkLink"]');
+    if(lbl) lbl.textContent='Courier Tracking Link (khali = store ka track page)';
+    const fill=()=>{ const d=$('trkDetails'), l=$('trkLink'); if(d&&l&&d.style.display!=='none'&&!l.value.trim()) l.value=TRACK_PAGE; };
+    const ok=$('trkOk'); if(ok) ok.addEventListener('click',fill,true);
+    const det=$('trkDetails'); if(det) det.addEventListener('keydown',e=>{ if(e.key==='Enter') fill(); },true);
+  })();
+
+  /* ---------------- Hooks: baqi code ko chhue baghair ---------------- */
+  const _rt=renderTable;
+  renderTable=function(rows){
+    _rt(rows);
+    try{ checkNew(rows); }catch(e){}
+    try{ decorateFlags(); paintFilters(); paintBulk(); }catch(e){ console.error(e); }
+    if(!migrated&&rows&&rows.length){ try{ migrateZm(); }catch(e){} }
+  };
+  const _ws=wipeScreen;
+  wipeScreen=function(){ _ws(); known=null; lastVer=null; idxFor=null; migrated=false; };
+
+  try{ if(allOrders&&allOrders.length) renderTable(allOrders); }catch(e){}
+})();
+</script>
+
 </body>
 </html>

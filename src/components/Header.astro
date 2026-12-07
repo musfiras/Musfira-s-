@@ -6,6 +6,7 @@
 // openDrawer() aur #m-global-count cart script se aate hain (wo alag step mein).
 // HelpLinks: categories dropdown aur mobile drawer ke end mein Reviews + Need help?
 // SEARCH: file ke bilkul end mein (SEARCH block). Data /search-index.json se aata hai (src/pages/search-index.json.js).
+// [ROUNDNESS] Saare bade round corners kam kiye: ek jagah --r-* variables se badal sakte ho.
 import { site } from '../config/site.js';
 import HelpLinks from './HelpLinks.astro';
 ---
@@ -107,6 +108,10 @@ import HelpLinks from './HelpLinks.astro';
         --pink-soft: #fde8f2;      /* light pink hover */
         --pink-line: #f6d9e6;
         --ease-elite: cubic-bezier(.22,.61,.36,1);
+        /* [ROUNDNESS] corner sizes: sirf yahan se kam/zyada karo */
+        --r-panel: 10px;   /* dropdown / drawer / search panel */
+        --r-row: 8px;      /* menu rows, chips, buttons */
+        --r-small: 6px;    /* thumbnails etc. */
     }
 
     .header-section a, .header-section span, .header-section button,
@@ -131,11 +136,11 @@ import HelpLinks from './HelpLinks.astro';
     .tag-text { font-family: 'Bodoni Moda', 'Bodoni 72', Didot, 'Playfair Display', Georgia, serif; font-size: 8.5px; font-weight: 600; line-height: 1; color: var(--brand-pink); }
     .tag-line { width: 6px; height: 1px; background: var(--brand-pink); margin-top: 0; }
 
-    /* ══════ Top nav links (HOME / OUR COLLECTIONS) — pill + light pink hover ══════ */
+    /* ══════ Top nav links (HOME / OUR COLLECTIONS) — soft square pill + light pink hover ══════ */
     .nav-link-maroon {
         font-family: 'Montserrat'; font-size: 10.5px; font-weight: 800;
         color: var(--maroon) !important; text-decoration: none; letter-spacing: 1.6px;
-        padding: 5px 13px; border-radius: 999px; outline: none;
+        padding: 5px 13px; border-radius: var(--r-row); outline: none;
         transition: background .3s ease, color .3s ease;
     }
     .nav-link-maroon:active,
@@ -160,7 +165,7 @@ import HelpLinks from './HelpLinks.astro';
         left: -8px;
         width: 300px; max-width: calc(100vw - 24px);
         padding: 24px 12px 14px;
-        border-radius: 20px;
+        border-radius: var(--r-panel);
         border: 1px solid #eee;
         background: #fff;
         box-shadow: 0 24px 60px rgba(0,0,0,0.14), 0 4px 14px rgba(0,0,0,0.06);
@@ -182,7 +187,7 @@ import HelpLinks from './HelpLinks.astro';
         position: absolute;
         top: 0; left: 0; right: 0;
         height: 4px;
-        border-radius: 20px 20px 0 0;
+        border-radius: var(--r-panel) var(--r-panel) 0 0;
         background: linear-gradient(90deg, var(--maroon), var(--brand-pink), var(--maroon));
         pointer-events: none;
         z-index: 2;
@@ -213,7 +218,7 @@ import HelpLinks from './HelpLinks.astro';
         color: var(--cat-maroon);
         padding: 13px 14px;
         margin: 3px 0;
-        border-radius: 12px;
+        border-radius: var(--r-row);
         text-decoration: none;
         font-family: 'Montserrat'; font-size: 11px; font-weight: 800; letter-spacing: .8px;
         transition: background .3s ease, color .3s ease, padding-left .3s var(--ease-elite);
@@ -273,12 +278,12 @@ import HelpLinks from './HelpLinks.astro';
     .dropdown-content > *:nth-child(8) { animation-delay: .46s !important; }
 
     /* close button inside dropdown */
-    .dropdown-close { position: absolute; top: 18px; right: 16px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--pink-line); background: #fff; color: var(--maroon); font-size: 11px; font-weight: 800; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: background .3s ease, color .3s ease, transform .35s var(--ease-elite); -webkit-tap-highlight-color: transparent; }
+    .dropdown-close { position: absolute; top: 18px; right: 16px; width: 30px; height: 30px; border-radius: var(--r-row); border: 1px solid var(--pink-line); background: #fff; color: var(--maroon); font-size: 11px; font-weight: 800; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: background .3s ease, color .3s ease, transform .35s var(--ease-elite); -webkit-tap-highlight-color: transparent; }
     .dropdown-close:active { background: var(--pink-soft); color: var(--brand-pink); transform: rotate(90deg); }
     @media (hover: hover) { .dropdown-close:hover { background: var(--pink-soft); color: var(--brand-pink); transform: rotate(90deg); } }
 
     .modal-overlay { display: none; position: fixed; z-index: 30000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); }
-    .modal-content { background: #fff; margin: 5% auto; width: 90%; max-width: 550px; border-radius: 12px; overflow: hidden; position: relative; }
+    .modal-content { background: #fff; margin: 5% auto; width: 90%; max-width: 550px; border-radius: var(--r-row); overflow: hidden; position: relative; }
     .modal-maroon-border { height: 10px; background: var(--maroon); }
     .about-scroll-body { max-height: 450px; max-height: min(450px, 60vh); overflow-y: auto; padding: 25px; font-family: 'Montserrat'; font-size: 13px; line-height: 1.8; color: #333; text-align: justify; }
     .modal-inner h3 { font-family: 'Bodoni Moda'; text-align: center; color: var(--maroon); font-size: 28px; margin-top: 20px; }
@@ -305,7 +310,7 @@ import HelpLinks from './HelpLinks.astro';
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
         overscroll-behavior: contain;
-        border-radius: 0 24px 24px 0;
+        border-radius: 0 var(--r-panel) var(--r-panel) 0;
         box-shadow: 16px 0 40px rgba(0,0,0,0.18);
         transform: translate3d(-105%, 0, 0);
         visibility: hidden;
@@ -321,7 +326,7 @@ import HelpLinks from './HelpLinks.astro';
         position: fixed;
         top: 0; left: 0; right: 0;
         height: 4px;
-        border-radius: 0 24px 0 0;
+        border-radius: 0 var(--r-panel) 0 0;
         background: linear-gradient(90deg, var(--maroon), var(--brand-pink));
         pointer-events: none;
         z-index: 3;
@@ -329,7 +334,7 @@ import HelpLinks from './HelpLinks.astro';
 
     .drawer-header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 6px; }
     .drawer-header .menu-brand { padding: 0 4px; }
-    .drawer-close-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--pink-line); background: #fff; color: var(--maroon); font-size: 24px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .25s ease, color .25s ease, transform .35s var(--ease-elite); }
+    .drawer-close-btn { width: 38px; height: 38px; border-radius: var(--r-row); border: 1px solid var(--pink-line); background: #fff; color: var(--maroon); font-size: 24px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .25s ease, color .25s ease, transform .35s var(--ease-elite); }
     .drawer-close-btn:active { background: var(--pink-soft); transform: rotate(90deg); }
     @media (hover: hover) { .drawer-close-btn:hover { background: var(--pink-soft); color: var(--brand-pink); transform: rotate(90deg); } }
 
@@ -337,7 +342,7 @@ import HelpLinks from './HelpLinks.astro';
         display: flex; align-items: center; justify-content: space-between;
         padding: 15px 14px;
         margin: 3px 0;
-        border-radius: 14px;
+        border-radius: var(--r-row);
         font-family: 'Montserrat'; font-weight: 800; font-size: 13px; letter-spacing: .6px;
         text-decoration: none;
         transition: background .3s ease, color .3s ease, padding-left .3s var(--ease-elite);
@@ -658,7 +663,7 @@ import HelpLinks from './HelpLinks.astro';
 
 <style is:global>
     /* ---------- Header ka search icon (cart icon ke left) ---------- */
-    .ms-search-btn { background: none; border: 0; padding: 8px 4px; margin: 0; width: 42px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--orange-maroon, #a3301f); border-radius: 50%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color .3s ease, transform .3s cubic-bezier(.22,.61,.36,1); }
+    .ms-search-btn { background: none; border: 0; padding: 8px 4px; margin: 0; width: 42px; height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--orange-maroon, #a3301f); border-radius: var(--r-row); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color .3s ease, transform .3s cubic-bezier(.22,.61,.36,1); }
     .ms-search-btn svg { width: 30px; height: 30px; stroke-width: 1.5; filter: drop-shadow(0 3px 5px rgba(230, 0, 126, 0.15)); }
     .ms-search-btn:active { color: var(--brand-pink, #e6007e); transform: scale(.92); }
     .ms-search-btn:focus-visible { outline: 2px solid #fecce6; outline-offset: -2px; color: var(--brand-pink, #e6007e); }
@@ -669,7 +674,7 @@ import HelpLinks from './HelpLinks.astro';
     /* ---------- Overlay + panel ---------- */
     .ms-overlay { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2147483640; display: none; opacity: 0; background: rgba(30, 0, 12, 0.5); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); transition: opacity .35s ease; direction: ltr; -webkit-tap-highlight-color: transparent; }
     .ms-overlay.is-open { opacity: 1; }
-    .ms-panel { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 760px; max-height: 92vh; max-height: 92dvh; margin: 0 auto; background: #fff; border-radius: 0 0 26px 26px; box-shadow: 0 30px 70px rgba(0,0,0,0.25); overflow: hidden; padding-top: env(safe-area-inset-top, 0px); transform: translateY(-26px); opacity: 0; transition: transform .5s cubic-bezier(.22,.61,.36,1), opacity .35s ease; }
+    .ms-panel { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 760px; max-height: 92vh; max-height: 92dvh; margin: 0 auto; background: #fff; border-radius: 0 0 var(--r-panel) var(--r-panel); box-shadow: 0 30px 70px rgba(0,0,0,0.25); overflow: hidden; padding-top: env(safe-area-inset-top, 0px); transform: translateY(-26px); opacity: 0; transition: transform .5s cubic-bezier(.22,.61,.36,1), opacity .35s ease; }
     .ms-overlay.is-open .ms-panel { transform: none; opacity: 1; }
     .ms-panel::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; z-index: 2; background: linear-gradient(90deg, var(--maroon, #a3301f), var(--brand-pink, #e6007e), var(--maroon, #a3301f)); }
 
@@ -680,7 +685,7 @@ import HelpLinks from './HelpLinks.astro';
     .ms-input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; -webkit-appearance: none; appearance: none; font-family: 'Montserrat', system-ui, sans-serif; font-size: 18px; font-weight: 600; color: #800000; padding: 10px 0; border-radius: 0; }
     .ms-input::placeholder { color: #c9a3b3; font-weight: 500; }
     .ms-input::-webkit-search-cancel-button, .ms-input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
-    .ms-clear, .ms-close { width: 32px; height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--pink-line, #f6d9e6); background: #fff; color: var(--maroon, #a3301f); cursor: pointer; padding: 0; line-height: 1; touch-action: manipulation; transition: background .3s ease, color .3s ease, transform .35s cubic-bezier(.22,.61,.36,1); -webkit-tap-highlight-color: transparent; }
+    .ms-clear, .ms-close { width: 32px; height: 32px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--r-row); border: 1px solid var(--pink-line, #f6d9e6); background: #fff; color: var(--maroon, #a3301f); cursor: pointer; padding: 0; line-height: 1; touch-action: manipulation; transition: background .3s ease, color .3s ease, transform .35s cubic-bezier(.22,.61,.36,1); -webkit-tap-highlight-color: transparent; }
     .ms-clear { font-size: 19px; }
     .ms-close { font-size: 11px; font-weight: 800; }
     .ms-clear[hidden] { display: none !important; }
@@ -697,27 +702,27 @@ import HelpLinks from './HelpLinks.astro';
     .ms-link { background: none; border: 0; padding: 4px 2px; font-family: inherit; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--brand-pink, #e6007e); cursor: pointer; }
 
     /* Jab exact na mile: soft note (closest matches ke upar) */
-    .ms-note { margin: 14px 6px 6px; padding: 10px 14px; border: 1px solid var(--pink-line, #f6d9e6); border-radius: 14px; background: #fffafc; font-family: 'Bodoni Moda', Georgia, serif; font-style: italic; font-size: 13.5px; line-height: 1.5; color: #9c2954; word-break: break-word; }
+    .ms-note { margin: 14px 6px 6px; padding: 10px 14px; border: 1px solid var(--pink-line, #f6d9e6); border-radius: var(--r-row); background: #fffafc; font-family: 'Bodoni Moda', Georgia, serif; font-style: italic; font-size: 13.5px; line-height: 1.5; color: #9c2954; word-break: break-word; }
     .ms-note b { font-style: normal; font-weight: 700; color: #800000; }
 
     .ms-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 4px; }
-    .ms-chip { display: inline-flex; align-items: center; padding: 9px 15px; border: 1px solid var(--pink-line, #f6d9e6); border-radius: 999px; background: #fff; font-family: 'Montserrat', system-ui, sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .8px; color: var(--maroon, #a3301f); text-decoration: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background .3s ease, color .3s ease, border-color .3s ease; }
+    .ms-chip { display: inline-flex; align-items: center; padding: 9px 15px; border: 1px solid var(--pink-line, #f6d9e6); border-radius: var(--r-row); background: #fff; font-family: 'Montserrat', system-ui, sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .8px; color: var(--maroon, #a3301f); text-decoration: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background .3s ease, color .3s ease, border-color .3s ease; }
     .ms-chip:active { background: var(--pink-soft, #fde8f2); color: var(--brand-pink, #e6007e); }
     @media (hover: hover) { .ms-chip:hover { background: var(--pink-soft, #fde8f2); color: var(--brand-pink, #e6007e); border-color: #f6b3d4; } }
 
     /* ---------- Result rows ---------- */
     .ms-list { display: block; }
     @keyframes msIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-    .ms-item { display: flex; align-items: center; gap: 14px; margin: 3px 0; padding: 10px; border-radius: 16px; text-decoration: none; color: inherit; animation: msIn .45s cubic-bezier(.22,.61,.36,1) backwards; -webkit-tap-highlight-color: transparent; transition: background .25s ease; }
+    .ms-item { display: flex; align-items: center; gap: 14px; margin: 3px 0; padding: 10px; border-radius: var(--r-row); text-decoration: none; color: inherit; animation: msIn .45s cubic-bezier(.22,.61,.36,1) backwards; -webkit-tap-highlight-color: transparent; transition: background .25s ease; }
     .ms-item.is-active { background: var(--pink-soft, #fde8f2); }
-    .ms-thumb { width: 64px; height: 64px; flex-shrink: 0; border-radius: 12px; object-fit: cover; background: #f5f5f5; border: 1px solid var(--pink-line, #f6d9e6); }
+    .ms-thumb { width: 64px; height: 64px; flex-shrink: 0; border-radius: var(--r-small); object-fit: cover; background: #f5f5f5; border: 1px solid var(--pink-line, #f6d9e6); }
     .ms-info { flex: 1; min-width: 0; display: block; }
     .ms-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; font-weight: 800; line-height: 1.3; color: #000; }
     .ms-meta { display: block; margin-top: 3px; font-size: 11px; font-weight: 700; color: #e6007e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .ms-prices { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 5px; }
     .ms-new { font-size: 15px; font-weight: 900; color: #e6007e; }
     .ms-old { font-size: 11px; font-weight: 600; color: #8f8f8f; text-decoration: line-through; }
-    .ms-sold { font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #c0182b; border: 1px solid #f3c0c8; border-radius: 999px; padding: 2px 8px; }
+    .ms-sold { font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #c0182b; border: 1px solid #f3c0c8; border-radius: var(--r-small); padding: 2px 8px; }
     .ms-go { margin-left: auto; padding-left: 4px; font-size: 16px; color: #e6007e; opacity: 0; transform: translateX(-8px); transition: opacity .3s ease, transform .3s cubic-bezier(.22,.61,.36,1); }
     .ms-item.is-active .ms-go { opacity: 1; transform: none; }
     .ms-hl { background: transparent; color: #e6007e; font-weight: 900; }
@@ -731,7 +736,7 @@ import HelpLinks from './HelpLinks.astro';
     .ms-chip-main:active { background: var(--brand-pink, #e6007e); color: #fff; }
 
     @media (max-width: 600px) {
-        .ms-panel { border-radius: 0 0 22px 22px; max-height: 94vh; max-height: 94dvh; }
+        .ms-panel { border-radius: 0 0 var(--r-panel) var(--r-panel); max-height: 94vh; max-height: 94dvh; }
         .ms-bar { margin: 0 12px; padding-top: 20px; }
         .ms-body { padding: 2px 6px 6px; }
         .ms-thumb { width: 56px; height: 56px; }
@@ -746,7 +751,7 @@ import HelpLinks from './HelpLinks.astro';
 
     /* ══════ Search + Cart: alag alag tap zone, elite look ══════
        Pehle dono ke tap area aapas mein overlap kar rahe the.
-       Ab har icon ka apna 44x44 (phone par 42x42) gol button hai, beech mein gap. */
+       Ab har icon ka apna 44x44 (phone par 42x42) button hai, beech mein gap. */
     .header-section .nav-right { gap: 4px; }
 
     .header-section .nav-right .ms-search-btn,
@@ -755,7 +760,7 @@ import HelpLinks from './HelpLinks.astro';
         box-sizing: border-box;
         width: 44px; height: 44px;
         margin: 0; padding: 0;
-        border-radius: 50%;
+        border-radius: var(--r-row);
         display: flex !important; align-items: center; justify-content: center;
         position: relative;
         -webkit-tap-highlight-color: transparent;
@@ -767,7 +772,7 @@ import HelpLinks from './HelpLinks.astro';
     .header-section .nav-right .ms-search-btn svg { width: 27px; height: 27px; }
     .header-section .nav-right .m-cart-icon-container svg { width: 30px; height: 30px; }
 
-    /* tap karne par halka pink gol glow (premium feel) */
+    /* tap karne par halka pink glow (premium feel) */
     .header-section .nav-right .ms-search-btn:active,
     .header-section .nav-right .m-header-cart-wrapper:active {
         background: var(--pink-soft, #fde8f2);

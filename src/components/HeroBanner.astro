@@ -4,6 +4,13 @@
 //  Slide 1 (offer banner) poori coding se bani hai (koi image link nahi).
 //  Slide 2 aur 3 bhi poori coding se bane hain: alag alag bags + fashion products + watermark.
 //  Sirf neeche ke settings badlo. HTML / CSS / JS ko haath lagane ki zaroorat nahi.
+//
+//  [FIX v2] White line + auto-fit:
+//  - Banner ke upar ki white line hat gayi (header aur bar ke beech 2px gap, bar ki patli white
+//    border, aur banner ki andar wali frame line teeno hata di).
+//  - Slides ke beech sub-pixel seam (halki line) band.
+//  - Har device (iPhone notch, laptop, PC, tab, mobile) par content na kate: height thori safe,
+//    notch ke liye safe-area padding, chhoti screen par text thora chhota.
 // =====================================================================
 
 // ---------- 1) SLIDER SETTINGS ----------
@@ -462,6 +469,8 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     width: 100%;
     background: #ffffff;
     padding: 0;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
   .mfs-hero-wrap *,
   .mfs-hero-wrap *::before,
@@ -487,19 +496,26 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     max-height: 280px;
   }
   /* Coded slide: har device pe same design, sirf height auto-adjust.
+     [FIX] Height thori safe (min 124px, 12vw) taake chhoti / darmiyani screen par content na kate.
      Height aur kam/zyada karni ho: clamp(MOBILE, AUTO, DESKTOP-MAX) ke numbers badlo */
   .mfs-viewport.is-coded {
     aspect-ratio: auto;
-    height: clamp(118px, 11.5vw, 190px);
+    height: clamp(124px, 12vw, 192px);
     max-height: none;
   }
 
+  /* [FIX] Slide thori (1px) chaudi, taake slide hote waqt beech me sub-pixel white seam na aaye */
   .mfs-slide {
     position: absolute;
-    inset: 0;
+    top: 0;
+    bottom: 0;
+    left: -1px;
+    right: -1px;
     transform: translateX(100%);
     transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1);
     will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
   }
   .mfs-slide.is-active {
     transform: translateX(0);
@@ -538,16 +554,7 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
       radial-gradient(36cqw 36cqw at 94% 50%, rgba(255, 70, 170, 0.5), transparent 70%),
       linear-gradient(115deg, #3a0219 0%, var(--mfs-maroon) 40%, var(--mfs-magenta) 76%, var(--mfs-pink) 100%);
   }
-  /* patli soft frame line */
-  .mfs-promo::after {
-    content: "";
-    position: absolute;
-    inset: clamp(4px, 0.5cqw, 8px);
-    border: 1px solid rgba(255, 198, 228, 0.35);
-    border-radius: clamp(2px, 0.4cqw, 6px);
-    pointer-events: none;
-    z-index: 3;
-  }
+  /* [FIX] Andar wali patli frame line (jo upar white line jaisi lagti thi) hata di */
 
   .mfs-promo-inner {
     position: relative;
@@ -559,6 +566,9 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     justify-content: space-between;
     gap: clamp(8px, 2cqw, 40px);
     padding: 0 clamp(16px, 6cqw, 140px);
+    /* iPhone notch (landscape) ke liye safe jagah */
+    padding-left: max(clamp(16px, 6cqw, 140px), env(safe-area-inset-left, 0px));
+    padding-right: max(clamp(16px, 6cqw, 140px), env(safe-area-inset-right, 0px));
   }
 
   /* Halke watermark icons: watch, handbag, necklace, ring.
@@ -746,6 +756,15 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     100%    { left: 150%; }
   }
 
+  /* [FIX] Chhoti screen (phone): offer banner ka text thora tight, taake kuch na kate */
+  @container (max-width: 420px) {
+    .mfs-promo .mfs-title { font-size: clamp(18px, 5.2cqw, 22px); }
+    .mfs-promo .mfs-sub { letter-spacing: 0.1em; }
+    .mfs-tier { width: clamp(52px, 15cqw, 64px); }
+    .mfs-tier-2 { height: 60px; }
+    .mfs-tier-3 { height: 70px; }
+  }
+
   /* =====================================================
      BAGS WALE BANNERS (slide 2 aur 3): coding se bani illustration
      Bags ki height banner ki height ke hisaab se (%), is liye har screen par auto-adjust.
@@ -784,19 +803,7 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     pointer-events: none;
     z-index: 0;
   }
-  /* patli soft frame line */
-  .mfs-shop::after {
-    content: "";
-    position: absolute;
-    inset: clamp(4px, 0.5cqw, 8px);
-    border: 1px solid rgba(142, 11, 63, 0.22);
-    border-radius: clamp(2px, 0.4cqw, 6px);
-    pointer-events: none;
-    z-index: 4;
-  }
-  .mfs-theme-rose::after {
-    border-color: rgba(255, 255, 255, 0.4);
-  }
+  /* [FIX] Andar wali patli frame line (white line jaisi) hata di */
 
   /* Watermark 2: bara halka "Musfira's" naam, bags ke peeche */
   .mfs-wm {
@@ -828,6 +835,9 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
     justify-content: space-between;
     gap: clamp(6px, 2cqw, 40px);
     padding: 0 clamp(16px, 6cqw, 140px);
+    /* iPhone notch (landscape) ke liye safe jagah */
+    padding-left: max(clamp(16px, 6cqw, 140px), env(safe-area-inset-left, 0px));
+    padding-right: max(clamp(16px, 6cqw, 140px), env(safe-area-inset-right, 0px));
   }
 
   /* Bags banners ka title: slide 1 se thora chhota, taake 2 lines frame mein araam se aayein */
@@ -1037,13 +1047,19 @@ const barLoop = [...BAR_MESSAGES, ...BAR_MESSAGES];
 
   /* =====================================================
      TOP ANNOUNCEMENT BAR (soft scrolling line)
+     [FIX] White line hat gayi:
+       1) bar ki patli white border hata di
+       2) header aur bar ke beech ka 2px white gap band (header 44px, page ka top padding 46px tha)
+       3) bar aur banner ke beech 1px overlap, taake kabhi seam / line na aaye
      ===================================================== */
   .mfs-bar {
     position: relative;
+    z-index: 2;
     width: 100%;
+    margin-top: -2px;
+    margin-bottom: -1px;
     overflow: hidden;
     background: linear-gradient(90deg, #7a0a38 0%, #9a0d48 50%, #7a0a38 100%);
-    border-bottom: 0.5px solid rgba(255, 255, 255, 0.75); /* bar aur banner ke beech patli white line */
     color: #ffffff;
     font-family: "Bricolage Grotesque", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   }

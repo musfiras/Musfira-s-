@@ -1048,6 +1048,16 @@ body:has(.m-master-box),
 @media (prefers-reduced-motion:reduce){
   .m-lb,.m-lb-img{ transition-duration:.01s !important; }
 }
+
+/* =====================================================
+   12) STOCK LABEL: neeche wali "N sold" line hata di.
+       Ab sirf color box ke upar wala label: "N in stock" / "N left" / "sold out"
+   ===================================================== */
+.m-master-box .m-palette .m-swatch .m-sw-sold { display: none !important; }
+.m-master-box .m-palette:has(.m-sw-sold) { row-gap: 18px; padding-bottom: 7px; }
+
+/* 5 ya us se kam bachein to "N left" halka orange (color pasand na ho to ye line hata dein) */
+.m-master-box .m-palette .m-swatch .m-sw-stock.m-sw-low { color: #c2410c !important; font-weight: 800 !important; }
 </style>
 
 <script is:inline>
@@ -1622,5 +1632,39 @@ body:has(.m-master-box),
   stage.addEventListener('pointerup', endPtr);
   stage.addEventListener('pointercancel', endPtr);
   window.addEventListener('resize', function () { if (isOpen) apply(); });
+})();
+</script>
+
+<script is:inline>
+/* =====================================================
+   STOCK LABEL: color box ke upar wala text
+   6 ya zyada bachein  -> "N in stock"   (jaisa ab hai)
+   5 se 1 bachein      -> "N left"       (5 left, 4 left ... 1 left)
+   0 bachein           -> "sold out"     (jaisa ab hai, isay nahi chheda)
+   Neeche wali "sold" line CSS se hat chuki hai.
+   Itni kam stock ki limit badalni ho to LOW ka number badal dein.
+   ===================================================== */
+(function () {
+  var root = document.querySelector('.m-master-box');
+  if (!root) return;
+  var LOW = 5;
+  var re = /^\s*(\d+)\s+in\s+stock\s*$/i;
+  var raf = 0;
+
+  function fix() {
+    raf = 0;
+    root.querySelectorAll('.m-sw-stock').forEach(function (el) {
+      var m = re.exec(el.textContent || '');
+      if (!m) return;                              /* "sold out" ya "N left" ko nahi chhedta */
+      var n = parseInt(m[1], 10);
+      if (n >= 1 && n <= LOW) { el.textContent = n + ' left'; el.classList.add('m-sw-low'); }
+      else { el.classList.remove('m-sw-low'); }    /* restock ho jaye to wapas normal */
+    });
+  }
+  function q() { if (!raf) raf = requestAnimationFrame(fix); }
+
+  new MutationObserver(q).observe(root, { childList: true, subtree: true, characterData: true });
+  q();
+  window.addEventListener('load', function () { q(); setTimeout(q, 600); });
 })();
 </script>

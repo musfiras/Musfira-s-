@@ -1,7 +1,7 @@
 // Chhupa hua SKU feed (Cloudflare Pages Function). URL: /api/sku-feed
 // Sirf worker ko jawab deta hai: request mein sahi X-Feed-Key header ho to hi. Warna 404.
 // products.js ka raasta apne folder ke hisaab se theek karein (neeche wali import line).
-import { products } from '../../src/data/products.js';
+import { products, priceTable } from '../../src/data/products.js';
 
 const HEAD = {
   'Cache-Control': 'no-store, private',
@@ -31,6 +31,7 @@ export async function onRequest({ request, env }) {
     const m = p.skuMap;
     if (m && Object.keys(m).length) out[p.name] = m;
   });
+  out.__prices = priceTable();
   return new Response(JSON.stringify(out), {
     status: 200,
     headers: { ...HEAD, 'Content-Type': 'application/json; charset=utf-8' },

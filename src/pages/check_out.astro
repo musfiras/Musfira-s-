@@ -3,6 +3,7 @@
 // Yahan koi site Layout use NAHI hota, is liye store ka header / footer / links / cart yahan auto nahi aate.
 // Sirf SupportChat component use hota hai (floating icon ke baghair), "Need help?" text button se khulta hai.
 // [v15] Cloudflare Turnstile (bot captcha) jura hai: asli customer ko kuch dikhai nahi deta.
+// [v16] Security: qty limit, price/offer sanity (purani 2699/2799 default hata di), UAE mobile check, browser cooldown.
 import SupportChat from '../components/SupportChat.astro';
 import Analytics from '../components/Analytics.astro';
 import MetaPixel from '../components/MetaPixel.astro';
@@ -425,10 +426,16 @@ const SCRIPT_URL = "https://store.musfiras.workers.dev";   // custom domain (api
 const ORDER_KEY = "4Zr0aVGBeRo0aqIE52k1Jq";
 const THANK_YOU_URL = "https://www.musfiras.com/thank_you";
 const SHOP_URL = "https://www.musfiras.com/store";
+// [v16] Security hadd (page ki taraf se; asli hifazat worker mein hai)
+const MAX_QTY_PER_LINE = 10;      // ek item ki zyada se zyada quantity
+const MAX_LINES = 20;             // bag mein zyada se zyada lines
+const COOLDOWN_GAP_SEC = 30;      // do orders ke beech kam az kam itne second
+const COOLDOWN_MAX = 3;           // is browser se window mein itne orders
+const COOLDOWN_WINDOW_MIN = 10;   // window (minute)
 // Cloudflare Turnstile SITE key (public key, yahan likhna theek hai). Dashboard > Turnstile > widget banao, hostname: musfiras.com
 // Jab tak "PASTE" likha hai, Turnstile band rehta hai aur page pehle ki tarah chalta hai.
 const TURNSTILE_SITEKEY = "0x4AAAAAAGh4sjypBaEf9YiD";
-const PAGE_VERSION = "order-page v15 turnstile + domain-locked worker (2026-12-06)";
+const PAGE_VERSION = "order-page v16 security + turnstile + domain-locked worker (2026-12-10)";
 
 // Estimated delivery time: asal mein product page ki delivery line (ProductDetail.astro ka SHIP_LINE)
 // se live uthta hai. Wahan se na mile (page na khule / line na ho) tabhi ye backup text dikhta hai.
@@ -517,6 +524,7 @@ let deliveryType = "Standard";   // sirf COD + free delivery: link mein delivery
 let totalPayable = numParam(urlParams.get('total'));
 let subtotalVal = numParam(urlParams.get('subtotal'));
 let stockBlocked = false;
+let cartBad = "";   // [v16] link kharab / hadd se bahar ho to order band
 
 // Delivery hamesha FREE (koi shipping charge nahi)
 let shipping = 0;
@@ -538,21 +546,23 @@ if (urlParams.has('data')) {
     let rawData = urlParams.get('data') || "";
     try { rawData = decodeURIComponent(rawData); } catch (e) {}
     const blocks = rawData.split('||');
-    blocks.forEach(block => {
+    if (blocks.length > MAX_LINES) cartBad = "Your bag has too many items. Please go back to your bag.";
+    blocks.slice(0, MAX_LINES).forEach(block => {
         const parts = block.split('|');
         if (parts.length >= 3) {
-            let pName = parts[0] ? parts[0].trim() : "Premium Item";
-            let pColor = parts[1] ? parts[1].trim() : "Default";
+            let pName = (parts[0] ? parts[0].trim() : "Premium Item").substring(0, 80);
+            let pColor = (parts[1] ? parts[1].trim() : "Default").substring(0, 60);
             let pQty = numParam(parts[2]);
             if (pQty < 1) pQty = 1;
+            if (pQty > MAX_QTY_PER_LINE) { pQty = MAX_QTY_PER_LINE; cartBad = "Maximum " + MAX_QTY_PER_LINE + " per item. Please go back to your bag and update it."; }
 
             let pPrice = numParam(parts[3]);
-            if (pPrice <= 0) {
-                pPrice = (subtotalVal % 2799 === 0 && subtotalVal > 0) ? 2799 : 2699;
-            }
+            if (pPrice <= 0 || pPrice > 100000) { pPrice = 0; cartBad = cartBad || "Price could not be read. Please go back to your bag and try again."; }
 
             let pOffer2 = numParam(parts[4]);
             let pOffer3 = numParam(parts[5]);
+            if (!(pOffer2 > 0 && pOffer2 < pPrice * 2)) pOffer2 = 0;
+            if (!(pOffer3 > 0 && pOffer3 < pPrice * 3)) pOffer3 = 0;
             let pImg = safeImg(parts[6] || '');
 
             products.push({ name: pName, color: pColor, qty: pQty, price: pPrice, offer2: pOffer2, offer3: pOffer3, img: pImg });
@@ -560,13 +570,14 @@ if (urlParams.has('data')) {
     });
 } else if (urlParams.has('item')) {
     const rawColor = urlParams.get('color') || "Default";
-    let itemPrice = 2699;
+    let itemPrice = 0;
     if (subtotalVal > 0) {
         itemPrice = subtotalVal;
     } else if (totalPayable > 0) {
         itemPrice = totalPayable - shipping;
     }
-    products.push({ name: urlParams.get('item'), color: rawColor, qty: 1, price: itemPrice, offer2: 0, offer3: 0, img: safeImg(urlParams.get('img') || '') });
+    if (itemPrice <= 0 || itemPrice > 100000) { itemPrice = 0; cartBad = "Price could not be read. Please go back to your bag and try again."; }
+    products.push({ name: (urlParams.get('item') || "").substring(0, 80), color: rawColor.substring(0, 60), qty: 1, price: itemPrice, offer2: 0, offer3: 0, img: safeImg(urlParams.get('img') || '') });
 }
 
 function calcBundleDiscount(list) {
@@ -1061,6 +1072,7 @@ function classifyReply(res) {
     if (t.indexOf("Error: stock") === 0) return "stock";
     if (t.indexOf("Error: invalid") === 0) return "invalid";
     if (t.indexOf("Error: limit") === 0) return "limit";
+    if (t.indexOf("Error: price") === 0) return "price";
     if (t.indexOf("Error: verify") === 0) return "verify";
     if (t.indexOf("Access Denied") > -1) return "denied";
     return "retry";
@@ -1090,6 +1102,7 @@ async function sendWithRetry(payload) {
             }
             if (kind === "invalid") return { ok: false, msg: "Please check your name, phone number and address, then try again." };
             if (kind === "limit") return { ok: false, msg: "We are receiving a lot of orders right now. Please try again in a few minutes, or tap Need help? and we will assist you." };
+            if (kind === "price") return { ok: false, msg: "Prices have changed. Please go back to your bag and try again." };
             if (kind === "denied") return { ok: false, msg: "Order service is updating. Please try again in a minute. (E-KEY)" };
             if (kind === "verify") { why = "VERIFY"; continue; }   // naya token le kar dobara
             why = "S" + res.status;
@@ -1103,6 +1116,25 @@ async function sendWithRetry(payload) {
     return { ok: false, msg: "Order could not be placed (" + why + "). Please check your internet and press Confirm again." };
 }
 
+// [v16] Browser cooldown (aam customer ke bar bar dabane / loop se bachata hai; bypass ho sakta hai, asli hifazat worker mein hai)
+const CD_KEY = "ms_ord_times";
+function cdRead() {
+    try {
+        const a = JSON.parse(localStorage.getItem(CD_KEY) || "[]");
+        const now = Date.now(), lim = now - COOLDOWN_WINDOW_MIN * 60000;
+        return Array.isArray(a) ? a.filter(function (t) { return typeof t === 'number' && t > lim && t <= now + 60000; }) : [];
+    } catch (e) { return []; }
+}
+function cooldownCheck() {
+    const a = cdRead();
+    if (a.length && Date.now() - Math.max.apply(null, a) < COOLDOWN_GAP_SEC * 1000) return "Please wait a few seconds before placing another order.";
+    if (a.length >= COOLDOWN_MAX) return "You have placed several orders just now. Please try again in a few minutes, or tap Need help? and we will assist you.";
+    return "";
+}
+function cooldownRecord() {
+    try { const a = cdRead(); a.push(Date.now()); localStorage.setItem(CD_KEY, JSON.stringify(a.slice(-10))); } catch (e) {}
+}
+
 let lastSig = "";
 let lastOrderId = "";
 
@@ -1113,6 +1145,7 @@ async function sendOrder() {
     if (products.length === 0) { showEliteAlert("Your cart is empty. Please add items first.", 5000); return; }
     if (stockBlocked) { showEliteAlert("Some items are no longer available. Please go back to your bag.", 6000); return; }
     if (!(totalPayable > 0)) { showEliteAlert("Order total could not be calculated. Please go back to your bag and try again.", 6000); return; }
+    if (cartBad) { showEliteAlert(cartBad, 6000); return; }
 
     const name = document.getElementById('custName').value.trim();
     // Phone: kisi bhi zaban ke digits theek ho jate hain
@@ -1123,7 +1156,7 @@ async function sendOrder() {
     const method = document.querySelector('input[name="paymentMethod"]:checked').value;
 
     if (!name || !phone || !address || !city) { showEliteAlert("Please fill all details! ✨"); return; }
-    if (!/^0?\d{9}$/.test(phone)) { showEliteAlert("Enter a valid phone number! 📞"); return; }
+    if (!/^0?5\d{8}$/.test(phone)) { showEliteAlert("Enter a valid UAE mobile number, e.g. 5xxxxxxxx 📞"); return; }
 
     // Email optional: khali ho to theek, likha ho to sahi hona chahiye
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
@@ -1132,6 +1165,9 @@ async function sendOrder() {
     }
 
     phone = "+971" + phone.replace(/^0/, "");
+
+    const cdMsg = cooldownCheck();
+    if (cdMsg) { showEliteAlert(cdMsg, 6000); return; }
 
     btn.innerHTML = "PLACING ORDER... ✨";
     btn.classList.add('is-loading');
@@ -1170,6 +1206,7 @@ async function sendOrder() {
     const result = await sendWithRetry(payload);
 
     if (result.ok) {
+        cooldownRecord();
         // total aur quantity thank_you page ko bhi bhejte hain (Meta Purchase ke liye)
         window.location.href = THANK_YOU_URL + "?order_id=" + encodeURIComponent(generatedOrderId) + "&v=" + encodeURIComponent(String(totalPayable)) + "&q=" + encodeURIComponent(tQty);
         return;
@@ -1266,7 +1303,7 @@ document.getElementById('orderBtn').addEventListener('click', sendOrder);
     function complete() {
         const ph = latinDigits(phoneEl.value).replace(/[\s\-()]/g, "");
         return nameEl.value.trim().length >= 2 &&
-               /^0?\d{9}$/.test(ph) &&
+               /^0?5\d{8}$/.test(ph) &&
                addrEl.value.trim().length >= 3 &&
                cityEl.value.trim().length >= 2;
     }

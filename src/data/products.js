@@ -616,4 +616,25 @@ add({ id: 'PROD_004', name: 'Suede & Matte Minimalist Bag', price: 150, delivery
 //  colorImages: har color ki photo. Color ka naam stock jaisa hi likho.
 //  Text me apostrophe (') na likho, ya \' likho. Har field ke baad comma.
 // ============================================================================
+
+
+
+
+
+
 // add({ id: 'PROD_34', name: 'Product Name', price: 50, delivery: { min: 2, max: 4 }, category: 'handbags', oldPrice: 100, offer2: 95, offer3: 140, stock: { 'Classic Black': 5, 'Warm Beige': 5, 'Blush Pink': 3 }, sku: { 'Classic Black': 'ABCD-BLK-GF-ZAM', 'Warm Beige': 'ABCD-BGE-GF-ZAM', 'Blush Pink': 'ABCD-PNK-GF-ZAM' }, colorImages: { 'Classic Black': '/black.jpeg', 'Warm Beige': '/beige.jpeg', 'Blush Pink': '/pink.jpeg' }, images: ['/main.jpeg', '/img2.jpeg', '/img3.jpeg', '/img4.jpeg'], placements: ['bags'], overview: 'Short overview text', highlights: ['Title: detail one.', 'Title: detail two.'], why: 'Why customers should buy it' });
+
+
+
+
+
+
+
+export const priceTable = () => {
+  const out = {};
+  products.forEach((p) => {
+    const od = offerDetails(p);
+    out[p.name] = { price: p.price, offer2: od ? od.o2 : 0, offer3: od ? od.o3 : 0 };
+  });
+  return out;
+};

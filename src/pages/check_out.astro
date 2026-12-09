@@ -4,6 +4,7 @@
 // Sirf SupportChat component use hota hai (floating icon ke baghair), "Need help?" text button se khulta hai.
 // [v15] Cloudflare Turnstile (bot captcha) jura hai: asli customer ko kuch dikhai nahi deta.
 // [v16] Security: qty limit, price/offer sanity (purani 2699/2799 default hata di), UAE mobile check, browser cooldown.
+// [v17] Phone: kisi bhi digit se shuru ho sakta hai. Sirf +971 / 00971 / 971 aur pehla 0 saaf hota hai, aur lambai 7 se 10 digit.
 import SupportChat from '../components/SupportChat.astro';
 import Analytics from '../components/Analytics.astro';
 import MetaPixel from '../components/MetaPixel.astro';
@@ -133,7 +134,7 @@ import MetaPixel from '../components/MetaPixel.astro';
 
                     <div class="m-phone-container">
                         <span class="m-phone-flag-prefix"><span class="m-flag-icon"></span><span class="m-phone-code">+971</span></span>
-                        <input type="tel" id="custPhone" placeholder="Phone Number (5xxxxxxxx)" maxlength="10" class="m-input m-phone-input" inputmode="tel" enterkeyhint="next" />
+                        <input type="tel" id="custPhone" placeholder="Phone Number" maxlength="20" class="m-input m-phone-input" inputmode="tel" enterkeyhint="next" />
                     </div>
 
                     <input type="text" id="custAddress" placeholder="Complete Home Address" class="m-input" maxlength="250" autocomplete="street-address" enterkeyhint="next" />
@@ -435,7 +436,7 @@ const COOLDOWN_WINDOW_MIN = 10;   // window (minute)
 // Cloudflare Turnstile SITE key (public key, yahan likhna theek hai). Dashboard > Turnstile > widget banao, hostname: musfiras.com
 // Jab tak "PASTE" likha hai, Turnstile band rehta hai aur page pehle ki tarah chalta hai.
 const TURNSTILE_SITEKEY = "0x4AAAAAAGh4sjypBaEf9YiD";
-const PAGE_VERSION = "order-page v16 security + turnstile + domain-locked worker (2026-12-10)";
+const PAGE_VERSION = "order-page v17 free-phone + security + turnstile + domain-locked worker (2026-12-10)";
 
 // Estimated delivery time: asal mein product page ki delivery line (ProductDetail.astro ka SHIP_LINE)
 // se live uthta hai. Wahan se na mile (page na khule / line na ho) tabhi ye backup text dikhta hai.
@@ -470,6 +471,32 @@ function numParam(v) {
     const n = parseInt(s, 10);
     return isNaN(n) ? 0 : n;
 }
+
+// =====================================================================
+//  [v17] PHONE: koi pabndi nahi. Number kisi bhi digit se shuru ho sakta hai.
+//  Sirf itna saaf hota hai: spaces / - / ( ) / + hat jate hain,
+//  agar customer ne +971 / 00971 / 971 khud likh diya to wo hat jata hai (warna number double ho jata),
+//  aur sab se pehla 0 hat jata hai (0501234567 -> 501234567).
+//  Check sirf itna: kam az kam 7 aur zyada se zyada 15 digit (sirf digit).
+// =====================================================================
+const PHONE_MIN_DIGITS = 7;    // landline / chhote numbers bhi chalte hain
+const PHONE_MAX_DIGITS = 10;   // UAE mobile 9 digit, landline 8 digit; 10 tak thori gunjaish. Is se lamba spam hai
+function normPhone(v) {
+    // sirf digits bachte hain (letters, symbols, emoji sab saaf), is liye order mein koi ganda text nahi ja sakta
+    let p = latinDigits(v).replace(/\D/g, "");
+    if (/^00971\d{7,}$/.test(p)) p = p.slice(5);
+    else if (/^971\d{8,}$/.test(p)) p = p.slice(3);
+    p = p.replace(/^0/, "");
+    return p;
+}
+// "" = number theek, warna customer ko dikhane wala paigham. Pehla digit koi bhi ho sakta hai.
+function phoneErr(p) {
+    if (!/^\d+$/.test(p) || p.length < PHONE_MIN_DIGITS) return "Phone number looks too short. Please check it 📞";
+    if (p.length > PHONE_MAX_DIGITS) return "Phone number looks too long. Please check it 📞";
+    if (/^(\d)\1+$/.test(p)) return "Please enter a valid phone number 📞";   // 0000000 / 1111111 jaisa nakli number
+    return "";
+}
+function phoneOk(p) { return phoneErr(p) === ""; }
 
 // =====================================================================
 //  TURNSTILE (bot captcha). Asli customer ko kuch nazar nahi aata.
@@ -1148,15 +1175,16 @@ async function sendOrder() {
     if (cartBad) { showEliteAlert(cartBad, 6000); return; }
 
     const name = document.getElementById('custName').value.trim();
-    // Phone: kisi bhi zaban ke digits theek ho jate hain
-    let phone = latinDigits(document.getElementById('custPhone').value).replace(/[\s\-()]/g, "");
+    // [v17] Phone: kisi bhi digit se shuru, kisi bhi zaban ke digits theek
+    let phone = normPhone(document.getElementById('custPhone').value);
     const address = document.getElementById('custAddress').value.trim();
     const city = document.getElementById('custCity').value.trim();
     const email = document.getElementById('custEmail').value.trim();
     const method = document.querySelector('input[name="paymentMethod"]:checked').value;
 
     if (!name || !phone || !address || !city) { showEliteAlert("Please fill all details! ✨"); return; }
-    if (!/^0?5\d{8}$/.test(phone)) { showEliteAlert("Enter a valid UAE mobile number, e.g. 5xxxxxxxx 📞"); return; }
+    const phoneProblem = phoneErr(phone);
+    if (phoneProblem) { showEliteAlert(phoneProblem); return; }
 
     // Email optional: khali ho to theek, likha ho to sahi hona chahiye
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
@@ -1164,7 +1192,7 @@ async function sendOrder() {
         return;
     }
 
-    phone = "+971" + phone.replace(/^0/, "");
+    phone = "+971" + phone;
 
     const cdMsg = cooldownCheck();
     if (cdMsg) { showEliteAlert(cdMsg, 6000); return; }
@@ -1301,9 +1329,9 @@ document.getElementById('orderBtn').addEventListener('click', sendOrder);
     let timer = 0;
 
     function complete() {
-        const ph = latinDigits(phoneEl.value).replace(/[\s\-()]/g, "");
+        const ph = normPhone(phoneEl.value);
         return nameEl.value.trim().length >= 2 &&
-               /^0?5\d{8}$/.test(ph) &&
+               phoneOk(ph) &&
                addrEl.value.trim().length >= 3 &&
                cityEl.value.trim().length >= 2;
     }

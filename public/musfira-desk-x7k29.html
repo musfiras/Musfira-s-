@@ -203,6 +203,10 @@
 #mDash .sr-btn.sr-del:hover {background: #dc2626; color: #fff; border-color: #dc2626; }
 #mDash .sr-btn.sr-track {background: #fff7ed; color: #ea580c; border-color: #fed7aa; }
 #mDash .sr-btn.sr-track:hover {background: #ea580c; color: #fff; border-color: #ea580c; }
+#mDash .sr-btn.sr-sku {background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
+#mDash .sr-btn.sr-sku:hover {background: #3730a3; color: #fff; border-color: #3730a3; }
+#mDash .sr-skuline {display: block; margin-top: 3px; font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size: 10px; font-weight: 800; color: #3730a3; word-break: break-all; }
+#mDash .sr-skuline.none {color: #94a3b8; font-family: inherit; font-weight: 600; }
 #mDash .stock-untracked {background: #fffbeb; border-top: 1px solid #fde68a; padding: 12px 0 4px; }
 #mDash .stock-untracked-title {padding: 0 20px 4px; font-size: 12px; font-weight: 800; color: #b45309; }
 #mDash .stock-untracked-help {padding: 0 20px 6px; font-size: 11px; font-weight: 500; color: #92400e; line-height: 1.5; }
@@ -210,8 +214,13 @@
 #mDash .sp-row input {margin-bottom: 8px; }
 #mDash .sp-row .sp-rc {flex: 1 1 auto; min-width: 0; }
 #mDash .sp-row .sp-rq {width: 84px; flex: 0 0 84px; }
+#mDash .sp-row .sp-rs {width: 130px; flex: 0 0 130px; font-size: 12px; }
 #mDash .sp-row .sp-rx {flex: 0 0 38px; height: 44px; border: 1px solid var(--border-color); background: #f1f5f9; color: var(--text-muted); border-radius: 10px; font-weight: 800; cursor: pointer; }
 #mDash .sp-row .sp-rx:hover {background: #dc2626; color: #fff; border-color: #dc2626; }
+@media (max-width: 480px) {
+#mDash .sp-row {flex-wrap: wrap; }
+#mDash .sp-row .sp-rc {flex: 1 1 100%; }
+#mDash .sp-row .sp-rs {flex: 1 1 auto; width: auto; } }
 #mDash .sp-addrow {width: 100%; background: #f0fdf4; color: #16a34a; border: 1px dashed #86efac; padding: 10px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; margin-bottom: 14px; }
 #mDash .sp-addrow:hover {background: #16a34a; color: #fff; border-color: #16a34a; }
 #mDash .sp-toggle {cursor: pointer; user-select: none; }
@@ -531,7 +540,7 @@
     <div id="spFixedWrap" class="sp-fixed" style="display:none;"></div>
 
     <div id="spRowsWrap">
-      <label>Colors &amp; stock in hand <span class="req">*</span></label>
+      <label>Colors, stock in hand &amp; SKU <span class="req">*</span></label>
       <div id="spRows"></div>
       <button type="button" class="sp-addrow" onclick="addColorRow()">➕ Add another color</button>
     </div>
@@ -552,7 +561,7 @@
 <div id="importPopupBg" class="tracking-popup-bg">
   <div class="tracking-popup imp-popup">
     <h3>📥 Import from Store Page</h3>
-    <p>Page chunein aur Fetch karein. Phir jo products chahiye tick karein, ya naam se search karke sirf wohi chunein. Har product ke box mein <b>Color=Qty</b> likha hota hai (jaise <b>Blush Pink=5, Classic Black=3</b>), aap edit kar sakte hain.</p>
+    <p>Page chunein aur Fetch karein. Phir jo products chahiye tick karein, ya naam se search karke sirf wohi chunein. Har product ke box mein <b>Color=Qty=SKU</b> likha hota hai (jaise <b>Blush Pink=5=SYST-P-BLS, Classic Black=3=SYST-C-BLK</b>). Qty aur SKU products.js se khud aate hain, aap edit kar sakte hain.</p>
     <label for="impPage">Store page</label>
     <select id="impPage"></select>
     <button type="button" class="popup-confirm-btn" style="width:100%;margin-bottom:12px;" onclick="impFetch()">🔍 Fetch products from page</button>
@@ -1882,7 +1891,7 @@ function renderStock(){
     const sev=(g.out||g.crit)?' sev-red':(g.low?' sev-low':'');
     let h=`<div class="stock-prod${sev}"><div class="stock-prod-title sp-toggle" onclick="toggleStockProd(${gi})"><span>${open?'▼':'▶'} 🛍️ ${escHtml(g.name)} ${badges}</span><span class="stock-prod-sum">${g.rows.length} color${g.rows.length>1?'s':''} · ${totLeft} left in total</span></div>`;
     if(open){
-      h+='<div class="stock-row stock-labels"><div>Color</div><div>Total in</div><div>Sold</div><div>Left</div><div>Last sold</div><div>Last restock</div><div>Actions</div></div>';
+      h+='<div class="stock-row stock-labels"><div>Color / SKU</div><div>Total in</div><div>Sold</div><div>Left</div><div>Last sold</div><div>Last restock</div><div>Actions</div></div>';
       g.rows.forEach(r=>{
         const x=r.x, s=x.s;
         const leftCls=(x.state==='out'||x.state==='crit')?'s-out':(x.state==='low'?'s-low':'s-ok');
@@ -1898,8 +1907,11 @@ function renderStock(){
         const soldTxt=x.last
           ? `${escHtml(agoText(x.last))}<span class="sr-sub">${escHtml(shortDate(x.last))}</span>`
           : '<span class="sr-sub">No sale yet</span>';
+        const skuLine=s.sku
+          ? `<span class="sr-skuline">🔐 ${escHtml(s.sku)}</span>`
+          : '<span class="sr-skuline none">no SKU in database</span>';
         h+=`<div class="stock-row">
-          <div class="sr-color" data-label="Color">${escHtml(s.color==='-'?'(no color)':s.color)}${x.justSold?'<span class="sr-just">🔥 Just sold · '+escHtml(agoText(x.last))+'</span>':''}</div>
+          <div class="sr-color" data-label="Color">${escHtml(s.color==='-'?'(no color)':s.color)}${x.justSold?'<span class="sr-just">🔥 Just sold · '+escHtml(agoText(x.last))+'</span>':''}${skuLine}</div>
           <div data-label="Total in">${s.total}</div>
           <div data-label="Sold">${x.sold}</div>
           <div data-label="Left"><span class="sr-left ${leftCls}">${x.left}</span>${stateTxt}</div>
@@ -1908,6 +1920,7 @@ function renderStock(){
           <div class="sr-actions">
             <button class="sr-btn sr-restock" onclick="openStockPopup('restock',${r.i})">+ Restock</button>
             <button class="sr-btn sr-fix" onclick="openStockPopup('fix',${r.i})">✏️ Fix</button>
+            <button class="sr-btn sr-sku" onclick="openSkuEdit(${r.i})">🔐 SKU</button>
             <button class="sr-btn sr-del" onclick="removeStockLine(${r.i})">🗑</button>
           </div>
         </div>`;
@@ -2038,11 +2051,11 @@ function pdPick(el){
   const c=catalog.find(x=>sNorm(x.name)===sNorm(name));
   if(c && c.colors.length){
     const box=document.getElementById('spRows');
-    const empty=Array.from(box.querySelectorAll('.sp-row')).every(r=>!r.querySelector('.sp-rc').value.trim()&&!r.querySelector('.sp-rq').value.trim());
+    const empty=Array.from(box.querySelectorAll('.sp-row')).every(r=>!r.querySelector('.sp-rc').value.trim()&&!r.querySelector('.sp-rq').value.trim()&&!r.querySelector('.sp-rs').value.trim());
     if(empty){
       box.innerHTML='';
-      c.colors.forEach(col=>{ if(!allStock.some(s=>sKey(s.product,s.color)===sKey(name,col.name))) addColorRow(col.name, col.qty==null?'':col.qty); });
-      if(!box.children.length) addColorRow('','');
+      c.colors.forEach(col=>{ if(!allStock.some(s=>sKey(s.product,s.color)===sKey(name,col.name))) addColorRow(col.name, col.qty==null?'':col.qty, col.sku||''); });
+      if(!box.children.length) addColorRow('','','');
     }
   }
 }
@@ -2050,21 +2063,35 @@ document.addEventListener('click',function(e){
   if(!e.target.closest('.pd-wrap')){ const b=document.getElementById('pdList'); if(b) b.style.display='none'; }
 });
 
-function addColorRow(color, qty){
+// Store page se aaya hua SKU (catalog) aur stock mein maujood line
+function catSku(product,color){
+  const c=catalog.find(x=>sNorm(x.name)===sNorm(product));
+  if(!c) return '';
+  const want=sNorm(color==='-'?'':color);
+  const col=c.colors.find(x=>sNorm(x.name)===want);
+  return (col&&col.sku)?String(col.sku):'';
+}
+function stockLine(product,color){
+  return allStock.find(s=>sKey(s.product,s.color)===sKey(product,color||'-'));
+}
+
+function addColorRow(color, qty, sku){
   const box=document.getElementById('spRows');
   if(box.children.length>=20){ showEliteAlert("Ek baar mein 20 colors tak add kar sakte hain."); return; }
   const row=document.createElement('div'); row.className='sp-row';
   row.innerHTML='<input type="text" class="sp-rc" placeholder="Color e.g. Blush Pink" autocomplete="off" oninput="this.classList.remove(\'input-error\')">'+
     '<input type="number" class="sp-rq" min="0" step="1" inputmode="numeric" placeholder="Qty" oninput="this.classList.remove(\'input-error\')">'+
+    '<input type="text" class="sp-rs" placeholder="SKU (optional)" autocomplete="off" spellcheck="false" oninput="this.classList.remove(\'input-error\')">'+
     '<button type="button" class="sp-rx" title="Remove this color" onclick="removeColorRow(this)">✕</button>';
   if(color) row.querySelector('.sp-rc').value=color;
   if(qty!=null && qty!=="") row.querySelector('.sp-rq').value=qty;
+  if(sku) row.querySelector('.sp-rs').value=sku;
   box.appendChild(row);
   return row;
 }
 function removeColorRow(btn){
   const box=document.getElementById('spRows');
-  if(box.children.length<=1){ const r=btn.parentNode; r.querySelector('.sp-rc').value=""; r.querySelector('.sp-rq').value=""; return; }
+  if(box.children.length<=1){ const r=btn.parentNode; r.querySelector('.sp-rc').value=""; r.querySelector('.sp-rq').value=""; r.querySelector('.sp-rs').value=""; return; }
   btn.parentNode.remove();
 }
 
@@ -2083,7 +2110,7 @@ function openStockPopup(mode, idx){
 
   if(mode==='add' || mode==='track'){
     title.innerText="➕ Add Product / Color";
-    help.innerText="Product ka naam list se chunein ya type karein, phir har color ki quantity likhein. Aur colors ke liye '➕ Add another color' dabayein. Naam bilkul waisa likhein jaisa order mein aata hai. Quantity = abhi aap ke paas kitna stock hai.";
+    help.innerText="Product ka naam list se chunein ya type karein, phir har color ki quantity likhein. SKU optional hai (Import se ya products.js se khud bhi aa jata hai). Aur colors ke liye '➕ Add another color' dabayein. Naam bilkul waisa likhein jaisa order mein aata hai. Quantity = abhi aap ke paas kitna stock hai.";
     nameWrap.style.display="block"; fixed.style.display="none";
     document.getElementById('spColorLbl').style.display="none"; cEl.style.display="none";
     document.getElementById('spRowsWrap').style.display="block";
@@ -2093,9 +2120,9 @@ function openStockPopup(mode, idx){
     if(mode==='track' && stockUntracked[idx]){
       const t=stockUntracked[idx];
       pEl.value=t.product;
-      stockUntracked.filter(u=>sNorm(u.product)===sNorm(t.product)).forEach(u=>addColorRow(u.color==='-'?"":u.color,""));
+      stockUntracked.filter(u=>sNorm(u.product)===sNorm(t.product)).forEach(u=>addColorRow(u.color==='-'?"":u.color,"",catSku(t.product,u.color)));
     }
-    if(!document.getElementById('spRows').children.length) addColorRow("","");
+    if(!document.getElementById('spRows').children.length) addColorRow("","","");
   } else {
     const x=stockView[idx];
     if(!x){ stockPopup=null; return; }
@@ -2139,15 +2166,25 @@ function submitStockPopup(){
     rowEls.forEach(r=>r.querySelectorAll('input').forEach(i=>i.classList.remove('input-error')));
     const payloads=[], seen={};
     for(const r of rowEls){
-      const cIn=r.querySelector('.sp-rc'), qIn=r.querySelector('.sp-rq');
+      const cIn=r.querySelector('.sp-rc'), qIn=r.querySelector('.sp-rq'), sIn=r.querySelector('.sp-rs');
       const color=cIn.value.trim(), qRaw=nd(qIn.value).trim();
-      if(!color && !qRaw) continue;
+      const skuV=cleanSku(sIn?sIn.value:'');
+      if(!color && !qRaw && !skuV) continue;
       const q=parseInt(qRaw,10);
+      const exist=stockLine(product,color);
+      if(exist && skuV && qRaw===""){
+        // Ye color pehle se stock mein hai: sirf SKU set hoga
+        const k0=sNorm(color);
+        if(seen[k0]){ cIn.classList.add('input-error'); showEliteAlert("Ye color list mein do dafa hai: "+(color||"(no color)")); cIn.focus(); return; }
+        seen[k0]=1;
+        payloads.push({action:'setSku', product:exist.product, color:exist.color, sku:skuV});
+        continue;
+      }
       if(qRaw==="" || isNaN(q) || q<0){ qIn.classList.add('input-error'); showEliteAlert("Har color ki valid quantity likhein (0 ya zyada)."); qIn.focus(); return; }
       const k=sNorm(color);
       if(seen[k]){ cIn.classList.add('input-error'); showEliteAlert("Ye color list mein do dafa hai: "+(color||"(no color)")); cIn.focus(); return; }
       seen[k]=1;
-      payloads.push({action:'addStock', product:product, color:color, qty:q, countOld:countOld, page:document.getElementById('spPage').value});
+      payloads.push({action:'addStock', product:product, color:color, qty:q, countOld:countOld, page:document.getElementById('spPage').value, sku:skuV});
     }
     if(!payloads.length){ showEliteAlert("Kam az kam ek color ki quantity likhein."); return; }
 
@@ -2197,6 +2234,28 @@ function submitStockPopup(){
     .catch(()=>{ showEliteAlert("Network error. Stock was not saved."); showLoader(false); });
 }
 
+// SKU button: purani line ka SKU dashboard se set / badalna (khali = hata do)
+function openSkuEdit(idx){
+  const x=stockView[idx];
+  if(!x) return;
+  const label=x.s.product+(x.s.color&&x.s.color!=='-'?' — '+x.s.color:'');
+  const v=prompt('Zambeel SKU likhein:\n'+label+'\n\n(Khali chhorein to SKU hat jayega)', x.s.sku||'');
+  if(v===null) return;
+  const sku=cleanSku(v);
+  showLoader(true);
+  api({action:'setSku', product:x.s.product, color:x.s.color, sku:sku})
+    .then(res=>{
+      if(isDenied(res)){ handleDenied(); return; }
+      if(res && res.status==="success"){
+        showEliteAlert(sku?"SKU save ho gaya ✅":"SKU hata diya gaya.");
+        return loadStock().then(()=>showLoader(false));
+      }
+      showEliteAlert((res&&res.message)?res.message:"SKU save nahi hua. Worker ka naya code deploy hai?");
+      showLoader(false);
+    })
+    .catch(()=>{ showEliteAlert("Network error. SKU save nahi hua."); showLoader(false); });
+}
+
 function removeStockLine(idx){
   const x=stockView[idx];
   if(!x) return;
@@ -2213,7 +2272,7 @@ function removeStockLine(idx){
 }
 
 // =====================================================================
-//  IMPORT FROM STORE PAGE
+//  IMPORT FROM STORE PAGE  (Color=Qty=SKU)
 // =====================================================================
 const STORE_PAGES=[
   {name:'Store (Home)',url:'https://www.musfiras.com/store'},
@@ -2245,6 +2304,23 @@ function openImport(){
 }
 function closeImport(){ document.getElementById('importPopupBg').style.display='none'; }
 
+// "Color=Qty=SKU"  |  "Color=Qty"  |  "Color=SKU"  |  "Color"
+function impParse(it){
+  const t=nd(it).trim();
+  let m=t.match(/^(.*?)\s*=\s*(\d+)\s*=\s*(\S+)$/);
+  if(m) return {color:m[1].trim(), q:parseInt(m[2],10), sku:cleanSku(m[3])};
+  m=t.match(/^(.*?)\s*=\s*(\d+)$/);
+  if(m) return {color:m[1].trim(), q:parseInt(m[2],10), sku:''};
+  m=t.match(/^(.*?)\s*=\s*(\S*\D\S*)$/);
+  if(m) return {color:m[1].trim(), q:NaN, sku:cleanSku(m[2])};
+  return {color:t, q:NaN, sku:''};
+}
+function impColorTxt(c){
+  const sku=cleanSku(c.sku||'');
+  if(c.qty!=null) return c.name+'='+c.qty+(sku?'='+sku:'');
+  return c.name+(sku?'='+sku:'');
+}
+
 function impFetch(){
   const url=document.getElementById('impPage').value;
   const st=document.getElementById('impStatus');
@@ -2253,21 +2329,33 @@ function impFetch(){
   document.getElementById('impBox').style.display='none';
   api({action:'readStorePage',url:url}).then(res=>{
     if(res && res.status==='success' && Array.isArray(res.products)){
-      let noQty=0;
+      let noQty=0, withSku=0, skuFixAll=0;
       impData=res.products.map(p=>{
-        const cols=(p.colors||[]).map(c=>(typeof c==='string')?{name:c,qty:null}:c);
+        const cols=(p.colors||[]).map(c=>(typeof c==='string')?{name:c,qty:null,sku:''}:c);
         const fresh=cols.filter(c=>!impTracked(p.name,c.name));
+        // Stock mein pehle se hain par database mein SKU nahi / alag hai: sirf SKU update hoga
+        const skuFix=cols.filter(c=>{
+          if(!cleanSku(c.sku||'')) return false;
+          const line=stockLine(p.name,c.name);
+          return !!line && cleanSku(line.sku||'')!==cleanSku(c.sku);
+        });
         fresh.forEach(c=>{ if(c.qty==null) noQty++; });
-        const done=cols.length?(fresh.length===0):impTracked(p.name,'');
-        return {name:p.name, colorsTxt:fresh.map(c=>c.name+(c.qty==null?'':'='+c.qty)).join(', '), warn:!!p.warn, sel:!done, done:done};
+        cols.forEach(c=>{ if(cleanSku(c.sku||'')) withSku++; });
+        skuFixAll+=skuFix.length;
+        const done=cols.length?(fresh.length===0 && skuFix.length===0):impTracked(p.name,'');
+        return {name:p.name, colorsTxt:fresh.concat(skuFix).map(impColorTxt).join(', '), warn:!!p.warn, sel:!done, done:done, skuPending:skuFix.length};
       });
       res.products.forEach(p=>{
-        const cols=(p.colors||[]).map(c=>(typeof c==='string')?{name:c,qty:null}:c);
+        const cols=(p.colors||[]).map(c=>(typeof c==='string')?{name:c,qty:null,sku:''}:c);
         const row={name:p.name, colors:cols};
         const i=catalog.findIndex(c=>sNorm(c.name)===sNorm(p.name));
         if(i>=0) catalog[i]=row; else catalog.push(row);
       });
-      st.innerText='✅ '+impData.length+' products mile.'+(noQty?(' ⚠️ '+noQty+' colors ki qty page se nahi mili. Default qty niche likhein ya box mein Color=5 likhein.'):'');
+      let skuMsg='';
+      if(res.skuFeed==='ok') skuMsg=' 🔐 SKU products.js se aa gaye ('+withSku+' colors).'+(skuFixAll?(' '+skuFixAll+' purani line ka SKU update hoga.'):'');
+      else if(res.skuFeed==='failed') skuMsg=' ⚠️ SKU feed fail hui (SKU_FEED_KEY ya SKU_FEED_URL check karein). SKU baad mein SKU button se daal sakte hain.';
+      else if(res.skuFeed==='off') skuMsg=' ℹ️ SKU feed off hai (worker mein SKU_FEED secrets nahi lage).';
+      st.innerText='✅ '+impData.length+' products mile.'+(noQty?(' ⚠️ '+noQty+' colors ki qty page se nahi mili. Default qty niche likhein ya box mein Color=5 likhein.'):'')+skuMsg;
       document.getElementById('impSearch').value='';
       document.getElementById('impBox').style.display='block';
       impRender();
@@ -2288,8 +2376,8 @@ function impRender(){
     const p=x.p,i=x.i;
     return `<div class="imp-item">
       <label class="imp-head"><input type="checkbox" ${p.sel?'checked':''} onchange="impData[${i}].sel=this.checked;impCount()"> <span>${escHtml(p.name)}</span>
-      ${p.warn?'<span class="imp-warn">⚠️ colors check karein</span>':''}${p.done?'<span class="imp-done">✔ pehle se stock mein</span>':''}</label>
-      <input type="text" value="${escHtml(p.colorsTxt)}" placeholder="Color=Qty, Color2=Qty (khali = no color)" oninput="impData[${i}].colorsTxt=this.value">
+      ${p.warn?'<span class="imp-warn">⚠️ colors check karein</span>':''}${p.skuPending?'<span class="imp-warn">🔐 '+p.skuPending+' SKU update</span>':''}${p.done?'<span class="imp-done">✔ pehle se stock mein</span>':''}</label>
+      <input type="text" value="${escHtml(p.colorsTxt)}" placeholder="Color=Qty=SKU, Color2=Qty=SKU (khali = no color)" oninput="impData[${i}].colorsTxt=this.value">
     </div>`;
   }).join('');
   if(list.length>MAXR) h+=`<div class="pd-note">+${list.length-MAXR} aur... naam type karke search karein</div>`;
@@ -2317,16 +2405,23 @@ function impSubmit(){
     const list=items.length?items:[''];
     const seen={};
     for(const it of list){
-      const m=nd(it).match(/^(.*?)\s*=\s*(\d+)$/);
-      const color=m?m[1].trim():it;
-      const q=m?parseInt(m[2],10):dnum;
-      if(isNaN(q)||q<0){ showEliteAlert('"'+p.name+(color?' — '+color:'')+'" ki qty nahi hai. Default qty likhein ya Color=5 likhein.'); return; }
+      const pr=impParse(it);
+      const color=pr.color;
       if(seen[sNorm(color)]) continue; seen[sNorm(color)]=1;
-      if(!impTracked(p.name,color)) jobs.push({action:'addStock',product:p.name,color:color,qty:q,countOld:countOld,page:impPageName});
+      const line=stockLine(p.name,color);
+      if(line){
+        // Pehle se stock mein: qty ko haath nahi lagate, sirf SKU (agar alag ho)
+        if(pr.sku && cleanSku(line.sku||'')!==pr.sku) jobs.push({action:'setSku',product:line.product,color:line.color,sku:pr.sku});
+        continue;
+      }
+      const q=isNaN(pr.q)?dnum:pr.q;
+      if(isNaN(q)||q<0){ showEliteAlert('"'+p.name+(color?' — '+color:'')+'" ki qty nahi hai. Default qty likhein ya Color=5 likhein.'); return; }
+      jobs.push({action:'addStock',product:p.name,color:color,qty:q,countOld:countOld,page:impPageName,sku:pr.sku});
     }
   }
   if(!jobs.length){ showEliteAlert('Add karne ko kuch nahi mila. Products tick karein.'); return; }
-  if(!confirm(jobs.length+' product/color lines stock mein add hongi. Continue?')) return;
+  const nAdd=jobs.filter(j=>j.action==='addStock').length, nSku=jobs.length-nAdd;
+  if(!confirm((nAdd?(nAdd+' product/color lines stock mein add hongi'):'')+(nAdd&&nSku?' aur ':'')+(nSku?(nSku+' lines ka SKU update hoga'):'')+'. Continue?')) return;
   closeImport(); showLoader(true);
   const lo=document.getElementById('loaderOverlay');
   let ok=0, bad=[], denied=false, i=0;
@@ -3037,1370 +3132,720 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
 <!-- =====================================================================
      MUSFIRA DESK: ELITE ANALYTICS ADD-ON
      Kahan paste karna hai: dashboard ke bilkul END mein, aakhri </script> ke baad
-     aur 
-<!-- =====================================================================
-     MUSFIRA DESK: SKU ADD-ON
-     Kahan paste karna hai: dashboard ke bilkul END mein, sab se aakhri </script> ke baad
-     aur </body> se pehle. Baqi poora dashboard code bilkul same rehta hai.
+     aur </body> se pehle. Baqi poora code bilkul same rehta hai.
      ===================================================================== -->
 <script is:inline>
 (function(){
-  if(window.__skuAddon) return; window.__skuAddon=true;
+  if(window.__anxAddon) return; window.__anxAddon=true;
   const $=id=>document.getElementById(id);
-
-  /* ---------- CSS ---------- */
-  const st=document.createElement('style');
-  st.textContent=`
-#mDash .sr-btn.sr-sku{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}
-#mDash .sr-btn.sr-sku:hover{background:#3730a3;color:#fff;border-color:#3730a3}
-#mDash .sr-skuline{display:block;margin-top:3px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:800;color:#3730a3;word-break:break-all}
-#mDash .sr-skuline.none{color:#94a3b8;font-family:inherit;font-weight:600}
-#mDash .sp-row .sp-rs{width:130px;flex:0 0 130px;font-size:12px}
-@media (max-width:480px){#mDash .sp-row{flex-wrap:wrap}#mDash .sp-row .sp-rc{flex:1 1 100%}#mDash .sp-row .sp-rs{flex:1 1 auto;width:auto}}
-`;
-  document.head.appendChild(st);
-
-  /* ---------- helpers ---------- */
-  function stockLine(product,color){
-    return allStock.find(s=>sKey(s.product,s.color)===sKey(product,color||'-'));
-  }
-  function catSku(product,color){
-    const c=catalog.find(x=>sNorm(x.name)===sNorm(product));
-    if(!c) return '';
-    const want=sNorm(color==='-'?'':color);
-    const col=c.colors.find(x=>sNorm(x.name)===want);
-    return (col&&col.sku)?String(col.sku):'';
-  }
-  // "Color=Qty=SKU" | "Color=Qty" | "Color=SKU" | "Color"
-  function impParse(it){
-    const t=nd(it).trim();
-    let m=t.match(/^(.*?)\s*=\s*(\d+)\s*=\s*(\S+)$/);
-    if(m) return {color:m[1].trim(), q:parseInt(m[2],10), sku:cleanSku(m[3])};
-    m=t.match(/^(.*?)\s*=\s*(\d+)$/);
-    if(m) return {color:m[1].trim(), q:parseInt(m[2],10), sku:''};
-    m=t.match(/^(.*?)\s*=\s*(\S*\D\S*)$/);
-    if(m) return {color:m[1].trim(), q:NaN, sku:cleanSku(m[2])};
-    return {color:t, q:NaN, sku:''};
-  }
-  function impColorTxt(c){
-    const sku=cleanSku(c.sku||'');
-    if(c.qty!=null) return c.name+'='+c.qty+(sku?'='+sku:'');
-    return c.name+(sku?'='+sku:'');
-  }
-
-  /* ---------- Import popup ka text ---------- */
-  try{
-    const p=document.querySelector('#importPopupBg p');
-    if(p) p.innerHTML='Page chunein aur Fetch karein. Phir jo products chahiye tick karein, ya naam se search karke sirf wohi chunein. Har product ke box mein <b>Color=Qty=SKU</b> likha hota hai (jaise <b>Blush Pink=5=SYST-P-BLS, Classic Black=3=SYST-C-BLK</b>). Qty aur SKU products.js se khud aate hain, aap edit kar sakte hain.';
-    const lb=document.querySelector('#spRowsWrap > label');
-    if(lb) lb.innerHTML='Colors, stock in hand &amp; SKU <span class="req">*</span>';
-  }catch(e){}
-
-  /* ---------- Add popup: har color ke saath SKU box ---------- */
-  addColorRow=function(color, qty, sku){
-    const box=$('spRows');
-    if(box.children.length>=20){ showEliteAlert("Ek baar mein 20 colors tak add kar sakte hain."); return; }
-    const row=document.createElement('div'); row.className='sp-row';
-    row.innerHTML='<input type="text" class="sp-rc" placeholder="Color e.g. Blush Pink" autocomplete="off" oninput="this.classList.remove(\'input-error\')">'+
-      '<input type="number" class="sp-rq" min="0" step="1" inputmode="numeric" placeholder="Qty" oninput="this.classList.remove(\'input-error\')">'+
-      '<input type="text" class="sp-rs" placeholder="SKU (optional)" autocomplete="off" spellcheck="false" oninput="this.classList.remove(\'input-error\')">'+
-      '<button type="button" class="sp-rx" title="Remove this color" onclick="removeColorRow(this)">✕</button>';
-    if(color) row.querySelector('.sp-rc').value=color;
-    if(qty!=null && qty!=="") row.querySelector('.sp-rq').value=qty;
-    if(sku) row.querySelector('.sp-rs').value=sku;
-    box.appendChild(row);
-    return row;
-  };
-  removeColorRow=function(btn){
-    const box=$('spRows');
-    if(box.children.length<=1){ const r=btn.parentNode; r.querySelector('.sp-rc').value=""; r.querySelector('.sp-rq').value=""; r.querySelector('.sp-rs').value=""; return; }
-    btn.parentNode.remove();
-  };
-  pdPick=function(el){
-    const name=el.dataset.n;
-    $('spProduct').value=name;
-    $('pdList').style.display='none';
-    const c=catalog.find(x=>sNorm(x.name)===sNorm(name));
-    if(c && c.colors.length){
-      const box=$('spRows');
-      const empty=Array.from(box.querySelectorAll('.sp-row')).every(r=>!r.querySelector('.sp-rc').value.trim()&&!r.querySelector('.sp-rq').value.trim()&&!r.querySelector('.sp-rs').value.trim());
-      if(empty){
-        box.innerHTML='';
-        c.colors.forEach(col=>{ if(!allStock.some(s=>sKey(s.product,s.color)===sKey(name,col.name))) addColorRow(col.name, col.qty==null?'':col.qty, col.sku||''); });
-        if(!box.children.length) addColorRow('','','');
-      }
-    }
-  };
-  const _osp=openStockPopup;
-  openStockPopup=function(mode,idx){
-    _osp(mode,idx);
-    try{
-      if((mode==='track'||mode==='add') && stockPopup){
-        const product=$('spProduct').value.trim();
-        document.querySelectorAll('#spRows .sp-row').forEach(r=>{
-          const s=r.querySelector('.sp-rs');
-          if(s && !s.value && product) s.value=catSku(product, r.querySelector('.sp-rc').value.trim());
-        });
-      }
-    }catch(e){}
-  };
-
-  /* ---------- Add popup Save: SKU saath bhejna ---------- */
-  let SKU_PEND={};
-  const _api=api;
-  api=function(p){
-    try{
-      if(p && p.action==='addStock'){
-        const k=sKey(p.product,p.color);
-        if(SKU_PEND[k]) p=Object.assign({sku:SKU_PEND[k]},p);
-      }
-    }catch(e){}
-    return _api(p);
-  };
-  const _sub=submitStockPopup;
-  submitStockPopup=function(){
-    SKU_PEND={};
-    if(!(stockPopup && (stockPopup.mode==='add'||stockPopup.mode==='track'))){ return _sub(); }
-    const product=$('spProduct').value.trim();
-    const rows=Array.from(document.querySelectorAll('#spRows .sp-row'));
-    const direct=[], keep=[];
-    rows.forEach(r=>{
-      const color=r.querySelector('.sp-rc').value.trim();
-      const qRaw=nd(r.querySelector('.sp-rq').value).trim();
-      const s=r.querySelector('.sp-rs');
-      const sku=cleanSku(s?s.value:'');
-      const ex=(product&&sku&&qRaw==="")?stockLine(product,color):null;
-      if(ex){ direct.push({row:r, product:ex.product, color:ex.color, sku:sku}); return; }
-      if(sku) SKU_PEND[sKey(product,color)]=sku;
-      if(color||qRaw) keep.push(r);
-    });
-    if(!direct.length) return _sub();
-    // Pehle se stock mein maujood colors: sirf SKU set hoga (qty nahi chhedi jati)
-    const rest=()=>{
-      direct.forEach(d=>d.row.remove());
-      if(keep.length){ _sub(); }
-      else { closeStockPopup(); showLoader(true); loadStock().then(()=>showLoader(false)); }
-    };
-    showLoader(true);
-    let i=0, ok=0, denied=false;
-    const next=()=>{
-      if(denied||i>=direct.length) return Promise.resolve();
-      const d=direct[i++];
-      return _api({action:'setSku', product:d.product, color:d.color, sku:d.sku})
-        .then(res=>{ if(isDenied(res)){ denied=true; return; } if(res&&res.status==='success') ok++; })
-        .catch(()=>{}).then(next);
-    };
-    next().then(()=>{
-      showLoader(false);
-      if(denied){ handleDenied(); return; }
-      showEliteAlert(ok+' lines ka SKU save ho gaya ✅');
-      rest();
-    });
-  };
-
-  /* ---------- Import from Store Page (Color=Qty=SKU) ---------- */
-  function skuMsgOf(res){
-    if(res.skuFeed==='ok') return '🔐 SKU products.js se aa gaye. ';
-    if(res.skuFeed==='failed') return '⚠️ SKU feed fail hui (SKU_FEED_KEY / SKU_FEED_URL check karein). ';
-    if(res.skuFeed==='off') return 'ℹ️ SKU feed off hai (worker mein SKU_FEED secrets nahi lage). ';
-    return '';
-  }
-  impFetch=function(){
-    const url=$('impPage').value;
-    const st2=$('impStatus');
-    st2.innerText='⌛ Page se products utha raha hun...';
-    impPageName=$('impPage').selectedOptions[0].text;
-    $('impBox').style.display='none';
-    api({action:'readStorePage',url:url}).then(res=>{
-      if(res && res.status==='success' && Array.isArray(res.products)){
-        let noQty=0;
-        impData=res.products.map(p=>{
-          const cols=(p.colors||[]).map(c=>(typeof c==='string')?{name:c,qty:null,sku:''}:c);
-          const fresh=cols.filter(c=>!impTracked(p.name,c.name));
-          const skuFix=cols.filter(c=>{
-            const sk=cleanSku(c.sku||''); if(!sk) return false;
-            const ln=stockLine(p.name,c.name);
-            return !!ln && cleanSku(ln.sku||'')!==sk;
-          });
-          fresh.forEach(c=>{ if(c.qty==null) noQty++; });
-          const done=cols.length?(fresh.length===0 && skuFix.length===0):impTracked(p.name,'');
-          return {name:p.name, colorsTxt:fresh.concat(skuFix).map(impColorTxt).join(', '), warn:!!p.warn, sel:!done, done:done};
-        });
-        res.products.forEach(p=>{
-          const cols=(p.colors||[]).map(c=>(typeof c==='string')?{name:c,qty:null,sku:''}:c);
-          const row={name:p.name, colors:cols};
-          const i=catalog.findIndex(c=>sNorm(c.name)===sNorm(p.name));
-          if(i>=0) catalog[i]=row; else catalog.push(row);
-        });
-        st2.innerText=skuMsgOf(res)+'✅ '+impData.length+' products mile.'+(noQty?(' ⚠️ '+noQty+' colors ki qty page se nahi mili. Default qty niche likhein ya box mein Color=5 likhein.'):'');
-        $('impSearch').value='';
-        $('impBox').style.display='block';
-        impRender();
-        impAssignPages(res.products, impPageName);
-      } else if(res && res.message==='Access Denied'){
-        st2.innerText='Worker mein readStorePage abhi add nahi hua. Naya worker code deploy karein.';
-      } else {
-        st2.innerText=(res&&res.message)?res.message:'Page nahi khula. Dobara try karein.';
-      }
-    }).catch(()=>{ st2.innerText='Network error. Dobara try karein.'; });
-  };
-  impSubmit=function(){
-    const dq=nd($('impQty').value).trim();
-    const dnum=parseInt(dq,10);
-    const countOld=$('impOld').checked;
-    const jobs=[];
-    for(const p of impData){
-      if(!p.sel) continue;
-      const items=String(p.colorsTxt).split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);
-      const list=items.length?items:[''];
-      const seen={};
-      for(const it of list){
-        const pr=impParse(it);
-        const color=pr.color;
-        const line0=stockLine(p.name,color);
-        if(line0){
-          // Pehle se stock mein: qty ko haath nahi lagate, sirf SKU (agar alag ho)
-          if(!seen[sNorm(color)]){
-            seen[sNorm(color)]=1;
-            if(pr.sku && cleanSku(line0.sku||'')!==pr.sku) jobs.push({action:'setSku',product:line0.product,color:line0.color,sku:pr.sku});
-          }
-          continue;
-        }
-        const q=isNaN(pr.q)?dnum:pr.q;
-        if(isNaN(q)||q<0){ showEliteAlert('"'+p.name+(color?' — '+color:'')+'" ki qty nahi hai. Default qty likhein ya Color=5 likhein.'); return; }
-        if(seen[sNorm(color)]) continue; seen[sNorm(color)]=1;
-        jobs.push({action:'addStock',product:p.name,color:color,qty:q,countOld:countOld,page:impPageName,sku:pr.sku});
-      }
-    }
-    if(!jobs.length){ showEliteAlert('Add karne ko kuch nahi mila. Products tick karein.'); return; }
-    const nAdd=jobs.filter(j=>j.action==='addStock').length, nSku=jobs.length-nAdd;
-    if(!confirm((nAdd?(nAdd+' product/color lines stock mein add hongi'):'')+(nAdd&&nSku?' aur ':'')+(nSku?(nSku+' lines ka SKU update hoga'):'')+'. Continue?')) return;
-    closeImport(); showLoader(true);
-    const lo=$('loaderOverlay');
-    let ok=0, bad=[], denied=false, i=0;
-    const next=()=>{
-      if(denied||i>=jobs.length) return Promise.resolve();
-      const j=jobs[i++]; lo.innerText='⌛ Saving '+i+' / '+jobs.length+'...';
-      return _api(j).then(res=>{
-        if(isDenied(res)){ denied=true; return; }
-        if(res&&res.status==='success') ok++; else bad.push(j.product+(j.color?' — '+j.color:''));
-      }).catch(()=>{ bad.push(j.product+(j.color?' — '+j.color:'')); }).then(next);
-    };
-    next().then(()=>{
-      lo.innerText='⌛ Syncing pipeline...';
-      if(denied){ handleDenied(); return; }
-      showEliteAlert(ok+' lines saved'+(bad.length?'. Not saved: '+bad.slice(0,5).join(' | ')+(bad.length>5?' ...':''):' ✅'));
-      return loadStock().then(()=>showLoader(false));
-    });
-  };
-
-  /* ---------- Stock rows: SKU line + SKU button ---------- */
-  function openSkuEdit(idx){
-    const x=stockView[idx];
-    if(!x) return;
-    const label=x.s.product+(x.s.color&&x.s.color!=='-'?' — '+x.s.color:'');
-    const v=prompt('Zambeel SKU likhein:\n'+label+'\n\n(Khali chhorein to SKU hat jayega)', x.s.sku||'');
-    if(v===null) return;
-    const sku=cleanSku(v);
-    showLoader(true);
-    _api({action:'setSku', product:x.s.product, color:x.s.color, sku:sku})
-      .then(res=>{
-        if(isDenied(res)){ handleDenied(); return; }
-        if(res && res.status==="success"){
-          showEliteAlert(sku?"SKU save ho gaya ✅":"SKU hata diya gaya.");
-          return loadStock().then(()=>showLoader(false));
-        }
-        showEliteAlert((res&&res.message)?res.message:"SKU save nahi hua. Worker ka naya code deploy hai?");
-        showLoader(false);
-      })
-      .catch(()=>{ showEliteAlert("Network error. SKU save nahi hua."); showLoader(false); });
-  }
-  window.openSkuEdit=openSkuEdit;
-  function skuDecorate(){
-    document.querySelectorAll('#stockBody .stock-row').forEach(row=>{
-      if(row.dataset.skud) return;
-      const fix=row.querySelector('.sr-fix'); if(!fix) return;
-      const m=String(fix.getAttribute('onclick')||'').match(/'fix',(\d+)/); if(!m) return;
-      const idx=+m[1], x=stockView[idx]; if(!x) return;
-      row.dataset.skud='1';
-      const c=row.querySelector('.sr-color');
-      if(c){
-        const sp=document.createElement('span');
-        sp.className='sr-skuline'+(x.s.sku?'':' none');
-        sp.textContent=x.s.sku?('🔐 '+x.s.sku):'no SKU in database';
-        c.appendChild(sp);
-      }
-      const b=document.createElement('button');
-      b.type='button'; b.className='sr-btn sr-sku'; b.textContent='🔐 SKU';
-      b.onclick=function(){ openSkuEdit(idx); };
-      fix.after(b);
-    });
-  }
-  const _rs=renderStock;
-  renderStock=function(){ _rs.apply(this,arguments); try{ skuDecorate(); }catch(e){ console.error(e); } };
-  try{ if(stockLoaded) renderStock(); }catch(e){}
-})();
-</script>
-</body> </body> se pehle. Baqi poora dashboard code bilkul same rehta hai.
-     ===================================================================== -->
-<script is:inline>
-(function(){
-  if(window.__skuAddon) return; window.__skuAddon=true;
-  const $=id=>document.getElementById(id);
-
-  /* ---------- CSS ---------- */
-  const st=document.createElement('style');
-  st.textContent=`
-#mDash .sr-btn.sr-sku{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}
-#mDash .sr-btn.sr-sku:hover{background:#3730a3;color:#fff;border-color:#3730a3}
-#mDash .sr-skuline{display:block;margin-top:3px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:800;color:#3730a3;word-break:break-all}
-#mDash .sr-skuline.none{color:#94a3b8;font-family:inherit;font-weight:600}
-#mDash .sp-row .sp-rs{width:130px;flex:0 0 130px;font-size:12px}
-@media (max-width:480px){#mDash .sp-row{flex-wrap:wrap}#mDash .sp-row .sp-rc{flex:1 1 100%}#mDash .sp-row .sp-rs{flex:1 1 auto;width:auto}}
-`;
-  document.head.appendChild(st);
-
-  /* ---------- helpers ---------- */
-  function stockLine(product,color){
-    return allStock.find(s=>sKey(s.product,s.color)===sKey(product,color||'-'));
-  }
-  function catSku(product,color){
-    const c=catalog.find(x=>sNorm(x.name)===sNorm(product));
-    if(!c) return '';
-    const want=sNorm(color==='-'?'':color);
-    const col=c.colors.find(x=>sNorm(x.name)===want);
-    return (col&&col.sku)?String(col.sku):'';
-  }
-  // "Color=Qty=SKU" | "Color=Qty" | "Color=SKU" | "Color"
-  function impParse(it){
-    const t=nd(it).trim();
-    let m=t.match(/^(.*?)\s*=\s*(\d+)\s*=\s*(\S+)$/);
-    if(m) return {color:m[1].trim(), q:parseInt(m[2],10), sku:cleanSku(m[3])};
-    m=t.match(/^(.*?)\s*=\s*(\d+)$/);
-    if(m) return {color:m[1].trim(), q:parseInt(m[2],10), sku:''};
-    m=t.match(/^(.*?)\s*=\s*(\S*\D\S*)$/);
-    if(m) return {color:m[1].trim(), q:NaN, sku:cleanSku(m[2])};
-    return {color:t, q:NaN, sku:''};
-  }
-  function impColorTxt(c){
-    const sku=cleanSku(c.sku||'');
-    if(c.qty!=null) return c.name+'='+c.qty+(sku?'='+sku:'');
-    return c.name+(sku?'='+sku:'');
-  }
-
-  /* ---------- Import popup ka text ---------- */
-  try{
-    const p=document.querySelector('#importPopupBg p');
-    if(p) p.innerHTML='Page chunein aur Fetch karein. Phir jo products chahiye tick karein, ya naam se search karke sirf wohi chunein. Har product ke box mein <b>Color=Qty=SKU</b> likha hota hai (jaise <b>Blush Pink=5=SYST-P-BLS, Classic Black=3=SYST-C-BLK</b>). Qty aur SKU products.js se khud aate hain, aap edit kar sakte hain.';
-    const lb=document.querySelector('#spRowsWrap > label');
-    if(lb) lb.innerHTML='Colors, stock in hand &amp; SKU <span class="req">*</span>';
-  }catch(e){}
-
-  /* ---------- Add popup: har color ke saath SKU box ---------- */
-  addColorRow=function(color, qty, sku){
-    const box=$('spRows');
-    if(box.children.length>=20){ showEliteAlert("Ek baar mein 20 colors tak add kar sakte hain."); return; }
-    const row=document.createElement('div'); row.className='sp-row';
-    row.innerHTML='<input type="text" class="sp-rc" placeholder="Color e.g. Blush Pink" autocomplete="off" oninput="this.classList.remove(\'input-error\')">'+
-      '<input type="number" class="sp-rq" min="0" step="1" inputmode="numeric" placeholder="Qty" oninput="this.classList.remove(\'input-error\')">'+
-      '<input type="text" class="sp-rs" placeholder="SKU (optional)" autocomplete="off" spellcheck="false" oninput="this.classList.remove(\'input-error\')">'+
-      '<button type="button" class="sp-rx" title="Remove this color" onclick="removeColorRow(this)">✕</button>';
-    if(color) row.querySelector('.sp-rc').value=color;
-    if(qty!=null && qty!=="") row.querySelector('.sp-rq').value=qty;
-    if(sku) row.querySelector('.sp-rs').value=sku;
-    box.appendChild(row);
-    return row;
-  };
-  removeColorRow=function(btn){
-    const box=$('spRows');
-    if(box.children.length<=1){ const r=btn.parentNode; r.querySelector('.sp-rc').value=""; r.querySelector('.sp-rq').value=""; r.querySelector('.sp-rs').value=""; return; }
-    btn.parentNode.remove();
-  };
-  pdPick=function(el){
-    const name=el.dataset.n;
-    $('spProduct').value=name;
-    $('pdList').style.display='none';
-    const c=catalog.find(x=>sNorm(x.name)===sNorm(name));
-    if(c && c.colors.length){
-      const box=$('spRows');
-      const empty=Array.from(box.querySelectorAll('.sp-row')).every(r=>!r.querySelector('.sp-rc').value.trim()&&!r.querySelector('.sp-rq').value.trim()&&!r.querySelector('.sp-rs').value.trim());
-      if(empty){
-        box.innerHTML='';
-        c.colors.forEach(col=>{ if(!allStock.some(s=>sKey(s.product,s.color)===sKey(name,col.name))) addColorRow(col.name, col.qty==null?'':col.qty, col.sku||''); });
-        if(!box.children.length) addColorRow('','','');
-      }
-    }
-  };
-  const _osp=openStockPopup;
-  openStockPopup=function(mode,idx){
-    _osp(mode,idx);
-    try{
-      if((mode==='track'||mode==='add') && stockPopup){
-        const product=$('spProduct').value.trim();
-        document.querySelectorAll('#spRows .sp-row').forEach(r=>{
-          const s=r.querySelector('.sp-rs');
-          if(s && !s.value && product) s.value=catSku(product, r.querySelector('.sp-rc').value.trim());
-        });
-      }
-    }catch(e){}
-  };
-
-  /* ---------- Add popup Save: SKU saath bhejna ---------- */
-  let SKU_PEND={};
-  const _api=api;
-  api=function(p){
-    try{
-      if(p && p.action==='addStock'){
-        const k=sKey(p.product,p.color);
-        if(SKU_PEND[k]) p=Object.assign({sku:SKU_PEND[k]},p);
-      }
-    }catch(e){}
-    return _api(p);
-  };
-  const _sub=submitStockPopup;
-  submitStockPopup=function(){
-    SKU_PEND={};
-    if(!(stockPopup && (stockPopup.mode==='add'||stockPopup.mode==='track'))){ return _sub(); }
-    const product=$('spProduct').value.trim();
-    const rows=Array.from(document.querySelectorAll('#spRows .sp-row'));
-    const direct=[], keep=[];
-    rows.forEach(r=>{
-      const color=r.querySelector('.sp-rc').value.trim();
-      const qRaw=nd(r.querySelector('.sp-rq').value).trim();
-      const s=r.querySelector('.sp-rs');
-      const sku=cleanSku(s?s.value:'');
-      const ex=(product&&sku&&qRaw==="")?stockLine(product,color):null;
-      if(ex){ direct.push({row:r, product:ex.product, color:ex.color, sku:sku}); return; }
-      if(sku) SKU_PEND[sKey(product,color)]=sku;
-      if(color||qRaw) keep.push(r);
-    });
-    if(!direct.length) return _sub();
-    // Pehle se stock mein maujood colors: sirf SKU set hoga (qty nahi chhedi jati)
-    const rest=()=>{
-      direct.forEach(d=>d.row.remove());
-      if(keep.length){ _sub(); }
-      else { closeStockPopup(); showLoader(true); loadStock().then(()=>showLoader(false)); }
-    };
-    showLoader(true);
-    let i=0, ok=0, denied=false;
-    const next=()=>{
-      if(denied||i>=direct.length) return Promise.resolve();
-      const d=direct[i++];
-      return _api({action:'setSku', product:d.product, color:d.color, sku:d.sku})
-        .then(res=>{ if(isDenied(res)){ denied=true; return; } if(res&&res.status==='success') ok++; })
-        .catch(()=>{}).then(next);
-    };
-    next().then(()=>{
-      showLoader(false);
-      if(denied){ handleDenied(); return; }
-      showEliteAlert(ok+' lines ka SKU save ho gaya ✅');
-      rest();
-    });
-  };
-
-  /* ---------- Import from Store Page (Color=Qty=SKU) ---------- */
-  function skuMsgOf(res){
-    if(res.skuFeed==='ok') return '🔐 SKU products.js se aa gaye. ';
-    if(res.skuFeed==='failed') return '⚠️ SKU feed fail hui (SKU_FEED_KEY / SKU_FEED_URL check karein). ';
-    if(res.skuFeed==='off') return 'ℹ️ SKU feed off hai (worker mein SKU_FEED secrets nahi lage). ';
-    return '';
-  }
-  impFetch=function(){
-    const url=$('impPage').value;
-    const st2=$('impStatus');
-    st2.innerText='⌛ Page se products utha raha hun...';
-    impPageName=$('impPage').selectedOptions[0].text;
-    $('impBox').style.display='none';
-    api({action:'readStorePage',url:url}).then(res=>{
-      if(res && res.status==='success' && Array.isArray(res.products)){
-        let noQty=0;
-        impData=res.products.map(p=>{
-          const cols=(p.colors||[]).map(c=>(typeof c==='string')?{name:c,qty:null,sku:''}:c);
-          const fresh=cols.filter(c=>!impTracked(p.name,c.name));
-          const skuFix=cols.filter(c=>{
-            const sk=cleanSku(c.sku||''); if(!sk) return false;
-            const ln=stockLine(p.name,c.name);
-            return !!ln && cleanSku(ln.sku||'')!==sk;
-          });
-          fresh.forEach(c=>{ if(c.qty==null) noQty++; });
-          const done=cols.length?(fresh.length===0 && skuFix.length===0):impTracked(p.name,'');
-          return {name:p.name, colorsTxt:fresh.concat(skuFix).map(impColorTxt).join(', '), warn:!!p.warn, sel:!done, done:done};
-        });
-        res.products.forEach(p=>{
-          const cols=(p.colors||[]).map(c=>(typeof c==='string')?{name:c,qty:null,sku:''}:c);
-          const row={name:p.name, colors:cols};
-          const i=catalog.findIndex(c=>sNorm(c.name)===sNorm(p.name));
-          if(i>=0) catalog[i]=row; else catalog.push(row);
-        });
-        st2.innerText=skuMsgOf(res)+'✅ '+impData.length+' products mile.'+(noQty?(' ⚠️ '+noQty+' colors ki qty page se nahi mili. Default qty niche likhein ya box mein Color=5 likhein.'):'');
-        $('impSearch').value='';
-        $('impBox').style.display='block';
-        impRender();
-        impAssignPages(res.products, impPageName);
-      } else if(res && res.message==='Access Denied'){
-        st2.innerText='Worker mein readStorePage abhi add nahi hua. Naya worker code deploy karein.';
-      } else {
-        st2.innerText=(res&&res.message)?res.message:'Page nahi khula. Dobara try karein.';
-      }
-    }).catch(()=>{ st2.innerText='Network error. Dobara try karein.'; });
-  };
-  impSubmit=function(){
-    const dq=nd($('impQty').value).trim();
-    const dnum=parseInt(dq,10);
-    const countOld=$('impOld').checked;
-    const jobs=[];
-    for(const p of impData){
-      if(!p.sel) continue;
-      const items=String(p.colorsTxt).split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);
-      const list=items.length?items:[''];
-      const seen={};
-      for(const it of list){
-        const pr=impParse(it);
-        const color=pr.color;
-        const line0=stockLine(p.name,color);
-        if(line0){
-          // Pehle se stock mein: qty ko haath nahi lagate, sirf SKU (agar alag ho)
-          if(!seen[sNorm(color)]){
-            seen[sNorm(color)]=1;
-            if(pr.sku && cleanSku(line0.sku||'')!==pr.sku) jobs.push({action:'setSku',product:line0.product,color:line0.color,sku:pr.sku});
-          }
-          continue;
-        }
-        const q=isNaN(pr.q)?dnum:pr.q;
-        if(isNaN(q)||q<0){ showEliteAlert('"'+p.name+(color?' — '+color:'')+'" ki qty nahi hai. Default qty likhein ya Color=5 likhein.'); return; }
-        if(seen[sNorm(color)]) continue; seen[sNorm(color)]=1;
-        jobs.push({action:'addStock',product:p.name,color:color,qty:q,countOld:countOld,page:impPageName,sku:pr.sku});
-      }
-    }
-    if(!jobs.length){ showEliteAlert('Add karne ko kuch nahi mila. Products tick karein.'); return; }
-    const nAdd=jobs.filter(j=>j.action==='addStock').length, nSku=jobs.length-nAdd;
-    if(!confirm((nAdd?(nAdd+' product/color lines stock mein add hongi'):'')+(nAdd&&nSku?' aur ':'')+(nSku?(nSku+' lines ka SKU update hoga'):'')+'. Continue?')) return;
-    closeImport(); showLoader(true);
-    const lo=$('loaderOverlay');
-    let ok=0, bad=[], denied=false, i=0;
-    const next=()=>{
-      if(denied||i>=jobs.length) return Promise.resolve();
-      const j=jobs[i++]; lo.innerText='⌛ Saving '+i+' / '+jobs.length+'...';
-      return _api(j).then(res=>{
-        if(isDenied(res)){ denied=true; return; }
-        if(res&&res.status==='success') ok++; else bad.push(j.product+(j.color?' — '+j.color:''));
-      }).catch(()=>{ bad.push(j.product+(j.color?' — '+j.color:'')); }).then(next);
-    };
-    next().then(()=>{
-      lo.innerText='⌛ Syncing pipeline...';
-      if(denied){ handleDenied(); return; }
-      showEliteAlert(ok+' lines saved'+(bad.length?'. Not saved: '+bad.slice(0,5).join(' | ')+(bad.length>5?' ...':''):' ✅'));
-      return loadStock().then(()=>showLoader(false));
-    });
-  };
-
-  /* ---------- Stock rows: SKU line + SKU button ---------- */
-  function openSkuEdit(idx){
-    const x=stockView[idx];
-    if(!x) return;
-    const label=x.s.product+(x.s.color&&x.s.color!=='-'?' — '+x.s.color:'');
-    const v=prompt('Zambeel SKU likhein:\n'+label+'\n\n(Khali chhorein to SKU hat jayega)', x.s.sku||'');
-    if(v===null) return;
-    const sku=cleanSku(v);
-    showLoader(true);
-    _api({action:'setSku', product:x.s.product, color:x.s.color, sku:sku})
-      .then(res=>{
-        if(isDenied(res)){ handleDenied(); return; }
-        if(res && res.status==="success"){
-          showEliteAlert(sku?"SKU save ho gaya ✅":"SKU hata diya gaya.");
-          return loadStock().then(()=>showLoader(false));
-        }
-        showEliteAlert((res&&res.message)?res.message:"SKU save nahi hua. Worker ka naya code deploy hai?");
-        showLoader(false);
-      })
-      .catch(()=>{ showEliteAlert("Network error. SKU save nahi hua."); showLoader(false); });
-  }
-  window.openSkuEdit=openSkuEdit;
-  function skuDecorate(){
-    document.querySelectorAll('#stockBody .stock-row').forEach(row=>{
-      if(row.dataset.skud) return;
-      const fix=row.querySelector('.sr-fix'); if(!fix) return;
-      const m=String(fix.getAttribute('onclick')||'').match(/'fix',(\d+)/); if(!m) return;
-      const idx=+m[1], x=stockView[idx]; if(!x) return;
-      row.dataset.skud='1';
-      const c=row.querySelector('.sr-color');
-      if(c){
-        const sp=document.createElement('span');
-        sp.className='sr-skuline'+(x.s.sku?'':' none');
-        sp.textContent=x.s.sku?('🔐 '+x.s.sku):'no SKU in database';
-        c.appendChild(sp);
-      }
-      const b=document.createElement('button');
-      b.type='button'; b.className='sr-btn sr-sku'; b.textContent='🔐 SKU';
-      b.onclick=function(){ openSkuEdit(idx); };
-      fix.after(b);
-    });
-  }
-  const _rs=renderStock;
-  renderStock=function(){ _rs.apply(this,arguments); try{ skuDecorate(); }catch(e){ console.error(e); } };
-  try{ if(stockLoaded) renderStock(); }catch(e){}
-})();
-</script>
-</body> se pehle.
-  ===================================================================== -->
-<script is:inline>
-(function(){
-  if(window.__v9Addon) return; window.__v9Addon=true;
-  const $=id=>document.getElementById(id);
-
-  const TRACK_PAGE='https://www.musfiras.com/track/';   // dispatch WhatsApp mein yehi link jayega
-  const POLL_MS=60000;        // auto refresh: har 60 second (sirf halka readVersion)
-  const DAY_LIMIT=20000;      // is device par roz ki requests ki hadd: phir auto refresh ruk jata hai
-  const OVERDUE_H=24, DUP_H=24;
-  const REQ_KEY='musfirasReq_v9', AUTO_KEY='musfirasAuto_v9', ONE_KEY='musfirasOneClick_v9', OLD_ZM='musfirasZambeel_v1';
+  const REDUCE=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const CR=2*Math.PI*46;
+  // Brand colors: pink / maroon / orange / green  [dark, light]
+  const PAL={tot:['#e6007e','#ff6fb5'],pen:['#ea580c','#fdba74'],dsp:['#9b1c31','#f0617a'],dlv:['#16a34a','#86efac'],can:['#6b4553','#c79aae']};
+  const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const SCOPE_TXT={daily:'Daily view','monthly':'Monthly view','6months':'6-month view',annual:'Annual view'};
 
   /* ---------------- CSS ---------------- */
   const st=document.createElement('style');
   st.textContent=`
-#mDash .m-nav-btns{flex-wrap:wrap;justify-content:flex-end}
-#mDash .v9-nb{background:#f1f5f9;color:#334155;border:1px solid var(--border-color);padding:9px 13px;border-radius:30px;font-weight:700;cursor:pointer;font-size:11.5px;white-space:nowrap}
-#mDash .v9-nb:hover{background:#0f172a;color:#fff;border-color:#0f172a}
-#mDash .v9-nb.on{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
-#mDash .v9-nb.off{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
-#mDash .v9-b{background:#fff;color:#334155;border:1px solid #cbd5e1;padding:8px 12px;border-radius:20px;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap}
-#mDash .v9-b:hover:not(:disabled){background:#0f172a;color:#fff;border-color:#0f172a}
-#mDash .v9-b:disabled{opacity:.4;cursor:not-allowed}
-#mDash .v9-b.wa{background:#f0fdf4;color:#15803d;border-color:#bbf7d0}
-#mDash .v9-b.zm{background:#faf5ff;color:#7c3aed;border-color:#ddd6fe}
-#mDash .v9-b.cx{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
-#mDash .bulk-btns{flex-wrap:wrap;justify-content:flex-end}
-#mDash .flg{display:inline-block;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;padding:2px 8px;border-radius:5px;font-size:10px;font-weight:800;cursor:help}
-#mDash .flg.late{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
-#mDash .order-card.oc-flagged{box-shadow:0 0 0 2px rgba(220,38,38,.28),0 10px 28px rgba(15,23,42,.08)}
-`;
+#mDash .m-stats-grid,#mDash .chart-section{display:none!important}
+#mDash .anx{position:relative;margin-bottom:18px;padding:18px;border-radius:24px;color:#fff;overflow:hidden;
+ background:radial-gradient(900px 340px at 0% 0%,rgba(230,0,126,.24),transparent 60%),radial-gradient(700px 320px at 100% 100%,rgba(249,115,22,.17),transparent 60%),linear-gradient(145deg,#1c0a14,#2b0e1d 60%,#1a0912);
+ border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 60px rgba(60,0,25,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+#mDash .anx::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse at 50% 0%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse at 50% 0%,#000 25%,transparent 80%)}
+#mDash .anx>*{position:relative}
+#mDash .anx-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+#mDash .anx-title{font-size:13px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:#ffd6ea;display:flex;align-items:center;gap:9px}
+#mDash .anx-live{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:anxLive 1.8s infinite}
+@keyframes anxLive{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+#mDash .anx-scope{font-size:11px;font-weight:700;color:#f9a8d4;background:rgba(230,0,126,.14);border:1px solid rgba(230,0,126,.35);padding:5px 12px;border-radius:20px}
+#mDash .anx-card{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:14px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);min-width:0}
+#mDash .anx-ct{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#ffc2dd;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#mDash .anx-ct small{font-size:10px;font-weight:700;color:#fdba74;letter-spacing:.3px;text-transform:none}
+#mDash .anx-rings{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+#mDash .anx-ring{text-align:center;padding:14px 8px 12px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09);transition:transform .25s,border-color .25s,box-shadow .25s}
+#mDash .anx-ring:hover{transform:translateY(-3px);border-color:var(--b);box-shadow:0 12px 30px rgba(0,0,0,.35),0 0 24px -6px var(--b)}
+#mDash .anx-ring-wrap{position:relative;width:100%;max-width:132px;margin:0 auto}
+#mDash .anx-ring-wrap svg{display:block;width:100%;height:auto;overflow:visible}
+#mDash .anx-ticks{fill:none;stroke:rgba(255,255,255,.26);stroke-width:3;stroke-dasharray:1.1 4.9}
+#mDash .anx-scan{fill:none;stroke:var(--b);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:46 312;filter:drop-shadow(0 0 4px var(--b))}
+#mDash .anx-track{fill:none;stroke:rgba(255,255,255,.09);stroke-width:9}
+#mDash .anx-prog{fill:none;stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset 1.7s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 0 6px var(--b))}
+@keyframes anxSpin{to{transform:rotate(360deg)}}
+#mDash .anx-spin{transform-origin:60px 60px;animation:anxSpin 4.5s linear infinite}
+#mDash .anx-spin-slow{transform-origin:60px 60px;animation:anxSpin 40s linear infinite reverse}
+#mDash .anx-ring-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#mDash .anx-num{font-size:27px;font-weight:800;letter-spacing:-.5px;line-height:1;text-shadow:0 0 16px var(--b)}
+#mDash .anx-pct{font-size:10px;font-weight:700;color:var(--b);margin-top:4px;letter-spacing:.4px}
+#mDash .anx-ring-lbl{margin-top:9px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#fff}
+#mDash .anx-ring-amt{display:inline-block;margin-top:5px;font-size:11px;font-weight:800;color:var(--b);background:rgba(255,255,255,.07);padding:3px 10px;border-radius:12px}
+#mDash .anx-row{display:grid;gap:12px;margin-top:12px}
+#mDash .anx-r2{grid-template-columns:2fr 1fr}
+#mDash .anx-r3{grid-template-columns:1fr 1fr 1.3fr}
+#mDash .anx-chartbox{position:relative;height:220px}
+#mDash .anx-leg{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+#mDash .anx-leg-r{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#f3e8ee}
+#mDash .anx-leg-r i{width:10px;height:10px;border-radius:50%;flex-shrink:0;box-shadow:0 0 8px currentColor}
+#mDash .anx-leg-r span{flex:1}
+#mDash .anx-leg-r b{font-weight:800;color:#fff}
+#mDash .anx-leg-r em{font-style:normal;font-size:10px;color:#c4a3b4;min-width:36px;text-align:right}
+#mDash .anx-dn{position:relative;width:100%;max-width:170px;margin:0 auto}
+#mDash .anx-dn svg{display:block;width:100%;height:auto}
+#mDash .anx-dtrack{fill:none;stroke:rgba(255,255,255,.08);stroke-width:14}
+#mDash .anx-dseg{fill:none;stroke-width:14;stroke-linecap:butt;transition:stroke-dasharray 1.5s cubic-bezier(.22,1,.36,1),stroke-dashoffset 1.5s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 0 5px rgba(255,255,255,.18))}
+#mDash .anx-dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+#mDash .anx-dc b{font-size:24px;font-weight:800;line-height:1;text-shadow:0 0 14px rgba(230,0,126,.7)}
+#mDash .anx-dc span{font-size:9.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#d9b3c6;margin-top:3px}
+#mDash .anx-gwrap{position:relative;max-width:260px;margin:0 auto}
+#mDash .anx-gwrap svg{display:block;width:100%;height:auto;overflow:visible}
+#mDash .anx-gtrack{fill:none;stroke:rgba(255,255,255,.09);stroke-width:13;stroke-linecap:round}
+#mDash .anx-gprog{fill:none;stroke-width:13;stroke-linecap:round;transition:stroke-dasharray 1.8s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 0 7px rgba(249,115,22,.55))}
+#mDash .anx-gt line{stroke:rgba(255,255,255,.35);stroke-width:1.4}
+#mDash .anx-gtx{fill:#d9b3c6;font-size:8px;font-weight:700;font-family:inherit}
+#mDash .anx-needle{transform-origin:90px 90px;transform:rotate(-90deg);transition:transform 2s cubic-bezier(.34,1.45,.5,1)}
+#mDash .anx-needle line{stroke:#fff;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 4px #e6007e)}
+#mDash .anx-needle circle{fill:#e6007e;stroke:#fff;stroke-width:2}
+#mDash .anx-gnum{text-align:center;margin-top:-4px}
+#mDash .anx-gnum b{font-size:30px;font-weight:800;text-shadow:0 0 18px rgba(34,197,94,.55)}
+#mDash .anx-gnum span{display:block;font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#d9b3c6;margin-top:2px}
+#mDash .anx-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#mDash .anx-mini div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:8px 10px;text-align:center}
+#mDash .anx-mini b{display:block;font-size:14px;font-weight:800;color:#fff}
+#mDash .anx-mini span{font-size:9.5px;font-weight:700;color:#d9b3c6;text-transform:uppercase;letter-spacing:.6px}
+#mDash .anx-split{margin-top:12px}
+#mDash .anx-split-bar{display:flex;height:9px;border-radius:6px;overflow:hidden;background:rgba(255,255,255,.08)}
+#mDash .anx-split-bar i{display:block;height:100%;transition:width 1.5s cubic-bezier(.22,1,.36,1)}
+#mDash .anx-split-t{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:#e8d3de;margin-top:6px}
+#mDash .anx-prod{display:flex;flex-direction:column;gap:11px}
+#mDash .anx-prow{display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center}
+#mDash .anx-pn{font-size:12px;font-weight:700;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mDash .anx-pv{font-size:11px;font-weight:800;color:#fdba74}
+#mDash .anx-pbar{grid-column:1/-1;height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}
+#mDash .anx-pbar i{display:block;height:100%;width:var(--w);border-radius:5px;background:linear-gradient(90deg,#9b1c31,#e6007e,#f97316);box-shadow:0 0 10px rgba(230,0,126,.5);animation:anxGrow 1.4s cubic-bezier(.22,1,.36,1)}
+@keyframes anxGrow{from{width:0}}
+#mDash .anx-empty{font-size:12px;font-weight:600;color:#c4a3b4;text-align:center;padding:18px 0}
+#mDash .anx-plist{max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:4px;scrollbar-width:thin;scrollbar-color:#e6007e transparent}
+#mDash .anx-pr{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:4px 10px;align-items:center;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06)}
+#mDash .anx-pr.anx-ph{background:none;border:none;padding:0 12px 2px;font-size:9.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:#c4a3b4}
+#mDash .anx-pl{font-size:12px;font-weight:800;color:#fff}
+#mDash .anx-pc{font-size:11px;font-weight:800;color:#fff;background:rgba(230,0,126,.22);border:1px solid rgba(230,0,126,.4);padding:2px 9px;border-radius:10px;justify-self:start}
+#mDash .anx-prv{font-size:12px;font-weight:800;color:#86efac}
+#mDash .anx-pa{font-size:11px;font-weight:700;color:#fdba74}
+#mDash .anx-pbr{grid-column:1/-1;height:4px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}
+#mDash .anx-pbr i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#e6007e,#f97316)}
+@media (max-width:980px){
+ #mDash .anx-rings{grid-template-columns:repeat(3,1fr)}
+ #mDash .anx-r2,#mDash .anx-r3{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+ #mDash .anx{padding:12px;border-radius:18px}
+ #mDash .anx-rings{grid-template-columns:repeat(2,1fr);gap:9px}
+ #mDash .anx-rings .anx-ring:first-child{grid-column:span 2}
+ #mDash .anx-num{font-size:24px}
+ #mDash .anx-chartbox{height:190px}
+ #mDash .anx-pr{grid-template-columns:1fr 1fr;padding:9px 10px}
+ #mDash .anx-pr.anx-ph{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+ #mDash .anx-spin,#mDash .anx-spin-slow,#mDash .anx-live{animation:none}
+ #mDash .anx-prog,#mDash .anx-dseg,#mDash .anx-gprog,#mDash .anx-needle{transition:none}
+}`;
   document.head.appendChild(st);
 
-  /* ---------------- Request counter + network error ---------------- */
-  const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
-  let reqDay=todayKey(), reqN=0;
-  try{ const o=JSON.parse(localStorage.getItem(REQ_KEY)||'{}'); if(o.d===reqDay) reqN=o.n||0; }catch(e){}
-  let autoOn=true; try{ autoOn=localStorage.getItem(AUTO_KEY)!=='0'; }catch(e){}
-  let oneClick=true; try{ oneClick=localStorage.getItem(ONE_KEY)!=='0'; }catch(e){}
-
-  function reqBump(){
-    const t=todayKey(); if(t!==reqDay){ reqDay=t; reqN=0; }
-    reqN++;
-    try{ localStorage.setItem(REQ_KEY,JSON.stringify({d:reqDay,n:reqN})); }catch(e){}
-    paintNav();
+  /* ---------------- HTML pieces ---------------- */
+  function ring(k,icon,label){
+    const a=PAL[k][0], b=PAL[k][1];
+    return `<div class="anx-ring" data-k="${k}" style="--a:${a};--b:${b}">
+      <div class="anx-ring-wrap">
+        <svg viewBox="0 0 120 120">
+          <defs><linearGradient id="anxg-${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
+          <circle class="anx-ticks anx-spin-slow" cx="60" cy="60" r="57"/>
+          <circle class="anx-scan anx-spin" cx="60" cy="60" r="57"/>
+          <circle class="anx-track" cx="60" cy="60" r="46"/>
+          <circle class="anx-prog" cx="60" cy="60" r="46" stroke="url(#anxg-${k})" stroke-dasharray="${CR}" stroke-dashoffset="${CR}" transform="rotate(-90 60 60)"/>
+        </svg>
+        <div class="anx-ring-in"><div class="anx-num" data-n>0</div><div class="anx-pct" data-p>0%</div></div>
+      </div>
+      <div class="anx-ring-lbl">${icon} ${label}</div>
+      <div class="anx-ring-amt" data-a>AED 0</div>
+    </div>`;
   }
-  let lastErrAt=0;
+  function donut(id,colors){
+    const defs=colors.map((c,i)=>`<linearGradient id="${id}g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join('');
+    const segs=colors.map((c,i)=>`<circle class="anx-dseg" data-i="${i}" cx="60" cy="60" r="38" pathLength="100" stroke="url(#${id}g${i})" stroke-dasharray="0 100" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>`).join('');
+    return `<div class="anx-dn" id="${id}"><svg viewBox="0 0 120 120"><defs>${defs}</defs><circle class="anx-dtrack" cx="60" cy="60" r="38"/>${segs}</svg><div class="anx-dc"><b data-n>0</b><span data-l></span></div></div>`;
+  }
+  function gaugeTicks(){
+    let h='';
+    for(let i=0;i<=10;i++){
+      const t=(180+i*18)*Math.PI/180, c=Math.cos(t), s=Math.sin(t);
+      h+=`<line x1="${(90+75*c).toFixed(2)}" y1="${(90+75*s).toFixed(2)}" x2="${(90+82*c).toFixed(2)}" y2="${(90+82*s).toFixed(2)}"/>`;
+    }
+    return h;
+  }
+  const panel=document.createElement('div');
+  panel.className='anx'; panel.id='anx';
+  panel.innerHTML=`
+    <div class="anx-head">
+      <div class="anx-title"><span class="anx-live"></span>Analytics Command Center</div>
+      <div class="anx-scope" id="anxScope">Daily view</div>
+    </div>
+    <div class="anx-rings">
+      ${ring('tot','🛍️','Total Orders')}${ring('pen','⏳','Pending')}${ring('dsp','🚚','Dispatched')}${ring('dlv','✅','Delivered')}${ring('can','❌','Cancelled')}
+    </div>
+    <div class="anx-row anx-r2">
+      <div class="anx-card">
+        <div class="anx-ct"><span>📈 Order Volume &amp; Revenue Trend</span><small id="anxBest"></small></div>
+        <div class="anx-chartbox"><canvas id="anxTrend"></canvas></div>
+      </div>
+      <div class="anx-card">
+        <div class="anx-ct"><span>🎯 Order Status Split</span></div>
+        ${donut('anxDS',[PAL.pen,PAL.dsp,PAL.dlv,PAL.can])}
+        <div class="anx-leg" id="anxDSleg"></div>
+      </div>
+    </div>
+    <div class="anx-row anx-r3">
+      <div class="anx-card">
+        <div class="anx-ct"><span>⭐ Delivery Rate</span></div>
+        <div class="anx-gwrap">
+          <svg viewBox="0 0 180 112">
+            <defs><linearGradient id="anxgg" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="160" y2="0"><stop offset="0" stop-color="#9b1c31"/><stop offset=".5" stop-color="#f97316"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs>
+            <path class="anx-gtrack" d="M20 90 A70 70 0 0 1 160 90" pathLength="100"/>
+            <path class="anx-gprog" id="anxGP" d="M20 90 A70 70 0 0 1 160 90" pathLength="100" stroke="url(#anxgg)" stroke-dasharray="0 100"/>
+            <g class="anx-gt">${gaugeTicks()}</g>
+            <text class="anx-gtx" x="14" y="106">0</text><text class="anx-gtx" x="156" y="106">100</text>
+            <g class="anx-needle" id="anxNeedle"><line x1="90" y1="90" x2="90" y2="36"/><circle cx="90" cy="90" r="6"/></g>
+          </svg>
+        </div>
+        <div class="anx-gnum"><b id="anxGnum">0%</b><span>Delivered of all orders</span></div>
+        <div class="anx-mini"><div><b id="anxCxr">0%</b><span>Cancel rate</span></div><div><b id="anxAvg">AED 0</b><span>Avg basket</span></div></div>
+      </div>
+      <div class="anx-card">
+        <div class="anx-ct"><span>💳 Payment &amp; Delivery</span></div>
+        ${donut('anxDP',[PAL.dsp,PAL.dlv])}
+        <div class="anx-leg" id="anxDPleg"></div>
+        <div class="anx-split">
+          <div class="anx-split-bar"><i id="anxExp" style="width:0;background:linear-gradient(90deg,#e6007e,#ff6fb5)"></i><i id="anxStd" style="width:0;background:linear-gradient(90deg,#f97316,#fdba74)"></i></div>
+          <div class="anx-split-t"><span id="anxExpT">⚡ Express 0</span><span id="anxStdT">📦 Standard 0</span></div>
+        </div>
+      </div>
+      <div class="anx-card">
+        <div class="anx-ct"><span>🏆 Top Selling Products</span><small>by pieces sold</small></div>
+        <div class="anx-prod" id="anxProd"><div class="anx-empty">Awaiting data...</div></div>
+      </div>
+    </div>
+    <div class="anx-row">
+      <div class="anx-card">
+        <div class="anx-ct"><span id="anxPTitle">📊 Daily Orders Breakdown</span></div>
+        <div class="anx-plist" id="anxPlist"><div class="anx-empty">Awaiting data...</div></div>
+      </div>
+    </div>`;
+  const sg=document.querySelector('#mDash .m-stats-grid');
+  (sg&&sg.parentNode?sg.parentNode:$('secureArea')).insertBefore(panel,sg||null);
+  const oldTbl=$('analyticsBody'); if(oldTbl){ const c=oldTbl.closest('.m-table-card'); if(c) c.style.display='none'; }
+
+  /* ---------------- helpers ---------------- */
+  const nf=n=>Number(n).toLocaleString('en-US');
+  const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  function tween(el,to,fmt,dur){
+    const from=el._v||0; el._v=to; cancelAnimationFrame(el._r);
+    if(REDUCE||from===to){ el.textContent=fmt(to); return; }
+    const t0=performance.now(); dur=dur||1200;
+    (function step(t){
+      const p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);
+      el.textContent=fmt(Math.round(from+(to-from)*e));
+      if(p<1) el._r=requestAnimationFrame(step);
+    })(t0);
+  }
+  function setRing(k,count,amt,pct,pctTxt){
+    const el=panel.querySelector('.anx-ring[data-k="'+k+'"]'); if(!el) return;
+    el.querySelector('.anx-prog').style.strokeDashoffset=String(CR*(1-Math.max(0,Math.min(1,pct))));
+    tween(el.querySelector('[data-n]'),count,v=>nf(v));
+    el.querySelector('[data-p]').textContent=pctTxt;
+    tween(el.querySelector('[data-a]'),amt,v=>'AED '+nf(v));
+  }
+  function setDonut(id,vals,cNum,cLbl){
+    const root=$(id); if(!root) return;
+    const segs=root.querySelectorAll('.anx-dseg');
+    const total=vals.reduce((a,b)=>a+b,0);
+    const live=vals.filter(v=>v>0).length;
+    let cum=0;
+    segs.forEach((c,i)=>{
+      const pct=total?vals[i]/total*100:0;
+      const len=Math.max(0,pct-(pct>0&&live>1?1.6:0));
+      c.style.strokeDasharray=len+' 100';
+      c.style.strokeDashoffset=String(-cum);
+      cum+=pct;
+    });
+    tween(root.querySelector('[data-n]'),cNum,v=>nf(v));
+    root.querySelector('[data-l]').textContent=cLbl;
+  }
+  function legend(id,items,total){
+    const box=$(id); if(!box) return;
+    box.innerHTML=items.map(x=>`<div class="anx-leg-r"><i style="background:${x.c};color:${x.c}"></i><span>${esc(x.l)}</span><b>${nf(x.v)}</b><em>${total?Math.round(x.v/total*100):0}%</em></div>`).join('');
+  }
+
+  /* ---------------- data ---------------- */
+  function groups(rows){
+    const g={};
+    rows.forEach(row=>{
+      const s=String(row['status']||'Pending').toLowerCase();
+      const d=parseDate(row['date & time']);
+      let key='Unknown', ts=0;
+      if(d&&!isNaN(d.getTime())){
+        ts=d.getTime();
+        if(scope==='daily') key=String(d.getDate()).padStart(2,'0')+' '+MON[d.getMonth()]+' '+d.getFullYear();
+        else if(scope==='monthly') key=MON[d.getMonth()]+' '+d.getFullYear();
+        else if(scope==='6months') key=d.getMonth()<=5?('H1 (Jan–Jun) '+d.getFullYear()):('H2 (Jul–Dec) '+d.getFullYear());
+        else key=String(d.getFullYear());
+      }
+      const o=g[key]||(g[key]={key:key,ts:0,rev:0,cnt:0,dl:0,dp:0,pe:0});
+      if(ts>o.ts) o.ts=ts;
+      if(!s.includes('cancel')){ o.rev+=getPriceFromRow(row); o.cnt++; }
+      if(s.includes('deliver')) o.dl++; else if(s.includes('dispatch')) o.dp++; else if(s.includes('pending')) o.pe++;
+    });
+    return Object.keys(g).map(k=>g[k]).sort((a,b)=>a.ts-b.ts);
+  }
+
+  /* ---------------- chart ---------------- */
+  let chart=null;
+  function drawChart(list){
+    const cv=$('anxTrend'); if(!cv||typeof Chart==='undefined') return;
+    const L=list.slice(-14);
+    const labels=L.map(x=>scope==='daily'?x.key.slice(0,6):x.key);
+    const grad=(hex,a)=>ctx=>{
+      const ch=ctx.chart, ar=ch.chartArea; if(!ar) return hex+'22';
+      const g=ch.ctx.createLinearGradient(0,ar.top,0,ar.bottom);
+      g.addColorStop(0,hex+a); g.addColorStop(1,hex+'00'); return g;
+    };
+    const line=(label,color,data,order)=>({type:'line',label:label,data:data,order:order,yAxisID:'y',borderColor:color,backgroundColor:grad(color,'55'),pointBackgroundColor:color,pointBorderColor:'#fff',pointBorderWidth:1,pointRadius:4,pointHoverRadius:6,borderWidth:3,tension:.4,fill:true});
+    const sets=[
+      line('Delivered','#22c55e',L.map(x=>x.dl),0),
+      line('Dispatched','#f0617a',L.map(x=>x.dp),1),
+      line('Pending','#f97316',L.map(x=>x.pe),2),
+      {type:'bar',label:'Revenue (AED)',data:L.map(x=>x.rev),order:3,yAxisID:'y1',backgroundColor:grad('#e6007e','AA'),borderColor:'#e6007e',borderWidth:1,borderRadius:7,maxBarThickness:34}
+    ];
+    if(chart){
+      chart.data.labels=labels;
+      sets.forEach((s,i)=>{ chart.data.datasets[i].data=s.data; });
+      chart.update(); return;
+    }
+    const tick='rgba(255,255,255,.62)';
+    chart=new Chart(cv,{
+      type:'bar',
+      data:{labels:labels,datasets:sets},
+      options:{
+        responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+        plugins:{
+          legend:{display:true,position:'bottom',labels:{color:'#f3e8ee',boxWidth:10,boxHeight:10,usePointStyle:true,font:{size:10,weight:'700'}}},
+          tooltip:{backgroundColor:'rgba(28,10,20,.95)',borderColor:'rgba(230,0,126,.5)',borderWidth:1,titleColor:'#ffd6ea',bodyColor:'#fff',padding:10,cornerRadius:10}
+        },
+        scales:{
+          x:{ticks:{color:tick,font:{size:10},maxRotation:45,autoSkip:true},grid:{color:'rgba(255,255,255,.05)'}},
+          y:{beginAtZero:true,position:'left',ticks:{color:tick,font:{size:10},precision:0},grid:{color:'rgba(255,255,255,.06)'}},
+          y1:{beginAtZero:true,position:'right',ticks:{color:'#f9a8d4',font:{size:10},callback:v=>v>=1000?(v/1000)+'k':v},grid:{display:false}}
+        }
+      }
+    });
+  }
+
+  /* ---------------- update ---------------- */
+  let lastSig='', lastProd='', lastList='';
+  function sigOf(rows){ return scope+'|'+rows.length+'|'+rows.map(r=>r.rowNumber+':'+r.status).join(','); }
+
+  function update(rows){
+    if(!rows) rows=[];
+    const sig=sigOf(rows);
+    if(sig===lastSig) return;
+    lastSig=sig;
+    void panel.offsetWidth; // transition sahi chalne ke liye
+
+    let S={c:0,a:0}, cnt={p:0,d:0,l:0,x:0}, amt={p:0,d:0,l:0,x:0}, totA=0, netA=0, netC=0;
+    let cod=0, paid=0, exp=0, std=0;
+    const prod={};
+    rows.forEach(row=>{
+      const s=String(row['status']||'Pending').toLowerCase();
+      const price=getPriceFromRow(row);
+      totA+=price;
+      if(s.includes('pending')){ cnt.p++; amt.p+=price; }
+      if(s.includes('dispatch')){ cnt.d++; amt.d+=price; }
+      if(s.includes('deliver')){ cnt.l++; amt.l+=price; }
+      if(s.includes('cancel')){ cnt.x++; amt.x+=price; return; }
+      netA+=price; netC++;
+      const det=row['product details']||'';
+      if(detectPayment(det)==='PAID') paid++; else cod++;
+      if(detectDelivery(det)==='EXPRESS') exp++; else std++;
+      parseOrderItems(det).forEach(it=>{
+        const k=sNorm(it.product);
+        const o=prod[k]||(prod[k]={n:it.product,q:0,r:0});
+        o.q+=it.qty; o.r+=(it.price||0)*it.qty;
+      });
+    });
+    const T=rows.length;
+    const pc=v=>T?v/T:0;
+    const pt=v=>(T?Math.round(v/T*100):0)+'% of orders';
+
+    setRing('tot',T,totA,T?1:0,'ALL TIME');
+    setRing('pen',cnt.p,amt.p,pc(cnt.p),pt(cnt.p));
+    setRing('dsp',cnt.d,amt.d,pc(cnt.d),pt(cnt.d));
+    setRing('dlv',cnt.l,amt.l,pc(cnt.l),pt(cnt.l));
+    setRing('can',cnt.x,amt.x,pc(cnt.x),pt(cnt.x));
+
+    // status donut
+    setDonut('anxDS',[cnt.p,cnt.d,cnt.l,cnt.x],T,'orders');
+    legend('anxDSleg',[
+      {l:'Pending',v:cnt.p,c:PAL.pen[0]},{l:'Dispatched',v:cnt.d,c:PAL.dsp[1]},
+      {l:'Delivered',v:cnt.l,c:PAL.dlv[0]},{l:'Cancelled',v:cnt.x,c:PAL.can[1]}
+    ],T);
+
+    // gauge
+    const rate=T?cnt.l/T:0;
+    $('anxGP').style.strokeDasharray=(rate*100)+' 100';
+    $('anxNeedle').style.transform='rotate('+(-90+rate*180)+'deg)';
+    tween($('anxGnum'),Math.round(rate*100),v=>v+'%');
+    $('anxCxr').textContent=(T?Math.round(cnt.x/T*100):0)+'%';
+    $('anxAvg').textContent='AED '+nf(netC?Math.round(netA/netC):0);
+
+    // payment donut + delivery split
+    const live=cod+paid;
+    setDonut('anxDP',[cod,paid],live,'active orders');
+    legend('anxDPleg',[{l:'💵 Cash on Delivery',v:cod,c:PAL.dsp[1]},{l:'💳 Paid',v:paid,c:PAL.dlv[0]}],live);
+    const dt=exp+std;
+    $('anxExp').style.width=(dt?exp/dt*100:0)+'%';
+    $('anxStd').style.width=(dt?std/dt*100:0)+'%';
+    $('anxExpT').textContent='⚡ Express '+exp;
+    $('anxStdT').textContent='📦 Standard '+std;
+
+    // top products (sirf tab dobara banao jab data badle)
+    const top=Object.keys(prod).map(k=>prod[k]).sort((a,b)=>b.q-a.q||b.r-a.r).slice(0,6);
+    const ps=JSON.stringify(top);
+    if(ps!==lastProd){
+      lastProd=ps;
+      const mx=top.length?top[0].q:1;
+      $('anxProd').innerHTML=top.length
+        ? top.map(p=>`<div class="anx-prow"><span class="anx-pn" title="${esc(p.n)}">${esc(p.n)}</span><span class="anx-pv">${nf(p.q)} pcs${p.r?' · AED '+nf(p.r):''}</span><div class="anx-pbar"><i style="--w:${Math.max(6,Math.round(p.q/mx*100))}%"></i></div></div>`).join('')
+        : '<div class="anx-empty">Abhi koi product data nahi.</div>';
+    }
+
+    // period breakdown + chart
+    const list=groups(rows);
+    $('anxScope').textContent=SCOPE_TXT[scope]||'';
+    const titles={daily:'📊 Daily Orders Breakdown',monthly:'📊 Monthly Performance Report','6months':'📊 Half-Yearly (6 Month) Blocks',annual:'📊 Annual Performance Summary'};
+    $('anxPTitle').textContent=titles[scope]||'📊 Orders Breakdown';
+    const ls=scope+JSON.stringify(list);
+    if(ls!==lastList){
+      lastList=ls;
+      const mxr=Math.max.apply(null,list.map(x=>x.rev).concat([1]));
+      const rev=list.slice().reverse();
+      $('anxPlist').innerHTML=rev.length
+        ? '<div class="anx-pr anx-ph"><span>Time period</span><span>Orders</span><span>Revenue</span><span>Avg basket</span></div>'+
+          rev.map(x=>`<div class="anx-pr"><span class="anx-pl">📅 ${esc(x.key)}</span><span class="anx-pc">🛍️ ${x.cnt}</span><span class="anx-prv">AED ${nf(x.rev)}</span><span class="anx-pa">AED ${nf(x.cnt?Math.round(x.rev/x.cnt):0)} / order</span><div class="anx-pbr"><i style="width:${Math.max(3,Math.round(x.rev/mxr*100))}%"></i></div></div>`).join('')
+        : '<div class="anx-empty">No data for this filter.</div>';
+    }
+    const best=list.slice().sort((a,b)=>b.rev-a.rev)[0];
+    $('anxBest').textContent=best&&best.rev?('🏆 Best: '+best.key+' · AED '+nf(best.rev)):'';
+    drawChart(list);
+  }
+
+  /* ---------------- reset (Lock par screen ka data saaf) ---------------- */
+  function reset(){
+    lastSig=''; lastProd=''; lastList='';
+    panel.querySelectorAll('.anx-ring').forEach(el=>{
+      el.querySelector('.anx-prog').style.strokeDashoffset=String(CR);
+      const n=el.querySelector('[data-n]'); n._v=0; n.textContent='0';
+      const a=el.querySelector('[data-a]'); a._v=0; a.textContent='AED 0';
+      el.querySelector('[data-p]').textContent='0%';
+    });
+    panel.querySelectorAll('.anx-dseg').forEach(c=>{ c.style.strokeDasharray='0 100'; });
+    panel.querySelectorAll('.anx-dc [data-n]').forEach(n=>{ n._v=0; n.textContent='0'; });
+    ['anxDSleg','anxDPleg'].forEach(i=>{ $(i).innerHTML=''; });
+    $('anxGP').style.strokeDasharray='0 100';
+    $('anxNeedle').style.transform='rotate(-90deg)';
+    $('anxGnum')._v=0; $('anxGnum').textContent='0%';
+    $('anxProd').innerHTML='<div class="anx-empty">Awaiting data...</div>';
+    $('anxPlist').innerHTML='<div class="anx-empty">Awaiting data...</div>';
+    $('anxBest').textContent='';
+    if(chart){ chart.destroy(); chart=null; }
+  }
+
+  /* ---------------- hooks: baqi code ko chhue baghair ---------------- */
+  const _rt=renderTable;
+  renderTable=function(rows){ _rt(rows); try{ update(rows); }catch(e){} };
+  const _ws=wipeScreen;
+  wipeScreen=function(){ _ws(); try{ reset(); }catch(e){} };
+  try{ if(allOrders&&allOrders.length) update(allOrders); }catch(e){}
+})();
+</script>
+
+<script is:inline>
+(function(){
+  if(window.__fixAddon) return; window.__fixAddon=true;
+
+  const st=document.createElement('style');
+  st.textContent=`
+#mDash .anx{padding:12px;border-radius:18px;margin-bottom:14px}
+#mDash .anx-head{margin-bottom:10px}
+#mDash .anx-title{font-size:11px;letter-spacing:1.2px}
+#mDash .anx-card{padding:10px;border-radius:14px}
+#mDash .anx-rings{grid-template-columns:repeat(5,1fr);gap:8px}
+#mDash .anx-ring{padding:8px 4px;border-radius:14px}
+#mDash .anx-ring:hover{transform:none;box-shadow:none}
+#mDash .anx-ring-wrap{max-width:76px}
+#mDash .anx-scan{display:none}
+#mDash .anx-ticks{opacity:.5}
+#mDash .anx-track,#mDash .anx-prog{stroke-width:8}
+#mDash .anx-prog{filter:none}
+#mDash .anx-num{font-size:16px;text-shadow:none}
+#mDash .anx-pct{display:none}
+#mDash .anx-ring-lbl{font-size:9px;margin-top:5px;letter-spacing:.4px}
+#mDash .anx-ring-amt{font-size:9px;padding:2px 7px;margin-top:3px}
+#mDash .anx-row{gap:8px;margin-top:8px}
+#mDash .anx-chartbox{height:170px}
+#mDash .anx-dn{max-width:112px}
+#mDash .anx-dc b{font-size:17px;text-shadow:none}
+#mDash .anx-dc span{font-size:8px}
+#mDash .anx-dseg{filter:none}
+#mDash .anx-gwrap{max-width:170px}
+#mDash .anx-gprog{filter:none}
+#mDash .anx-gnum b{font-size:21px;text-shadow:none}
+#mDash .anx-mini b{font-size:12px}
+#mDash .anx-leg{gap:4px;margin-top:8px}
+#mDash .anx-leg-r{font-size:11px}
+#mDash .anx-plist{max-height:230px}
+@media (max-width:980px){
+ #mDash .anx-rings{grid-template-columns:repeat(5,1fr)}
+}
+@media (max-width:600px){
+ #mDash .anx{padding:10px;border-radius:16px}
+ #mDash .anx-rings{grid-template-columns:repeat(3,1fr);gap:7px}
+ #mDash .anx-rings .anx-ring:first-child{grid-column:auto}
+ #mDash .anx-ring-wrap{max-width:64px}
+ #mDash .anx-num{font-size:14px}
+ #mDash .anx-ring-lbl{font-size:8.5px}
+ #mDash .anx-ring-amt{font-size:8.5px}
+ #mDash .anx-chartbox{height:160px}
+ #mDash .anx-dn{max-width:100px}
+ #mDash .anx-gwrap{max-width:150px}
+}`;
+  document.head.appendChild(st);
+
   const _api=api;
   api=function(p){
-    // Tracking Blocks panel band ho to uski poll request bhejte hi nahi (free limit bachti hai)
-    if(p&&p.action==='trackBlocks'){ const bb0=$('blkBody'); if(bb0&&bb0.style.display==='none') return new Promise(()=>{}); }
-    reqBump();
-    return _api(p).catch(e=>{
-      const n=Date.now();
-      if(n-lastErrAt>60000){ lastErrAt=n; showEliteAlert('Server se jawab nahi aaya. Internet check karein. Agar Cloudflare ki roz ki free limit khatam ho gayi ho to wo subah 5 baje (Pakistan) khud reset hoti hai.'); }
-      throw e;
-    });
-  };
-
-  /* ---------------- Nav buttons ---------------- */
-  const navBtns=document.querySelector('#mDash .m-nav-btns');
-  function nb(id,txt,fn){ const b=document.createElement('button'); b.type='button'; b.id=id; b.className='v9-nb'; b.textContent=txt; b.onclick=fn; return b; }
-  const bAuto=nb('v9Auto','',function(){ autoOn=!autoOn; try{localStorage.setItem(AUTO_KEY,autoOn?'1':'0');}catch(e){} paintNav(); if(autoOn) poll(); });
-  const bOne=nb('v9One','',function(){ oneClick=!oneClick; try{localStorage.setItem(ONE_KEY,oneClick?'1':'0');}catch(e){} paintNav(); });
-  const bAlert=nb('v9Alert','🔔 Alerts',function(){
-    if(!('Notification' in window)){ showEliteAlert('Is browser mein notification nahi hota. Aawaz phir bhi aayegi.'); beep(); return; }
-    Notification.requestPermission().then(p=>{ showEliteAlert(p==='granted'?'Notification on ho gaye ✅':'Notification block hain (browser settings se allow karein).'); paintNav(); });
-    beep();
-  });
-  const bRep=nb('v9Rep','📋 Aaj ki report',function(){ copyReport(); });
-  if(navBtns){ [bAuto,bOne,bAlert,bRep].forEach(b=>navBtns.insertBefore(b,navBtns.firstChild)); }
-  function paintNav(){
-    if(!bAuto) return;
-    const lim=reqN>=DAY_LIMIT;
-    bAuto.textContent=(lim?'⛔ Auto band (limit)':(autoOn?'🟢 Auto 60s':'⏸ Auto band'))+' · '+reqN+' req';
-    bAuto.className='v9-nb '+((autoOn&&!lim)?'on':'off');
-    bOne.textContent='⚡ 1-click WA: '+(oneClick?'ON':'OFF');
-    bOne.className='v9-nb '+(oneClick?'on':'off');
-    const perm=('Notification' in window)?Notification.permission:'denied';
-    bAlert.className='v9-nb '+(perm==='granted'?'on':'');
-  }
-  paintNav();
-
-  /* ---------------- Aawaz + naye order ka alert ---------------- */
-  function beep(){
     try{
-      const A=window.AudioContext||window.webkitAudioContext; if(!A) return;
-      const c=new A(), o=c.createOscillator(), g=c.createGain();
-      o.connect(g); g.connect(c.destination); o.frequency.value=880;
-      g.gain.setValueAtTime(.15,c.currentTime); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);
-      o.start(); o.stop(c.currentTime+.6); setTimeout(()=>{ try{c.close();}catch(e){} },900);
-    }catch(e){}
-  }
-  let known=null;
-  function checkNew(rows){
-    const ids=new Set(rows.map(r=>r['order id']));
-    if(known===null){ if(rows.length) known=ids; return; }
-    const fresh=rows.filter(r=>!known.has(r['order id']));
-    known=ids;
-    if(!fresh.length) return;
-    beep();
-    showEliteAlert('🔔 '+fresh.length+' naya order aaya');
-    try{
-      if('Notification' in window && Notification.permission==='granted'){
-        const r=fresh[0];
-        new Notification('Naya order · Musfira\'s',{body:String(r['customer: name']||'')+' · '+String(r.city||'')+(fresh.length>1?' (+'+(fresh.length-1)+' aur)':'')});
+      if(p && p.action==='sendEmail'){
+        p=Object.assign({from:'info@musfiras.com', fromName:"Musfira's", replyTo:'info@musfiras.com'}, p);
+      }
+      if(p && (p.action==='updateStatus' || p.action==='deleteRow')){
+        const r=allOrders.find(x=>x.rowNumber===p.row)||{};
+        p=Object.assign({
+          prevStatus:String(r["status"]||"Pending"),
+          items:parseOrderItems(r["product details"]).map(i=>({product:i.product,color:i.color,qty:i.qty}))
+        }, p);
       }
     }catch(e){}
-  }
-
-  /* ---------------- Auto refresh (sirf halka readVersion) ---------------- */
-  let lastVer=null, polling=false;
-  const _rd=refreshDash;
-  refreshDash=function(silent){
-    if(!ADMIN_KEY){ _rd(silent); return; }
-    api({action:'readVersion'}).then(r=>{ if(r&&r.status==='success') lastVer=r.ver; }).catch(()=>{}).then(()=>_rd(silent));
+    const act=p && p.action;
+    return _api(p).then(res=>{
+      if(act==='sendEmail' && res && !Array.isArray(res) && res.message==='Access Denied'){
+        return {status:'error', message:'Email nahi gayi: worker mein sendEmail setup nahi hai. Worker code update karein.'};
+      }
+      if(act==='sendEmail' && res && res.status!=='success' && !res.message){
+        return {status:'error', message:'Email nahi gayi: '+JSON.stringify(res).slice(0,120)};
+      }
+      return res;
+    });
   };
-  function canPoll(){
-    return autoOn && reqN<DAY_LIMIT && ADMIN_KEY && !document.hidden && $('secureArea') && $('secureArea').style.display!=='none';
-  }
-  function poll(){
-    if(polling||!canPoll()) return;
-    polling=true;
-    api({action:'readVersion'}).then(r=>{
-      if(isDenied(r)){ handleDenied(); return; }
-      if(r&&r.status==='success'&&r.ver!==lastVer){ lastVer=r.ver; _rd(true); }
-    }).catch(()=>{}).then(()=>{ polling=false; });
-  }
-  setInterval(poll,POLL_MS);
-  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) poll(); });
+})();
+</script>
 
-  // sirf rows dobara laata hai (WhatsApp se pehle taake isi order ka sahi data ho)
-  function freshRows(){
-    return api({action:'readRows'}).then(d=>{
-      if(isDenied(d)){ handleDenied(); throw new Error('denied'); }
-      if(Array.isArray(d)){ allOrders=d; renderTable(d); try{renderStock();}catch(e){} }
-    });
-  }
 
-  /* ---------------- Order ki auto jaanch (red flags) ---------------- */
-  const isPending=r=>String(r['status']||'Pending').toLowerCase().includes('pending');
-  const isCancelled=r=>String(r['status']||'').toLowerCase().includes('cancel');
-  const ageH=r=>{ const d=parseDate(r['date & time']); return d?(Date.now()-d.getTime())/3600000:0; };
-  const isOverdue=r=>isPending(r)&&ageH(r)>=OVERDUE_H;
-  let idx={}, idxFor=null;
-  function ensureIdx(){
-    if(idxFor===allOrders) return;
-    idx={};
-    allOrders.forEach(r=>{ const p=toWaNumber(r['phone: #']); (idx[p]=idx[p]||[]).push(r); });
-    idxFor=allOrders;
-  }
-  function flagsOf(row){
-    const out=[];
-    if(!isPending(row)) return out;
-    ensureIdx();
-    const p=toWaNumber(row['phone: #']);
-    if(!/^971\d{9}$/.test(p)) out.push({t:'📵 Phone galat',tip:'UAE number 971 + 9 digits hona chahiye. Mila: '+p});
-    const addr=String(row.address||'').trim(), city=String(row.city||'').trim();
-    if(addr.length<12||!city) out.push({t:'📍 Address adhoora',tip:'Address bahut chhota hai ya city khali hai.'});
-    const same=(idx[p]||[]).filter(r=>r!==row), d0=parseDate(row['date & time']);
-    const dup=same.filter(r=>{ if(isCancelled(r)) return false; const d=parseDate(r['date & time']); return d&&d0&&Math.abs(d-d0)<DUP_H*3600000; });
-    if(dup.length) out.push({t:'🔁 Duplicate? ('+dup.length+')',tip:'Isi phone ke aur order (24 ghante ke andar): '+dup.map(orderIdOf).join(', ')});
-    const cx=same.filter(isCancelled);
-    if(cx.length) out.push({t:'⛔ Pehle '+cx.length+' cancel',tip:'Is phone ke pehle order cancel ho chuke hain: '+cx.map(orderIdOf).join(', ')});
-    const h=ageH(row);
-    if(h>=OVERDUE_H) out.push({late:1,t:'⏰ Overdue '+Math.floor(h)+'h',tip:'24 ghante se Pending hai.'});
-    return out;
-  }
-  const hasFlag=r=>flagsOf(r).some(f=>!f.late);
-  const zmPending=r=>isPending(r)&&!zmDone(r);
 
-  const _mf=matchesFilter;
-  matchesFilter=function(row,f){
-    if(f==='flag') return hasFlag(row);
-    if(f==='overdue') return isOverdue(row);
-    if(f==='zmp') return zmPending(row);
-    return _mf(row,f);
-  };
-  const chipsBox=document.querySelector('#mDash .filter-chips');
-  const CUSTOM={flag:['🚩 Flagged','f-cancelled'],overdue:['⏰ Overdue','f-pending'],zmp:['🛒 ZM Pending','f-all']};
-  if(chipsBox){
-    Object.keys(CUSTOM).forEach(k=>{
-      const b=document.createElement('button');
-      b.id='v9f-'+k; b.className='f-chip '+CUSTOM[k][1];
-      b.innerHTML=CUSTOM[k][0]+' <span class="f-count" id="v9c-'+k+'">0</span>';
-      b.onclick=()=>setFilter(k);
-      chipsBox.appendChild(b);
+<!-- ============ [NEW] COURIER TRACKING ADD-ON (store order status se bilkul alag) ============ -->
+<script is:inline>
+(function(){
+  if(window.__trkAddon) return; window.__trkAddon=true;
+  const $=id=>document.getElementById(id);
+  // Ye list Worker ke TRACK_STATUSES jaisi honi chahiye
+  const STATUSES=["Dispatched","In Transit","Out for Delivery","Delivered","Delayed","Returned"];
+
+  const css=document.createElement('style');
+  css.textContent=`
+#mDash .trk-btn{grid-column:1 / -1;width:100%;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe}
+#mDash .trk-btn.trk-saved{background:#3730a3;color:#fff;border-color:#3730a3}
+#mDash .trk-info{margin-top:6px;padding:6px 8px;border-radius:8px;background:#eef2ff;border:1px dashed #a5b4fc;font-size:10.5px;line-height:1.5;color:#312e81;overflow-wrap:anywhere}
+#mDash .trk-info b{display:inline;font-size:10.5px}
+#mDash .trk-sum{background:#f8fafc;border:1px solid var(--border-color);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+#mDash .trk-sum a{color:var(--purple-postex);font-weight:700}
+#mDash .trk-edit{display:block;background:none;border:none;color:var(--purple-postex);font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer;margin:0 0 14px;padding:0}`;
+  document.head.appendChild(css);
+
+  const bg=document.createElement('div');
+  bg.id='trkPopupBg'; bg.className='tracking-popup-bg';
+  bg.innerHTML=`
+  <div class="tracking-popup">
+    <h3 id="trkTitle"></h3>
+    <p id="trkHelp"></p>
+    <div id="trkSum" class="trk-sum"></div>
+    <div id="trkDetails">
+      <label for="trkCourier">Courier Name <span class="req">*</span></label>
+      <input type="text" id="trkCourier" maxlength="40" autocomplete="off" placeholder="Courier company ka naam">
+      <label for="trkLink">Courier Tracking Link <span class="req">*</span></label>
+      <input type="text" id="trkLink" maxlength="500" autocomplete="off" placeholder="https://...">
+      <label for="trkId">Tracking ID <span class="req">*</span></label>
+      <input type="text" id="trkId" maxlength="60" autocomplete="off" placeholder="Courier wali ID">
+    </div>
+    <div id="trkStatusBox">
+      <label for="trkStatus">Courier Status <span class="req">*</span></label>
+      <select id="trkStatus"></select>
+    </div>
+    <button type="button" id="trkEdit" class="trk-edit">✏️ Galti theek karni hai? Edit details</button>
+    <div class="tracking-popup-btns">
+      <button type="button" id="trkCancel" class="popup-cancel-btn">Cancel</button>
+      <button type="button" id="trkOk" class="popup-confirm-btn"></button>
+    </div>
+  </div>`;
+  $('secureArea').appendChild(bg);
+  STATUSES.forEach(s=>$('trkStatus').add(new Option(s,s)));
+
+  let cur=null, mode='new', busy=false;
+
+  const findRow=ref=>allOrders.find(r=>ref.oid ? r['order id']===ref.oid : r.rowNumber===ref.rn);
+  const saved=row=>!!String(row['track id']||'').trim();
+  const key=s=>nd(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+
+  function setMode(m){
+    const row=findRow(cur); if(!row){ close(); return; }
+    mode=m;
+    $('trkTitle').textContent = m==='new'?'📦 Courier Tracking Add karein' : m==='status'?'🔄 Courier Status Update' : '✏️ Courier Details Theek karein';
+    $('trkHelp').textContent = (row['customer: name']||'Customer')+' — '+
+      (m==='new'?'ye details sirf ek baar deni hain.' : m==='status'?'sirf courier status badlein.' : 'status aur last updated waqt nahi badlega.')+
+      ' Store order status par koi asar nahi.';
+    $('trkDetails').style.display = m==='status'?'none':'';
+    $('trkStatusBox').style.display = m==='fix'?'none':'';
+    $('trkSum').style.display = m==='status'?'':'none';
+    $('trkEdit').style.display = m==='status'?'':'none';
+    $('trkOk').textContent = m==='new'?'Save Tracking ✅' : m==='status'?'Update Status ✅' : 'Save Changes ✅';
+    $('trkCancel').textContent = m==='fix'?'Back':'Cancel';
+    ['trkCourier','trkLink','trkId'].forEach(id=>$(id).classList.remove('input-error'));
+    $('trkCourier').value=row['track courier']||'';
+    $('trkLink').value=row['track link']||'';
+    $('trkId').value=row['track id']||'';
+    $('trkStatus').value=STATUSES.indexOf(row['track status'])>-1?row['track status']:STATUSES[0];
+    const sum=$('trkSum'); sum.textContent='';
+    [['Courier',row['track courier']],['Tracking ID',row['track id']],['Current status',row['track status']],['Last updated',row['track updated']]].forEach(x=>{
+      const d=document.createElement('div'), b=document.createElement('strong');
+      b.textContent=x[0]+': '; d.appendChild(b); d.appendChild(document.createTextNode(x[1]||'—')); sum.appendChild(d);
     });
-  }
-  function paintFilters(){
-    const rows=allOrders||[];
-    const c={flag:rows.filter(hasFlag).length,overdue:rows.filter(isOverdue).length,zmp:rows.filter(zmPending).length};
-    Object.keys(CUSTOM).forEach(k=>{
-      const n=$('v9c-'+k), b=$('v9f-'+k); if(!n||!b) return;
-      n.textContent=c[k]; b.classList.toggle('active',currentFilter===k);
-    });
-    if(CUSTOM[currentFilter]){
-      const fi=$('filterInfo'); if(fi) fi.innerText='Filter: '+CUSTOM[currentFilter][0]+' — '+shownRowNums.length+' order(s) (total '+rows.length+')';
+    const link=String(row['track link']||'');
+    if(/^https:\/\//i.test(link)){
+      const a=document.createElement('a'); a.href=link; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent='🔗 Courier site kholein';
+      sum.appendChild(a);
     }
   }
-  function decorateFlags(){
+  function open(rn){
+    const row=allOrders.find(r=>r.rowNumber===rn); if(!row) return;
+    cur={rn:rn, oid:row['order id']||''};
+    setMode(saved(row)?'status':'new');
+    bg.style.display='flex';
+  }
+  function close(){ bg.style.display='none'; cur=null; }
+
+  function bad(id,msg){ const e=$(id); e.classList.add('input-error'); e.focus(); showEliteAlert(msg); return null; }
+  function readDetails(){
+    ['trkCourier','trkLink','trkId'].forEach(id=>$(id).classList.remove('input-error'));
+    const courier=$('trkCourier').value.trim(), tid=$('trkId').value.trim();
+    let link=$('trkLink').value.trim();
+    if(!courier) return bad('trkCourier','Courier ka naam likhein.');
+    if(link && !/^[a-z][a-z0-9+.\-]*:/i.test(link)) link='https://'+link;
+    if(!/^https:\/\//i.test(link) || !normalizeLink(link)) return bad('trkLink','Courier ka sahi https:// wala link paste karein.');
+    if(key(tid).length<4) return bad('trkId','Tracking ID likhein (kam az kam 4 harf / number).');
+    const twin=allOrders.find(r=>r!==findRow(cur) && saved(r) && key(r['track id'])===key(tid));
+    if(twin && !confirm('⚠️ Ye Tracking ID pehle se "'+(twin['customer: name']||'dusre order')+'" ke order par lagi hai. Customer ko sirf sab se naya update dikhega. Phir bhi save karein?')) return null;
+    return {courier:courier, link:link, tid:tid};
+  }
+
+  function submit(){
+    if(busy || !cur) return;
+    const ref=cur, m=mode;
+    if(!findRow(ref)){ close(); showEliteAlert('Order nahi mila. Dashboard refresh karein.'); return; }
+    let p;
+    if(m==='status') p={action:'trackStatus', status:$('trkStatus').value};
+    else {
+      const d=readDetails(); if(!d) return;
+      p=Object.assign({action:m==='new'?'trackSave':'trackFix'}, d);
+      if(m==='new') p.status=$('trkStatus').value;
+    }
+    p.row=ref.rn; p.orderId=ref.oid;
+    busy=true; showLoader(true);
+    api(p).then(res=>{
+      if(isDenied(res)){ close(); handleDenied(); return; }
+      if(res && res.status==='success' && res.track){
+        const r=findRow(ref), t=res.track;
+        if(r) Object.assign(r,{'track courier':t.courier,'track link':t.link,'track id':t.tid,'track status':t.status,'track updated':t.updated,'track updated ms':t.updated_ms});
+        close(); renderTable(allOrders);
+        showEliteAlert(m==='new'?'Tracking save ho gayi.':m==='status'?'Courier status update ho gaya.':'Courier details theek ho gayin.');
+      } else {
+        showEliteAlert((res&&res.message)||'Save nahi hua. Dobara try karein.');
+        if(m==='new') refreshDash(true);
+      }
+    })
+    .catch(()=>showEliteAlert('Network error. Save confirm nahi hua, dashboard refresh karke check karein.'))
+    .then(()=>{ busy=false; showLoader(false); });
+  }
+
+  $('trkOk').onclick=submit;
+  $('trkCancel').onclick=()=>{ if(mode==='fix') setMode('status'); else close(); };
+  $('trkEdit').onclick=()=>setMode('fix');
+  ['trkCourier','trkLink','trkId'].forEach(id=>{
+    $(id).oninput=function(){ this.classList.remove('input-error'); };
+    $(id).onkeydown=e=>{ if(e.key==='Enter') submit(); };
+  });
+
+  function decorate(){
     document.querySelectorAll('#ordersBody .order-card').forEach((card,i)=>{
-      const row=allOrders.find(x=>x.rowNumber===shownRowNums[i]);
-      const left=card.querySelector('.oc-head-left');
-      if(!row||!left||card.querySelector('.flg')) return;
-      const fl=flagsOf(row);
-      if(!fl.length) return;
-      if(fl.some(f=>!f.late)) card.classList.add('oc-flagged');
-      fl.forEach(f=>{ const s=document.createElement('span'); s.className='flg'+(f.late?' late':''); s.textContent=f.t; s.title=f.tip||''; left.appendChild(s); });
+      const rn=shownRowNums[i];
+      const row=allOrders.find(r=>r.rowNumber===rn);
+      const group=card.querySelector('.action-group');
+      if(!row || !group || card.querySelector('.trk-btn')) return;
+      const has=saved(row);
+      const b=document.createElement('button');
+      b.type='button'; b.className='btn-action trk-btn'+(has?' trk-saved':'');
+      b.textContent=has?'🔄 Courier Status Update':'📦 Add Courier Tracking';
+      b.onclick=()=>open(rn);
+      group.appendChild(b);
+      const col=card.querySelector('.oc-status');
+      if(has && col){
+        const box=document.createElement('div'); box.className='trk-info';
+        [['📦 Courier status: ',row['track status']],['🚚 ',row['track courier']],['🔢 ',row['track id']],['🕒 ',row['track updated']]].forEach(x=>{
+          const d=document.createElement('div'), s=document.createElement('b');
+          s.textContent=x[1]||'—'; d.appendChild(document.createTextNode(x[0])); d.appendChild(s); box.appendChild(d);
+        });
+        col.appendChild(box);
+      }
     });
   }
-
-  /* ---------------- ZM state: ab server par (phone / laptop par same) ---------------- */
-  zmDone=function(row){ return !!String((row&&row['zm done'])||'').trim(); };
-
-  function setZmRows(rows,on){
-    const list=rows.filter(r=>orderIdOf(r));
-    if(!list.length) return Promise.resolve(false);
-    const chunks=[]; for(let i=0;i<list.length;i+=60) chunks.push(list.slice(i,i+60));
-    let ok=true;
-    return chunks.reduce((p,ch)=>p.then(()=>{
-      if(!ok) return;
-      return api({action:'setZm',orderIds:ch.map(orderIdOf),value:on}).then(res=>{
-        if(isDenied(res)){ handleDenied(); ok=false; return; }
-        if(res&&res.status==='success'){ ch.forEach(r=>{ r['zm done']=on?(res.at||sheetTimeNow()):''; }); }
-        else ok=false;
-      });
-    }),Promise.resolve()).then(()=>ok).catch(()=>false);
-  }
-
-  openZm=function(rowNum){
-    const row=allOrders.find(x=>x.rowNumber===rowNum);
-    if(!row){ showEliteAlert('Order nahi mila. Refresh karke dobara try karein.'); return; }
-    zmRow=rowNum;
-    const id=orderIdOf(row);
-    $('zmInfo').innerText=(id?('Order #'+id+' — '):'')+String(row['customer: name']||'');
-    const t=String(row['zm done']||'').trim();
-    const line=$('zmStateLine');
-    if(t){ line.className='zm-state is-done'; line.innerText='✔ ZM Done · '+t+' (sab devices par nazar aata hai)'; }
-    else { line.className='zm-state'; line.innerText='⏳ ZM Pending — abhi Zambeel par nahi gaya'; }
-    $('zmUndoBtn').style.display=t?'block':'none';
-    $('zmPopupBg').style.display='flex';
-  };
-  function zmSaveOne(row,on,okMsg){
-    if(!orderIdOf(row)){ showEliteAlert('Is order ka OrderID nahi, ZM state save nahi ho sakti.'); return; }
-    showLoader(true);
-    setZmRows([row],on).then(ok=>{
-      showLoader(false);
-      if(ok){ closeZm(); renderTable(allOrders); showEliteAlert(okMsg); }
-      else showEliteAlert('ZM save nahi hua. Dobara try karein.');
-    });
-  }
-  zmMarkDone=function(){ const row=zmCurrentRow(); if(row) zmSaveOne(row,true,'ZM Done ✅ (manual mark)'); };
-  zmMarkPending=function(){ const row=zmCurrentRow(); if(row) zmSaveOne(row,false,'ZM wapas Pending kar diya.'); };
-
-  function downloadCsv(csv,name){
-    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-    const a=document.createElement('a'); a.href=url; a.download=name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1500);
-  }
-  const stamp=()=>{ const d=new Date(),z=n=>String(n).padStart(2,'0'); return d.getFullYear()+z(d.getMonth()+1)+z(d.getDate()); };
-  zmDownload=function(){
-    const row=zmCurrentRow(); if(!row) return;
-    let csv; try{ csv=zmBuildCsv(row); }catch(e){ showEliteAlert('CSV nahi ban saki. Refresh karke dobara try karein.'); return; }
-    downloadCsv(csv,('Zambeel_'+(orderIdOf(row)||'order')+'_'+stamp()).replace(/[^A-Za-z0-9_\-]/g,'-')+'.csv');
-    zmSaveOne(row,true,'CSV download ho gayi ⬇️ — ZM Done ✅');
-  };
-
-  // purane browser ki ZM state ek baar server par bhej do
-  let migrated=false;
-  function migrateZm(){
-    migrated=true;
-    let s={}; try{ s=JSON.parse(localStorage.getItem(OLD_ZM)||'{}')||{}; }catch(e){ return; }
-    const keys=Object.keys(s);
-    if(!keys.length) return;
-    const rows=allOrders.filter(r=>{ const id=orderIdOf(r); return id&&s[id]&&!zmDone(r); });
-    if(!rows.length){ try{localStorage.removeItem(OLD_ZM);}catch(e){} return; }
-    setZmRows(rows,true).then(ok=>{
-      if(ok){ try{localStorage.removeItem(OLD_ZM);}catch(e){} showEliteAlert(rows.length+' purane ZM Done server par save ho gaye ✅'); renderTable(allOrders); }
-    });
-  }
-
-  /* ---------------- Dispatch / WhatsApp: hamesha usi card ka data ---------------- */
-  const waType=r=>{ const l=String(r.status||'Pending').toLowerCase(); return l.includes('dispatch')?'dispatched':l.includes('deliver')?'delivered':l.includes('cancel')?'cancelled':'pending'; };
-
-  function openDispatchPopup(r){
-    pendingDispatchRow={
-      name:String(r['customer: name']||''), phone:String(r['phone: #']||''), orderId:orderIdOf(r),
-      details:String(r['product details']||''), address:String(r.address||''), city:String(r.city||''), rowNum:r.rowNumber
-    };
-    ['courierNameInput','trackingIdInput','trackingLinkInput'].forEach(id=>$(id).classList.remove('input-error'));
-    $('courierNameInput').value=r['track courier']||'';
-    $('trackingIdInput').value=r['track id']||'';
-    $('trackingLinkInput').value=TRACK_PAGE;     // courier ka link nahi, store ka track page
-    const lbl=document.querySelector('label[for="trackingLinkInput"]');
-    if(lbl) lbl.innerHTML='Tracking Page Link (Musfira\'s store) <span class="req">*</span>';
-    const p=document.querySelector('#trackingPopupBg p');
-    if(p) p.textContent='Order #'+(pendingDispatchRow.orderId||'—')+' — '+pendingDispatchRow.name+'. '+
-      (r['track id']?'Courier aur Tracking ID is order ki saved tracking se aaye hain.':'Is order ki courier tracking abhi save nahi hui: neeche likhein (ya pehle "Add Courier Tracking" karein).')+
-      ' Link store ka track page hai.';
-    $('trackingPopupBg').style.display='flex';
-  }
-  function openWAFor(rn,forcedLow){
-    const row=allOrders.find(r=>r.rowNumber===rn);
-    if(!row){ showEliteAlert('Order nahi mila. Refresh karein.'); return; }
-    const low=forcedLow||String(row.status||'Pending').trim().toLowerCase();
-    if(low.includes('dispatch')){
-      showLoader(true);
-      freshRows().catch(()=>{}).then(()=>{
-        showLoader(false);
-        const r=allOrders.find(x=>x.rowNumber===rn)||row;
-        openDispatchPopup(r);
-      });
-      return;
-    }
-    sendStatusWA(low,String(row['customer: name']||''),String(row['phone: #']||''),orderIdOf(row),String(row['product details']||''),
-      String(row.address||''),String(row.city||''),'','','',rn);
-  }
-  handleWAClick=function(statusLow,name,phone,orderId,details,address,city,rowNum){
-    const rn=parseInt(rowNum,10);
-    if(isNaN(rn)){ showEliteAlert('Order nahi mila. Refresh karein.'); return; }
-    openWAFor(rn);
-  };
-
-  // Ek click, do kaam: Dispatch / Deliver dabate hi status badle + WhatsApp khule
-  doUpdateStatus=function(rowNum,status,orderId,phone){
-    showLoader(true);
-    api({action:'updateStatus',row:rowNum,status:status,orderId:orderId||''}).then(res=>{
-      if(isDenied(res)){ handleDenied(); return; }
-      if(res&&res.status==='success'){
-        const row=allOrders.find(r=>r.rowNumber===rowNum);
-        if(row) row.status=status;
-        showLoader(false);
-        renderTable(allOrders);
-        if(oneClick&&row&&status==='Dispatched'){ openWAFor(rowNum,'dispatched'); return; }
-        if(oneClick&&row&&status==='Delivered'){ openWAFor(rowNum,'delivered'); }
-        refreshDash(true);
-      } else { showEliteAlert('Update error. Please try again.'); showLoader(false); }
-    }).catch(()=>{ showLoader(false); });
-  };
-
-  /* ---------------- Bulk actions ---------------- */
-  const selRows=()=>Array.from(selectedRows).map(rn=>allOrders.find(r=>r.rowNumber===rn)).filter(Boolean).sort((a,b)=>a.rowNumber-b.rowNumber);
-  function waQueue(){
-    const rows=selectedRows.size?selRows():shownRowNums.map(rn=>allOrders.find(r=>r.rowNumber===rn)).filter(Boolean);
-    return rows.filter(r=>!String(r['wa '+waType(r)]||'').trim());
-  }
-  function bulkSetStatus(status){
-    const rows=selRows(), ids=rows.map(orderIdOf).filter(Boolean);
-    if(!ids.length){ showEliteAlert('Pehle kam az kam ek order tick karein.'); return; }
-    if(!confirm(ids.length+' order(s) ka status "'+status+'" kar dein?'+(status==='Cancelled'?'\n\n(Stock: in orders ki qty stock mein wapas aa jayegi.)':''))) return;
-    showLoader(true);
-    const chunks=[]; for(let i=0;i<ids.length;i+=60) chunks.push(ids.slice(i,i+60));
-    let changed=0, denied=false, fail=false;
-    chunks.reduce((p,ch)=>p.then(()=>{
-      if(denied||fail) return;
-      return api({action:'bulkStatus',status:status,orderIds:ch}).then(res=>{
-        if(isDenied(res)){ denied=true; return; }
-        if(res&&res.status==='success') changed+=res.changed||0; else fail=true;
-      });
-    }),Promise.resolve()).catch(()=>{ fail=true; }).then(()=>{
-      showLoader(false);
-      if(denied){ handleDenied(); return; }
-      showEliteAlert(fail?'Kuch orders update nahi hue. Refresh karke check karein.':(changed+' order(s) → '+status+' ✅'+((status==='Dispatched'||status==='Delivered')?'  Ab "Next WA" dabate jayein.':'')));
-      refreshDash(true);
-    });
-  }
-  function bulkZm(){
-    const rows=selRows();
-    if(!rows.length){ showEliteAlert('Pehle kam az kam ek order tick karein.'); return; }
-    const already=rows.filter(zmDone).length;
-    if(!confirm(rows.length+' orders ki EK hi CSV download hogi aur sab "ZM Done" mark honge.'+(already?'\n('+already+' pehle se ZM Done hain.)':'')+'\n\nTheek hai?')) return;
-    let csv;
-    try{
-      const parts=rows.map(zmBuildCsv);
-      csv=parts[0]+parts.slice(1).map(p=>'\r\n'+p.replace(/^\ufeff/,'').split('\r\n').slice(1).join('\r\n')).join('');
-    }catch(e){ showEliteAlert('CSV nahi ban saki. Refresh karke dobara try karein.'); return; }
-    downloadCsv(csv,'Zambeel_bulk_'+rows.length+'orders_'+stamp()+'.csv');
-    showLoader(true);
-    setZmRows(rows,true).then(ok=>{
-      showLoader(false); renderTable(allOrders);
-      showEliteAlert(ok?('CSV download ho gayi ⬇️ — '+rows.length+' orders ZM Done ✅'):'CSV download ho gayi, lekin ZM Done save nahi hua. Dobara try karein.');
-    });
-  }
-  const bb=document.querySelector('#bulkBar .bulk-btns');
-  function bbtn(id,txt,cls,fn){ const b=document.createElement('button'); b.type='button'; b.id=id; b.className='v9-b '+cls; b.textContent=txt; b.onclick=fn; return b; }
-  if(bb){
-    [bbtn('v9Next','📲 Next WA','wa',()=>{ const q=waQueue(); if(!q.length){ showEliteAlert('Koi WhatsApp message baqi nahi ✅'); return; } openWAFor(q[0].rowNumber); }),
-     bbtn('v9Disp','🚚 Dispatch','',()=>bulkSetStatus('Dispatched')),
-     bbtn('v9Del','✅ Deliver','',()=>bulkSetStatus('Delivered')),
-     bbtn('v9Can','❌ Cancel','cx',()=>bulkSetStatus('Cancelled')),
-     bbtn('v9Zm','🛒 ZM CSV','zm',bulkZm)
-    ].reverse().forEach(b=>bb.insertBefore(b,bb.firstChild));
-  }
-  function paintBulk(){
-    const n=selectedRows.size;
-    ['v9Disp','v9Del','v9Can','v9Zm'].forEach(id=>{ const b=$(id); if(b) b.disabled=(n===0); });
-    const z=$('v9Zm'); if(z) z.textContent=n?('🛒 ZM CSV ('+n+')'):'🛒 ZM CSV';
-    const nx=$('v9Next'); if(nx){ const q=waQueue().length; nx.textContent='📲 Next WA ('+q+')'; nx.disabled=(q===0); }
-  }
-  const _ub=updateBulkBar;
-  updateBulkBar=function(){ _ub(); try{ paintBulk(); }catch(e){} };
-
-  /* ---------------- Rozana report (copy) ---------------- */
-  function copyReport(){
-    if(!allOrders.length){ showEliteAlert('Pehle dashboard load hone dein.'); return; }
-    const k=d=>d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate(), now=new Date();
-    let n=0,rev=0,cx=0;
-    allOrders.forEach(r=>{
-      const d=parseDate(r['date & time']); if(!d||k(d)!==k(now)) return;
-      if(isCancelled(r)){ cx++; return; }
-      n++; rev+=getPriceFromRow(r);
-    });
-    const lines=[];
-    if(stockLoaded){
-      const calc=computeStock();
-      allStock.forEach(s=>{
-        const e=calc.map[sKey(s.product,s.color)];
-        const left=s.total-(e?e.sold:0);
-        if(left<=LOW_LIMIT) lines.push((left<=0?'⛔ ':'⚠️ ')+s.product+(s.color&&s.color!=='-'?' ['+s.color+']':'')+': '+Math.max(0,left));
-      });
-    }
-    const txt='📊 AAJ KA SUMMARY ('+now.toLocaleDateString('en-GB')+')\n\n'+
-      'Naye orders: '+n+(cx?' (+'+cx+' cancelled)':'')+'\n'+
-      'Revenue: AED '+fmtN(rev)+' (COD)\n'+
-      'Pending abhi: '+allOrders.filter(isPending).length+' (24h se purane: '+allOrders.filter(isOverdue).length+')\n'+
-      'ZM baqi (Pending): '+allOrders.filter(zmPending).length+
-      (lines.length?'\n\n📦 Stock kam / khatam:\n'+lines.join('\n'):'');
-    copyText(txt).then(()=>showEliteAlert('Aaj ki report copy ho gayi ✅')).catch(()=>showEliteAlert('Copy nahi ho saka.'));
-  }
-
-  /* ---------------- Courier tracking popup: courier link ab zaroori nahi ---------------- */
-  (function(){
-    const lbl=document.querySelector('label[for="trkLink"]');
-    if(lbl) lbl.textContent='Courier Tracking Link (khali = store ka track page)';
-    const fill=()=>{ const d=$('trkDetails'), l=$('trkLink'); if(d&&l&&d.style.display!=='none'&&!l.value.trim()) l.value=TRACK_PAGE; };
-    const ok=$('trkOk'); if(ok) ok.addEventListener('click',fill,true);
-    const det=$('trkDetails'); if(det) det.addEventListener('keydown',e=>{ if(e.key==='Enter') fill(); },true);
-  })();
-
-  /* ---------------- Hooks: baqi code ko chhue baghair ---------------- */
   const _rt=renderTable;
-  renderTable=function(rows){
-    _rt(rows);
-    try{ checkNew(rows); }catch(e){}
-    try{ decorateFlags(); paintFilters(); paintBulk(); }catch(e){ console.error(e); }
-    if(!migrated&&rows&&rows.length){ try{ migrateZm(); }catch(e){} }
+  renderTable=function(rows){ _rt(rows); try{ decorate(); }catch(e){ console.error(e); } };
+
+  // Lock hone par popup band
+  const _lock=showLock;
+  showLock=function(msg){ close(); _lock(msg); };
+
+  // WhatsApp dispatch popup: saved tracking ho to teeno khane khud bhar jate hain
+  const _wa=handleWAClick;
+  handleWAClick=function(){
+    _wa.apply(this,arguments);
+    const rn=parseInt(arguments[7],10);
+    const row=allOrders.find(r=>r.rowNumber===rn);
+    if(String(arguments[0]).includes('dispatch') && row && saved(row)){
+      $('courierNameInput').value=row['track courier']||'';
+      $('trackingIdInput').value=row['track id']||'';
+      $('trackingLinkInput').value=row['track link']||'';
+    }
   };
-  const _ws=wipeScreen;
-  wipeScreen=function(){ _ws(); known=null; lastVer=null; idxFor=null; migrated=false; };
 
   try{ if(allOrders&&allOrders.length) renderTable(allOrders); }catch(e){}
 })();
 </script>
 
-
-<!-- =====================================================================
-     MUSFIRA DESK: SKU ADD-ON
-     Kahan paste karna hai: dashboard ke bilkul END mein, sab se aakhri </script> ke baad
-     aur </body> se pehle. Baqi poora dashboard code bilkul same rehta hai.
-     ===================================================================== -->
-<script is:inline>
-(function(){
-  if(window.__skuAddon) return; window.__skuAddon=true;
-  const $=id=>document.getElementById(id);
-
-  /* ---------- CSS ---------- */
-  const st=document.createElement('style');
-  st.textContent=`
-#mDash .sr-btn.sr-sku{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}
-#mDash .sr-btn.sr-sku:hover{background:#3730a3;color:#fff;border-color:#3730a3}
-#mDash .sr-skuline{display:block;margin-top:3px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:800;color:#3730a3;word-break:break-all}
-#mDash .sr-skuline.none{color:#94a3b8;font-family:inherit;font-weight:600}
-#mDash .sp-row .sp-rs{width:130px;flex:0 0 130px;font-size:12px}
-@media (max-width:480px){#mDash .sp-row{flex-wrap:wrap}#mDash .sp-row .sp-rc{flex:1 1 100%}#mDash .sp-row .sp-rs{flex:1 1 auto;width:auto}}
-`;
-  document.head.appendChild(st);
-
-  /* ---------- helpers ---------- */
-  function stockLine(product,color){
-    return allStock.find(s=>sKey(s.product,s.color)===sKey(product,color||'-'));
-  }
-  function catSku(product,color){
-    const c=catalog.find(x=>sNorm(x.name)===sNorm(product));
-    if(!c) return '';
-    const want=sNorm(color==='-'?'':color);
-    const col=c.colors.find(x=>sNorm(x.name)===want);
-    return (col&&col.sku)?String(col.sku):'';
-  }
-  // "Color=Qty=SKU" | "Color=Qty" | "Color=SKU" | "Color"
-  function impParse(it){
-    const t=nd(it).trim();
-    let m=t.match(/^(.*?)\s*=\s*(\d+)\s*=\s*(\S+)$/);
-    if(m) return {color:m[1].trim(), q:parseInt(m[2],10), sku:cleanSku(m[3])};
-    m=t.match(/^(.*?)\s*=\s*(\d+)$/);
-    if(m) return {color:m[1].trim(), q:parseInt(m[2],10), sku:''};
-    m=t.match(/^(.*?)\s*=\s*(\S*\D\S*)$/);
-    if(m) return {color:m[1].trim(), q:NaN, sku:cleanSku(m[2])};
-    return {color:t, q:NaN, sku:''};
-  }
-  function impColorTxt(c){
-    const sku=cleanSku(c.sku||'');
-    if(c.qty!=null) return c.name+'='+c.qty+(sku?'='+sku:'');
-    return c.name+(sku?'='+sku:'');
-  }
-
-  /* ---------- Import popup ka text ---------- */
-  try{
-    const p=document.querySelector('#importPopupBg p');
-    if(p) p.innerHTML='Page chunein aur Fetch karein. Phir jo products chahiye tick karein, ya naam se search karke sirf wohi chunein. Har product ke box mein <b>Color=Qty=SKU</b> likha hota hai (jaise <b>Blush Pink=5=SYST-P-BLS, Classic Black=3=SYST-C-BLK</b>). Qty aur SKU products.js se khud aate hain, aap edit kar sakte hain.';
-    const lb=document.querySelector('#spRowsWrap > label');
-    if(lb) lb.innerHTML='Colors, stock in hand &amp; SKU <span class="req">*</span>';
-  }catch(e){}
-
-  /* ---------- Add popup: har color ke saath SKU box ---------- */
-  addColorRow=function(color, qty, sku){
-    const box=$('spRows');
-    if(box.children.length>=20){ showEliteAlert("Ek baar mein 20 colors tak add kar sakte hain."); return; }
-    const row=document.createElement('div'); row.className='sp-row';
-    row.innerHTML='<input type="text" class="sp-rc" placeholder="Color e.g. Blush Pink" autocomplete="off" oninput="this.classList.remove(\'input-error\')">'+
-      '<input type="number" class="sp-rq" min="0" step="1" inputmode="numeric" placeholder="Qty" oninput="this.classList.remove(\'input-error\')">'+
-      '<input type="text" class="sp-rs" placeholder="SKU (optional)" autocomplete="off" spellcheck="false" oninput="this.classList.remove(\'input-error\')">'+
-      '<button type="button" class="sp-rx" title="Remove this color" onclick="removeColorRow(this)">✕</button>';
-    if(color) row.querySelector('.sp-rc').value=color;
-    if(qty!=null && qty!=="") row.querySelector('.sp-rq').value=qty;
-    if(sku) row.querySelector('.sp-rs').value=sku;
-    box.appendChild(row);
-    return row;
-  };
-  removeColorRow=function(btn){
-    const box=$('spRows');
-    if(box.children.length<=1){ const r=btn.parentNode; r.querySelector('.sp-rc').value=""; r.querySelector('.sp-rq').value=""; r.querySelector('.sp-rs').value=""; return; }
-    btn.parentNode.remove();
-  };
-  pdPick=function(el){
-    const name=el.dataset.n;
-    $('spProduct').value=name;
-    $('pdList').style.display='none';
-    const c=catalog.find(x=>sNorm(x.name)===sNorm(name));
-    if(c && c.colors.length){
-      const box=$('spRows');
-      const empty=Array.from(box.querySelectorAll('.sp-row')).every(r=>!r.querySelector('.sp-rc').value.trim()&&!r.querySelector('.sp-rq').value.trim()&&!r.querySelector('.sp-rs').value.trim());
-      if(empty){
-        box.innerHTML='';
-        c.colors.forEach(col=>{ if(!allStock.some(s=>sKey(s.product,s.color)===sKey(name,col.name))) addColorRow(col.name, col.qty==null?'':col.qty, col.sku||''); });
-        if(!box.children.length) addColorRow('','','');
-      }
-    }
-  };
-  const _osp=openStockPopup;
-  openStockPopup=function(mode,idx){
-    _osp(mode,idx);
-    try{
-      if((mode==='track'||mode==='add') && stockPopup){
-        const product=$('spProduct').value.trim();
-        document.querySelectorAll('#spRows .sp-row').forEach(r=>{
-          const s=r.querySelector('.sp-rs');
-          if(s && !s.value && product) s.value=catSku(product, r.querySelector('.sp-rc').value.trim());
-        });
-      }
-    }catch(e){}
-  };
-
-  /* ---------- Add popup Save: SKU saath bhejna ---------- */
-  let SKU_PEND={};
-  const _api=api;
-  api=function(p){
-    try{
-      if(p && p.action==='addStock'){
-        const k=sKey(p.product,p.color);
-        if(SKU_PEND[k]) p=Object.assign({sku:SKU_PEND[k]},p);
-      }
-    }catch(e){}
-    return _api(p);
-  };
-  const _sub=submitStockPopup;
-  submitStockPopup=function(){
-    SKU_PEND={};
-    if(!(stockPopup && (stockPopup.mode==='add'||stockPopup.mode==='track'))){ return _sub(); }
-    const product=$('spProduct').value.trim();
-    const rows=Array.from(document.querySelectorAll('#spRows .sp-row'));
-    const direct=[], keep=[];
-    rows.forEach(r=>{
-      const color=r.querySelector('.sp-rc').value.trim();
-      const qRaw=nd(r.querySelector('.sp-rq').value).trim();
-      const s=r.querySelector('.sp-rs');
-      const sku=cleanSku(s?s.value:'');
-      const ex=(product&&sku&&qRaw==="")?stockLine(product,color):null;
-      if(ex){ direct.push({row:r, product:ex.product, color:ex.color, sku:sku}); return; }
-      if(sku) SKU_PEND[sKey(product,color)]=sku;
-      if(color||qRaw) keep.push(r);
-    });
-    if(!direct.length) return _sub();
-    // Pehle se stock mein maujood colors: sirf SKU set hoga (qty nahi chhedi jati)
-    const rest=()=>{
-      direct.forEach(d=>d.row.remove());
-      if(keep.length){ _sub(); }
-      else { closeStockPopup(); showLoader(true); loadStock().then(()=>showLoader(false)); }
-    };
-    showLoader(true);
-    let i=0, ok=0, denied=false;
-    const next=()=>{
-      if(denied||i>=direct.length) return Promise.resolve();
-      const d=direct[i++];
-      return _api({action:'setSku', product:d.product, color:d.color, sku:d.sku})
-        .then(res=>{ if(isDenied(res)){ denied=true; return; } if(res&&res.status==='success') ok++; })
-        .catch(()=>{}).then(next);
-    };
-    next().then(()=>{
-      showLoader(false);
-      if(denied){ handleDenied(); return; }
-      showEliteAlert(ok+' lines ka SKU save ho gaya ✅');
-      rest();
-    });
-  };
-
-  /* ---------- Import from Store Page (Color=Qty=SKU) ---------- */
-  function skuMsgOf(res){
-    if(res.skuFeed==='ok') return '🔐 SKU products.js se aa gaye. ';
-    if(res.skuFeed==='failed') return '⚠️ SKU feed fail hui (SKU_FEED_KEY / SKU_FEED_URL check karein). ';
-    if(res.skuFeed==='off') return 'ℹ️ SKU feed off hai (worker mein SKU_FEED secrets nahi lage). ';
-    return '';
-  }
-  impFetch=function(){
-    const url=$('impPage').value;
-    const st2=$('impStatus');
-    st2.innerText='⌛ Page se products utha raha hun...';
-    impPageName=$('impPage').selectedOptions[0].text;
-    $('impBox').style.display='none';
-    api({action:'readStorePage',url:url}).then(res=>{
-      if(res && res.status==='success' && Array.isArray(res.products)){
-        let noQty=0;
-        impData=res.products.map(p=>{
-          const cols=(p.colors||[]).map(c=>(typeof c==='string')?{name:c,qty:null,sku:''}:c);
-          const fresh=cols.filter(c=>!impTracked(p.name,c.name));
-          const skuFix=cols.filter(c=>{
-            const sk=cleanSku(c.sku||''); if(!sk) return false;
-            const ln=stockLine(p.name,c.name);
-            return !!ln && cleanSku(ln.sku||'')!==sk;
-          });
-          fresh.forEach(c=>{ if(c.qty==null) noQty++; });
-          const done=cols.length?(fresh.length===0 && skuFix.length===0):impTracked(p.name,'');
-          return {name:p.name, colorsTxt:fresh.concat(skuFix).map(impColorTxt).join(', '), warn:!!p.warn, sel:!done, done:done};
-        });
-        res.products.forEach(p=>{
-          const cols=(p.colors||[]).map(c=>(typeof c==='string')?{name:c,qty:null,sku:''}:c);
-          const row={name:p.name, colors:cols};
-          const i=catalog.findIndex(c=>sNorm(c.name)===sNorm(p.name));
-          if(i>=0) catalog[i]=row; else catalog.push(row);
-        });
-        st2.innerText=skuMsgOf(res)+'✅ '+impData.length+' products mile.'+(noQty?(' ⚠️ '+noQty+' colors ki qty page se nahi mili. Default qty niche likhein ya box mein Color=5 likhein.'):'');
-        $('impSearch').value='';
-        $('impBox').style.display='block';
-        impRender();
-        impAssignPages(res.products, impPageName);
-      } else if(res && res.message==='Access Denied'){
-        st2.innerText='Worker mein readStorePage abhi add nahi hua. Naya worker code deploy karein.';
-      } else {
-        st2.innerText=(res&&res.message)?res.message:'Page nahi khula. Dobara try karein.';
-      }
-    }).catch(()=>{ st2.innerText='Network error. Dobara try karein.'; });
-  };
-  impSubmit=function(){
-    const dq=nd($('impQty').value).trim();
-    const dnum=parseInt(dq,10);
-    const countOld=$('impOld').checked;
-    const jobs=[];
-    for(const p of impData){
-      if(!p.sel) continue;
-      const items=String(p.colorsTxt).split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);
-      const list=items.length?items:[''];
-      const seen={};
-      for(const it of list){
-        const pr=impParse(it);
-        const color=pr.color;
-        const line0=stockLine(p.name,color);
-        if(line0){
-          // Pehle se stock mein: qty ko haath nahi lagate, sirf SKU (agar alag ho)
-          if(!seen[sNorm(color)]){
-            seen[sNorm(color)]=1;
-            if(pr.sku && cleanSku(line0.sku||'')!==pr.sku) jobs.push({action:'setSku',product:line0.product,color:line0.color,sku:pr.sku});
-          }
-          continue;
-        }
-        const q=isNaN(pr.q)?dnum:pr.q;
-        if(isNaN(q)||q<0){ showEliteAlert('"'+p.name+(color?' — '+color:'')+'" ki qty nahi hai. Default qty likhein ya Color=5 likhein.'); return; }
-        if(seen[sNorm(color)]) continue; seen[sNorm(color)]=1;
-        jobs.push({action:'addStock',product:p.name,color:color,qty:q,countOld:countOld,page:impPageName,sku:pr.sku});
-      }
-    }
-    if(!jobs.length){ showEliteAlert('Add karne ko kuch nahi mila. Products tick karein.'); return; }
-    const nAdd=jobs.filter(j=>j.action==='addStock').length, nSku=jobs.length-nAdd;
-    if(!confirm((nAdd?(nAdd+' product/color lines stock mein add hongi'):'')+(nAdd&&nSku?' aur ':'')+(nSku?(nSku+' lines ka SKU update hoga'):'')+'. Continue?')) return;
-    closeImport(); showLoader(true);
-    const lo=$('loaderOverlay');
-    let ok=0, bad=[], denied=false, i=0;
-    const next=()=>{
-      if(denied||i>=jobs.length) return Promise.resolve();
-      const j=jobs[i++]; lo.innerText='⌛ Saving '+i+' / '+jobs.length+'...';
-      return _api(j).then(res=>{
-        if(isDenied(res)){ denied=true; return; }
-        if(res&&res.status==='success') ok++; else bad.push(j.product+(j.color?' — '+j.color:''));
-      }).catch(()=>{ bad.push(j.product+(j.color?' — '+j.color:'')); }).then(next);
-    };
-    next().then(()=>{
-      lo.innerText='⌛ Syncing pipeline...';
-      if(denied){ handleDenied(); return; }
-      showEliteAlert(ok+' lines saved'+(bad.length?'. Not saved: '+bad.slice(0,5).join(' | ')+(bad.length>5?' ...':''):' ✅'));
-      return loadStock().then(()=>showLoader(false));
-    });
-  };
-
-  /* ---------- Stock rows: SKU line + SKU button ---------- */
-  function openSkuEdit(idx){
-    const x=stockView[idx];
-    if(!x) return;
-    const label=x.s.product+(x.s.color&&x.s.color!=='-'?' — '+x.s.color:'');
-    const v=prompt('Zambeel SKU likhein:\n'+label+'\n\n(Khali chhorein to SKU hat jayega)', x.s.sku||'');
-    if(v===null) return;
-    const sku=cleanSku(v);
-    showLoader(true);
-    _api({action:'setSku', product:x.s.product, color:x.s.color, sku:sku})
-      .then(res=>{
-        if(isDenied(res)){ handleDenied(); return; }
-        if(res && res.status==="success"){
-          showEliteAlert(sku?"SKU save ho gaya ✅":"SKU hata diya gaya.");
-          return loadStock().then(()=>showLoader(false));
-        }
-        showEliteAlert((res&&res.message)?res.message:"SKU save nahi hua. Worker ka naya code deploy hai?");
-        showLoader(false);
-      })
-      .catch(()=>{ showEliteAlert("Network error. SKU save nahi hua."); showLoader(false); });
-  }
-  window.openSkuEdit=openSkuEdit;
-  function skuDecorate(){
-    document.querySelectorAll('#stockBody .stock-row').forEach(row=>{
-      if(row.dataset.skud) return;
-      const fix=row.querySelector('.sr-fix'); if(!fix) return;
-      const m=String(fix.getAttribute('onclick')||'').match(/'fix',(\d+)/); if(!m) return;
-      const idx=+m[1], x=stockView[idx]; if(!x) return;
-      row.dataset.skud='1';
-      const c=row.querySelector('.sr-color');
-      if(c){
-        const sp=document.createElement('span');
-        sp.className='sr-skuline'+(x.s.sku?'':' none');
-        sp.textContent=x.s.sku?('🔐 '+x.s.sku):'no SKU in database';
-        c.appendChild(sp);
-      }
-      const b=document.createElement('button');
-      b.type='button'; b.className='sr-btn sr-sku'; b.textContent='🔐 SKU';
-      b.onclick=function(){ openSkuEdit(idx); };
-      fix.after(b);
-    });
-  }
-  const _rs=renderStock;
-  renderStock=function(){ _rs.apply(this,arguments); try{ skuDecorate(); }catch(e){ console.error(e); } };
-  try{ if(stockLoaded) renderStock(); }catch(e){}
-})();
-</script>
 </body>
 </html>

@@ -151,7 +151,6 @@ import { site } from '../config/site.js';
   <script is:inline>
   (function(){
     const API="https://store.musfiras.workers.dev";
-    const REFRESH_MS=60000;
     const BLOCK_HOURS=12;   // Worker ke TRACK_BLOCK_HOURS jaisa rakhein
     const FLOW=["Dispatched","In Transit","Out for Delivery","Delivered"];
     const NOTES={
@@ -185,7 +184,7 @@ import { site } from '../config/site.js';
       $("tid").disabled=blocked;
       $("help").hidden=!(blocked||final);
       $("helpText").textContent=blocked
-        ?(blockRef?"Want to get unblocked sooner? Tap a button below and press send. Your code is already written.":"Facing any issue? Please contact us through the chat box.")
+        ?(blockRef?"Want to get unblocked sooner? Tap a button below and press send. Your code is already written. Once we unblock you, refresh this page.":"Facing any issue? Please contact us through the chat box.")
         :"💡 Recommended: before your next attempt, check the tracking ID in the message we sent you, or talk to our support. That is better than another wrong try.";
       $("go").disabled=blocked||waiting||busy;
       $("again").disabled=busy;
@@ -302,16 +301,6 @@ import { site } from '../config/site.js';
         else if(d.status==="state"&&d.left===2) twoLeft("");
       }).catch(()=>{});
     }
-    // support ne unlock kar diya ho to page khud khul jaye
-    function recheck(){
-      if(!blocked||document.hidden) return;
-      call({peek:true}).then(d=>{
-        if(blocked&&d.status==="state"){ stopTimer(); blocked=false; blockRef=""; message(""); controls(); }
-      }).catch(()=>{});
-    }
-    setInterval(recheck,20000);
-    document.addEventListener("visibilitychange",recheck);
-
     const refresh=()=>{ if(activeId) lookup(activeId,true); };
 
     $("form").addEventListener("submit",e=>{
@@ -330,8 +319,6 @@ import { site } from '../config/site.js';
       try{ navigator.clipboard.writeText(activeId).catch(()=>{}); }catch(e){}
       refresh();
     });
-    setInterval(()=>{ if(!document.hidden) refresh(); },REFRESH_MS);
-    document.addEventListener("visibilitychange",()=>{ if(!document.hidden) refresh(); });
 
     const pre=new URLSearchParams(location.search).get("id");
     if(pre) $("tid").value=pre.slice(0,60);

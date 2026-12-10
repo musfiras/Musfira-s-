@@ -28,13 +28,14 @@ import { site } from '../config/site.js';
         </div>
         <button type="button" class="help-btn" id="trk-helpBtn">Need help?</button>
       </div>
-      <p class="note">Please enter the correct ID. Too many wrong attempts will block tracking for a while.</p>
+      <p class="note">⚠️ <strong>Please enter the correct ID.</strong> Too many wrong attempts will block tracking for a while.</p>
     </form>
 
     <section class="card" id="trk-result" aria-live="polite" hidden>
       <div class="hello" id="trk-hello">Hello, <strong id="trk-name"></strong></div>
       <div class="eyebrow">Courier status</div>
       <h2 id="trk-state"></h2>
+      <div class="trk-alert" id="trk-alert" hidden></div>
       <ol class="steps" id="trk-steps"></ol>
       <dl>
         <div><dt>Courier</dt><dd id="trk-courier"></dd></div>
@@ -42,9 +43,9 @@ import { site } from '../config/site.js';
         <div><dt>Last updated</dt><dd id="trk-updated"></dd></div>
       </dl>
       <a class="btn" id="trk-link" target="_blank" rel="noopener noreferrer">Live tracking on courier site ↗</a>
-      <p class="note" id="trk-linkNote">Your tracking ID is copied when you tap the button. Paste it on the courier site if asked.</p>
+      <p class="note" id="trk-linkNote">📋 <strong>Your tracking ID is copied</strong> when you tap the button. Paste it on the courier site if asked.</p>
       <button class="btn alt" id="trk-again" type="button">Refresh status</button>
-      <p class="note">Our update may be a little behind. The courier site shows the latest movement. <span id="trk-checked"></span></p>
+      <p class="note">ℹ️ <strong>Our update may be a little behind.</strong> The courier site shows the latest movement. <span id="trk-checked"></span></p>
     </section>
     </div>
   </section>
@@ -70,18 +71,11 @@ import { site } from '../config/site.js';
   #mTrack .eyebrow{font-size:12px;color:var(--muted);font-weight:700}
   #mTrack #trk-state{font-size:26px;color:var(--maroon);margin:4px 0 16px}
   #mTrack .steps{list-style:none;margin-bottom:16px}
-  #mTrack .steps li{position:relative;padding:0 0 16px 30px;font-size:13px;color:var(--muted)}
-  #mTrack .steps li:last-child{padding-bottom:0}
-  #mTrack .steps li::before{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;border:2px solid #d1d5db;background:#fff}
-  #mTrack .steps li:not(:last-child)::after{content:"";position:absolute;left:8px;top:17px;bottom:1px;width:2px;background:var(--line)}
-  #mTrack .steps li.done{color:var(--ink);font-weight:700}
-  #mTrack .steps li.done::before{background:var(--maroon);border-color:var(--maroon)}
-  #mTrack .steps li.done:not(:last-child)::after{background:var(--maroon)}
   #mTrack dl{border-top:1px solid var(--line)}
   #mTrack dl div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
   #mTrack dt{color:var(--muted)}
   #mTrack dd{font-weight:700;text-align:right;overflow-wrap:anywhere}
-  /* [NEW] maroon / orange / pink / magenta theme */
+  /* maroon / orange / pink / magenta theme */
   #mTrack .card{border-top:0;position:relative;overflow:hidden;border-color:#f6d5e4}
   #mTrack .card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#800000,#f97316,#ec4899,#d9127a)}
   #mTrack input:focus{border-color:#d9127a;box-shadow:0 0 0 3px rgba(236,72,153,.15)}
@@ -98,14 +92,6 @@ import { site } from '../config/site.js';
   #mTrack .hello{font-size:15px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #f6d5e4;overflow-wrap:anywhere}
   #mTrack .hello strong{color:#800000;font-size:18px;display:block;margin-top:2px}
   #mTrack #trk-state{background:linear-gradient(90deg,#800000,#d9127a);-webkit-background-clip:text;background-clip:text;color:transparent;display:table}
-  #mTrack .steps li{padding:2px 0 22px 38px}
-  #mTrack .steps li:last-child{padding-bottom:2px}
-  #mTrack .steps li::before{left:0;top:0;width:22px;height:22px;border:2px solid #f5b8d2;background:#fff5f9}
-  #mTrack .steps li:not(:last-child)::after{left:10px;top:24px;bottom:2px;width:3px;border-radius:3px;background:#fbdbe9}
-  #mTrack .steps li.done::before{content:"✓";display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;border:0;background:linear-gradient(135deg,#800000,#ec4899);box-shadow:0 4px 10px rgba(217,18,122,.3)}
-  #mTrack .steps li.done:not(:last-child)::after{background:linear-gradient(180deg,#ec4899,#800000)}
-  #mTrack .steps li.now{color:#800000;font-size:14px}
-  #mTrack .steps li.now::before{box-shadow:0 0 0 5px rgba(236,72,153,.2),0 4px 12px rgba(217,18,122,.4)}
   #mTrack .code{margin-top:10px;font-size:12px;color:#800000;font-weight:600}
   #mTrack .code strong{display:inline-block;margin-left:4px;padding:3px 10px;border:1px dashed #d9127a;border-radius:8px;background:#fff;font-size:15px;letter-spacing:1.5px;user-select:all}
   #mTrack .send{display:flex;gap:8px;margin-top:10px}
@@ -115,6 +101,49 @@ import { site } from '../config/site.js';
   #mTrack .send-wa{background:linear-gradient(135deg,#128c4a,#22b866)}
   #mTrack .send-mail{background:linear-gradient(135deg,#800000,#d9127a)}
   #mTrack .send a:hover,#mTrack .send a:focus-visible{transform:translateY(-2px);box-shadow:0 8px 18px rgba(128,0,0,.22)}
+
+  /* ===== STATUS TIMELINE v2 ===== */
+  #mTrack .steps{margin:8px 0 22px}
+  #mTrack .steps li{position:relative;padding:2px 0 44px 48px;font-size:14px;font-weight:600;color:#9ca3af;min-height:28px}
+  #mTrack .steps li:last-child{padding-bottom:2px}
+  #mTrack .steps li::before{content:"";position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;background:#f9fafb;border:2px solid #e5e7eb;box-shadow:none}
+  #mTrack .steps li:not(:last-child)::after{content:"";position:absolute;left:13px;top:34px;bottom:6px;width:3px;border-radius:3px;background:#e5e7eb}
+
+  /* complete ho chuka: green tick */
+  #mTrack .steps li.done{color:#1f2937;font-weight:700}
+  #mTrack .steps li.done::before{content:"✓";background:#16a34a;border:0;box-shadow:0 4px 10px rgba(22,163,74,.35)}
+  #mTrack .steps li.done:not(:last-child)::after{background:#16a34a}
+
+  /* abhi ka status: tick + gol roshni chalti hui */
+  #mTrack .steps li.now{--rgb:22,163,74;color:#166534;font-size:15px;font-weight:800}
+  #mTrack .steps li.now::before{content:"✓";background:#16a34a;border:0;animation:trkPulse 1.8s ease-out infinite}
+  #mTrack .steps li.now.final::before{animation:none;box-shadow:0 0 0 5px rgba(22,163,74,.18)}
+
+  /* Delayed: red alert */
+  #mTrack .steps li.now.alert{--rgb:220,38,38;color:#b91c1c}
+  #mTrack .steps li.now.alert::before{content:"!";background:#dc2626}
+
+  /* Returned: orange return icon */
+  #mTrack .steps li.now.ret{--rgb:234,88,12;color:#c2410c}
+  #mTrack .steps li.now.ret::before{content:"↩";background:#ea580c}
+
+  @keyframes trkPulse{
+    0%{box-shadow:0 0 0 0 rgba(var(--rgb),.55)}
+    70%{box-shadow:0 0 0 13px rgba(var(--rgb),0)}
+    100%{box-shadow:0 0 0 0 rgba(var(--rgb),0)}
+  }
+  @media (prefers-reduced-motion:reduce){#mTrack .steps li.now::before{animation:none}}
+
+  /* Delayed / Returned banner + heading color */
+  #mTrack .trk-alert{margin:-6px 0 16px;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:700;line-height:1.55}
+  #mTrack .trk-alert.alert{background:#fef2f2;border:1px solid #fecaca;border-left:4px solid #dc2626;color:#991b1b}
+  #mTrack .trk-alert.ret{background:#fff7ed;border:1px solid #fed7aa;border-left:4px solid #ea580c;color:#9a3412}
+  #mTrack #trk-state[data-k="alert"]{background:linear-gradient(90deg,#b91c1c,#ef4444);-webkit-background-clip:text;background-clip:text}
+  #mTrack #trk-state[data-k="ret"]{background:linear-gradient(90deg,#c2410c,#f97316);-webkit-background-clip:text;background-clip:text}
+
+  /* notes: bold aur saaf */
+  #mTrack .note{font-size:12.5px;font-weight:600;color:#4b5563;line-height:1.6;background:#fff5f9;border-left:3px solid #d9127a;border-radius:10px;padding:10px 12px;margin-top:12px}
+  #mTrack .note strong{color:#800000;font-weight:800}
   </style>
 
   <script is:inline>
@@ -123,6 +152,10 @@ import { site } from '../config/site.js';
     const REFRESH_MS=60000;
     const BLOCK_HOURS=12;   // Worker ke TRACK_BLOCK_HOURS jaisa rakhein
     const FLOW=["Dispatched","In Transit","Out for Delivery","Delivered"];
+    const NOTES={
+      "Delayed":["alert","Your parcel is delayed by the courier. We are following up and will update you soon."],
+      "Returned":["ret","Your parcel is being returned to us and was not delivered. Please contact support."]
+    };
     const $=id=>document.getElementById("trk-"+id);
     let blockRef="", activeId="", busy=false, timer=null, blocked=false, waiting=false, final=false;
 
@@ -173,18 +206,18 @@ import { site } from '../config/site.js';
       return z(Math.floor(s/3600))+":"+z(Math.floor(s%3600/60))+":"+z(s%60);
     }
     // block hone par WhatsApp / Email message mein code pehle se likha hota hai
-      function unblockLinks(){
-        const show=blocked&&!!blockRef;
-        $("unblock").hidden=!show;
-        if(!show) return;
-        const text="Hi Musfira's, my parcel tracking is blocked. Please unblock me. Code: "+blockRef;
-        const num=document.getElementById("mTrack").getAttribute("data-wa")||"";
-        $("code").textContent=blockRef;
-        $("wa").hidden=!num;
-        $("wa").href="https://wa.me/"+num+"?text="+encodeURIComponent(text);
-        $("mail").href="mailto:info@musfiras.com?subject="+encodeURIComponent("Tracking unblock: "+blockRef)+"&body="+encodeURIComponent(text);
-      }
-      function lastAttempt(sec,lead){
+    function unblockLinks(){
+      const show=blocked&&!!blockRef;
+      $("unblock").hidden=!show;
+      if(!show) return;
+      const text="Hi Musfira's, my parcel tracking is blocked. Please unblock me. Code: "+blockRef;
+      const num=document.getElementById("mTrack").getAttribute("data-wa")||"";
+      $("code").textContent=blockRef;
+      $("wa").hidden=!num;
+      $("wa").href="https://wa.me/"+num+"?text="+encodeURIComponent(text);
+      $("mail").href="mailto:info@musfiras.com?subject="+encodeURIComponent("Tracking unblock: "+blockRef)+"&body="+encodeURIComponent(text);
+    }
+    function lastAttempt(sec,lead){
       final=true; controls();
       $("go").textContent="Track Parcel (last attempt)";
       const ready=()=>{ waiting=false; controls(); message(lead+"This is your LAST attempt. Check your ID carefully. If it is wrong, tracking will be blocked for "+BLOCK_HOURS+" hours.",false,true); };
@@ -207,9 +240,23 @@ import { site } from '../config/site.js';
       $("courier").textContent=d.courier||"—";
       $("shownId").textContent=activeId;
       $("updated").textContent=d.updated?d.updated+(d.tz?" ("+d.tz+")":""):"—";
-      const list=$("steps"), at=FLOW.indexOf(state);
-      list.textContent=""; list.hidden=at<0;   // Delayed / Returned par steps nahi
-      FLOW.forEach((s,i)=>{ const li=document.createElement("li"); li.textContent=s; if(i<=at) li.className=i===at?"done now":"done"; list.appendChild(li); });
+
+      // ----- status timeline -----
+      const list=$("steps"), alertBox=$("alert");
+      let steps=[];
+      if(state==="Delayed") steps=[["Dispatched","done"],["Delayed","now alert"],["Delivered",""]];
+      else if(state==="Returned") steps=[["Dispatched","done"],["Returned to sender","now ret"]];
+      else {
+        const at=FLOW.indexOf(state);
+        if(at>-1) steps=FLOW.map((s,i)=>[s, i<at?"done":(i===at?("now"+(s==="Delivered"?" final":"")):"")]);
+      }
+      list.textContent=""; list.hidden=!steps.length;
+      steps.forEach(x=>{ const li=document.createElement("li"); li.textContent=x[0]; li.className=x[1]; list.appendChild(li); });
+      const note=NOTES[state];
+      alertBox.hidden=!note;
+      if(note){ alertBox.className="trk-alert "+note[0]; alertBox.textContent=note[1]; }
+      $("state").dataset.k=note?note[0]:"";
+
       const has=/^https:\/\//i.test(d.link||"");
       $("link").hidden=!has; $("linkNote").hidden=!has;
       if(has) $("link").href=d.link; else $("link").removeAttribute("href");

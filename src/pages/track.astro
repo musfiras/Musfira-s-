@@ -116,23 +116,25 @@ import { site } from '../config/site.js';
 
   /* abhi ka status: tick + gol roshni chalti hui */
   #mTrack .steps li.now{--rgb:217,18,122;color:#800000;font-size:15px;font-weight:800}
-  #mTrack .steps li.now::before{content:"✓";color:#86efac;background:linear-gradient(135deg,#800000,#ec4899);border:0;animation:trkPulse 1.8s ease-out infinite}
-  #mTrack .steps li.now.final::before{animation:none;box-shadow:0 0 0 5px rgba(217,18,122,.18)}
+  #mTrack .steps li.now::before{content:"";box-sizing:border-box;background:#b0124f;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;animation:trkPulse 1.8s ease-out infinite,trkSpin 1s linear infinite}
+  /* Delivered = final, tab tick lagta hai */
+  #mTrack .steps li.now.final::before{content:"✓";color:#86efac;background:linear-gradient(135deg,#800000,#ec4899);border:0;animation:none;box-shadow:0 0 0 5px rgba(217,18,122,.18)}
 
   /* Delayed: red alert */
   #mTrack .steps li.now.alert{--rgb:220,38,38;color:#b91c1c}
-  #mTrack .steps li.now.alert::before{content:"!";background:#dc2626}
+  #mTrack .steps li.now.alert::before{content:"!";background:#dc2626;border:0;animation:trkPulse 1.8s ease-out infinite}
 
   /* Returned: orange return icon */
   #mTrack .steps li.now.ret{--rgb:234,88,12;color:#c2410c}
-  #mTrack .steps li.now.ret::before{content:"↩";background:#ea580c}
+  #mTrack .steps li.now.ret::before{content:"↩";background:#ea580c;border:0;animation:trkPulse 1.8s ease-out infinite}
 
+  @keyframes trkSpin{to{transform:rotate(360deg)}}
   @keyframes trkPulse{
     0%{box-shadow:0 0 0 0 rgba(var(--rgb),.55)}
     70%{box-shadow:0 0 0 13px rgba(var(--rgb),0)}
     100%{box-shadow:0 0 0 0 rgba(var(--rgb),0)}
   }
-  @media (prefers-reduced-motion:reduce){#mTrack .steps li.now::before{animation:none}}
+  @media (prefers-reduced-motion:reduce){#mTrack .steps li.now::before{animation:none!important}}
 
   /* Delayed / Returned banner + heading color */
   #mTrack .trk-alert{margin:-6px 0 16px;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:700;line-height:1.55}

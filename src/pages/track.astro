@@ -104,20 +104,20 @@ import { site } from '../config/site.js';
 
   /* ===== STATUS TIMELINE v2 ===== */
   #mTrack .steps{margin:8px 0 22px}
-  #mTrack .steps li{position:relative;padding:2px 0 44px 48px;font-size:14px;font-weight:600;color:#9ca3af;min-height:28px}
+  #mTrack .steps li{position:relative;padding:2px 0 84px 52px;font-size:14px;font-weight:600;color:#9ca3af;min-height:30px}
   #mTrack .steps li:last-child{padding-bottom:2px}
-  #mTrack .steps li::before{content:"";position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;background:#f9fafb;border:2px solid #e5e7eb;box-shadow:none}
-  #mTrack .steps li:not(:last-child)::after{content:"";position:absolute;left:13px;top:34px;bottom:6px;width:3px;border-radius:3px;background:#e5e7eb}
+  #mTrack .steps li::before{content:"";position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;background:#f9fafb;border:2px solid #e5e7eb;box-shadow:none}
+  #mTrack .steps li:not(:last-child)::after{content:"";position:absolute;left:13px;top:38px;bottom:8px;width:3px;border-radius:3px;background:#fbdbe9}
 
-  /* complete ho chuka: green tick */
+  /* complete ho chuka: brand pink-maroon gol, uspar halka green tick */
   #mTrack .steps li.done{color:#1f2937;font-weight:700}
-  #mTrack .steps li.done::before{content:"✓";background:#16a34a;border:0;box-shadow:0 4px 10px rgba(22,163,74,.35)}
-  #mTrack .steps li.done:not(:last-child)::after{background:#16a34a}
+  #mTrack .steps li.done::before{content:"✓";color:#86efac;background:linear-gradient(135deg,#800000,#ec4899);border:0;box-shadow:0 4px 10px rgba(217,18,122,.3)}
+  #mTrack .steps li.done:not(:last-child)::after{background:linear-gradient(180deg,#ec4899,#800000)}
 
   /* abhi ka status: tick + gol roshni chalti hui */
-  #mTrack .steps li.now{--rgb:22,163,74;color:#166534;font-size:15px;font-weight:800}
-  #mTrack .steps li.now::before{content:"✓";background:#16a34a;border:0;animation:trkPulse 1.8s ease-out infinite}
-  #mTrack .steps li.now.final::before{animation:none;box-shadow:0 0 0 5px rgba(22,163,74,.18)}
+  #mTrack .steps li.now{--rgb:217,18,122;color:#800000;font-size:15px;font-weight:800}
+  #mTrack .steps li.now::before{content:"✓";color:#86efac;background:linear-gradient(135deg,#800000,#ec4899);border:0;animation:trkPulse 1.8s ease-out infinite}
+  #mTrack .steps li.now.final::before{animation:none;box-shadow:0 0 0 5px rgba(217,18,122,.18)}
 
   /* Delayed: red alert */
   #mTrack .steps li.now.alert{--rgb:220,38,38;color:#b91c1c}

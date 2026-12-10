@@ -3847,5 +3847,217 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
 })();
 </script>
 
+<!-- =====================================================================
+     MUSFIRA DESK: COURIER ORDERS ADD-ON
+     Kahan paste karna hai: dashboard ke bilkul END mein, sab se aakhri </script> ke baad
+     aur </body> se pehle. Baqi poora dashboard code bilkul same rehta hai.
+     Worker mein KUCH change nahi: ye dashboard ke maujooda data (readRows) se chalta hai.
+     ===================================================================== -->
+<script is:inline>
+(function(){
+  if(window.__dspAddon) return; window.__dspAddon=true;
+  const $=id=>document.getElementById(id);
+  const ACTIVE=["Dispatched","In Transit","Out for Delivery","Delayed"];
+  const ORDER=["Dispatched","In Transit","Out for Delivery","Delayed","Delivered","Returned"];
+  const STALE_H=72;   // itne ghante se courier update na aaye to "stuck" nishan
+  let filt='active', term='';
+
+  /* ---------- CSS ---------- */
+  const css=document.createElement('style');
+  css.textContent=`
+#mDash .dsp-btn{background:linear-gradient(135deg,#0369a1,#5d25b2);color:#fff;border:none;padding:10px 16px;border-radius:30px;font-weight:700;cursor:pointer;font-size:12px;box-shadow:0 6px 16px rgba(3,105,161,.25);transition:transform .2s}
+#mDash .dsp-btn:hover{transform:translateY(-1px)}
+#mDash .dsp-btn .dsp-n{display:inline-block;background:#fff;color:#0369a1;border-radius:10px;padding:1px 8px;margin-left:6px;font-weight:800;font-size:11px}
+#mDash .dsp-btn .dsp-w{display:inline-block;background:#dc2626;color:#fff;border-radius:10px;padding:1px 7px;margin-left:4px;font-weight:800;font-size:10px}
+#mDash .dsp-pop{max-width:780px;padding:22px 20px}
+#mDash .dsp-sum{font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:10px;line-height:1.5}
+#mDash .dsp-pop input.dsp-q{margin-bottom:10px}
+#mDash .dsp-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+#mDash .dsp-chip{background:#f1f5f9;color:var(--text-muted);border:2px solid var(--border-color);padding:6px 12px;border-radius:20px;font-size:11px;font-weight:800;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+#mDash .dsp-chip.on{background:#0369a1;border-color:#0369a1;color:#fff}
+#mDash .dsp-chip i{font-style:normal;background:rgba(15,23,42,.1);border-radius:9px;padding:0 7px}
+#mDash .dsp-chip.on i{background:rgba(255,255,255,.25)}
+#mDash .dsp-list{max-height:56vh;overflow-y:auto;border:1px solid var(--border-color);border-radius:12px;margin-bottom:12px;-webkit-overflow-scrolling:touch}
+#mDash .dsp-row{padding:10px 12px;border-bottom:1px solid #f1f5f9;border-left:4px solid #94a3b8}
+#mDash .dsp-row:last-child{border-bottom:none}
+#mDash .dsp-row.s-dispatched{border-left-color:#0369a1}
+#mDash .dsp-row.s-in-transit{border-left-color:#5d25b2}
+#mDash .dsp-row.s-out-for-delivery{border-left-color:#16a34a}
+#mDash .dsp-row.s-delayed{border-left-color:#ea580c}
+#mDash .dsp-row.s-delivered{border-left-color:#15803d}
+#mDash .dsp-row.s-returned{border-left-color:#dc2626}
+#mDash .dsp-row.s-notrack{border-left-color:#f59e0b;background:#fffbeb}
+#mDash .dsp-row.stale{background:#fef2f2}
+#mDash .dsp-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px}
+#mDash .dsp-top b{font-size:14px;font-weight:800;color:#000;overflow-wrap:anywhere}
+#mDash .dsp-st{font-size:10px;font-weight:800;text-transform:uppercase;padding:3px 10px;border-radius:12px;background:#e0f2fe;color:#0369a1;white-space:nowrap}
+#mDash .dsp-st.s-in-transit{background:#ede9fe;color:#5d25b2}
+#mDash .dsp-st.s-out-for-delivery,#mDash .dsp-st.s-delivered{background:#f0fdf4;color:#16a34a}
+#mDash .dsp-st.s-delayed,#mDash .dsp-st.s-notrack{background:#fff7ed;color:#ea580c}
+#mDash .dsp-st.s-returned{background:#fef2f2;color:#dc2626}
+#mDash .dsp-meta{font-size:11.5px;font-weight:600;color:#475569;line-height:1.6;overflow-wrap:anywhere}
+#mDash .dsp-meta strong{color:#0f172a;font-weight:800}
+#mDash .dsp-stale{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;color:#dc2626}
+#mDash .dsp-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#mDash .dsp-a{border:1px solid #cbd5e1;background:#fff;color:#334155;padding:5px 10px;border-radius:8px;font-size:10.5px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}
+#mDash .dsp-a:hover{background:#0f172a;color:#fff;border-color:#0f172a}
+#mDash .dsp-a.wa{background:#f0fdf4;color:#16a34a;border-color:#bbf7d0}
+#mDash .dsp-a.wa:hover{background:#16a34a;color:#fff;border-color:#16a34a}
+#mDash .dsp-empty{padding:26px 10px;text-align:center;font-size:13px;font-weight:600;color:var(--text-muted)}
+#mDash .dsp-foot{display:flex;gap:10px}
+#mDash .dsp-foot .popup-cancel-btn{flex:1}
+`;
+  document.head.appendChild(css);
+
+  /* ---------- Popup ---------- */
+  const bg=document.createElement('div');
+  bg.id='dspPopupBg'; bg.className='tracking-popup-bg';
+  bg.innerHTML=`
+  <div class="tracking-popup dsp-pop">
+    <h3>🚚 Courier Orders</h3>
+    <div class="dsp-sum" id="dspSum"></div>
+    <input type="text" id="dspSearch" class="dsp-q" placeholder="🔍 Naam, phone, city, Order ID, Tracking ID ya courier..." autocomplete="off">
+    <div class="dsp-chips" id="dspChips"></div>
+    <div class="dsp-list" id="dspList"></div>
+    <div class="dsp-foot">
+      <button type="button" class="popup-cancel-btn" id="dspRefresh">🔄 Refresh</button>
+      <button type="button" class="popup-confirm-btn" id="dspClose">Close</button>
+    </div>
+  </div>`;
+  ($('secureArea')||document.body).appendChild(bg);
+
+  /* ---------- Top button ---------- */
+  const nav=document.querySelector('#mDash .m-nav-btns');
+  const btn=document.createElement('button');
+  btn.type='button'; btn.className='dsp-btn'; btn.id='dspBtn';
+  btn.textContent='🚚 Courier Orders';
+  if(nav) nav.insertBefore(btn,nav.firstChild);
+
+  /* ---------- data ---------- */
+  const tid=r=>String(r['track id']||'').trim();
+  const cst=r=>String(r['track status']||'').trim();
+  const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  const storeDispatched=r=>/dispatch/i.test(String(r['status']||''));
+  function collect(){
+    return (allOrders||[]).filter(r=>tid(r) || storeDispatched(r));
+  }
+  function matchF(r,f){
+    const has=!!tid(r);
+    if(f==='all') return true;
+    if(f==='active') return has && ACTIVE.indexOf(cst(r))>-1;
+    if(f==='notrack') return !has;
+    return has && cst(r)===f;
+  }
+  function isStale(r){
+    const ms=+r['track updated ms']||0;
+    return !!tid(r) && ACTIVE.indexOf(cst(r))>-1 && ms>0 && (Date.now()-ms)>STALE_H*3600000;
+  }
+  function matchT(r,t){
+    if(!t) return true;
+    const hay=[r['customer: name'],r['phone: #'],r['city'],r['order id'],r['track id'],r['track courier']].join(' ').toLowerCase();
+    if(hay.indexOf(t)>-1) return true;
+    const d=t.replace(/\D/g,'');
+    return d.length>=3 && String(r['phone: #']||'').replace(/\D/g,'').indexOf(d)>-1;
+  }
+  function counts(all){
+    const c={active:0,notrack:0,all:all.length,stale:0};
+    ORDER.forEach(s=>{c[s]=0;});
+    all.forEach(r=>{
+      if(!tid(r)){ c.notrack++; return; }
+      if(c[cst(r)]!==undefined) c[cst(r)]++;
+      if(ACTIVE.indexOf(cst(r))>-1) c.active++;
+      if(isStale(r)) c.stale++;
+    });
+    return c;
+  }
+
+  /* ---------- render ---------- */
+  function paintBtn(){
+    const c=counts(collect());
+    btn.textContent='';
+    btn.appendChild(document.createTextNode('🚚 Courier Orders'));
+    const n=document.createElement('span'); n.className='dsp-n'; n.textContent=c.active; btn.appendChild(n);
+    if(c.stale){ const w=document.createElement('span'); w.className='dsp-w'; w.textContent='⚠️ '+c.stale; w.title=c.stale+' order '+STALE_H+' ghante se update nahi hue'; btn.appendChild(w); }
+  }
+  function render(){
+    const all=collect(), c=counts(all);
+    const defs=[['active','🚚 Chalu (Active)'],['all','📋 Sab'],['Dispatched','Dispatched'],['In Transit','In Transit'],['Out for Delivery','Out for Delivery'],['Delayed','⚠️ Delayed'],['Delivered','✅ Delivered'],['Returned','↩ Returned'],['notrack','📦 Tracking baqi']];
+    $('dspChips').innerHTML=defs.map(d=>`<button type="button" class="dsp-chip${filt===d[0]?' on':''}" data-f="${escHtml(d[0])}">${escHtml(d[1])} <i>${c[d[0]]||0}</i></button>`).join('');
+    $('dspSum').textContent=c.active+' order abhi courier ke paas hain'+(c.stale?(' · ⚠️ '+c.stale+' ka '+STALE_H+' ghante se koi update nahi'):'')+(c.notrack?(' · 📦 '+c.notrack+' ko dispatch kiya par courier tracking abhi add nahi hui'):'');
+    const t=nd($('dspSearch').value).toLowerCase().trim(); term=t;
+    const rows=all.filter(r=>matchF(r,filt)&&matchT(r,t));
+    rows.sort((a,b)=>{
+      const ma=(+a['track updated ms']||0)||Infinity, mb=(+b['track updated ms']||0)||Infinity;
+      return ma-mb;   // sab se purana update sab se upar (jo atke hue hain)
+    });
+    if(!rows.length){ $('dspList').innerHTML='<div class="dsp-empty">Is filter / search mein koi order nahi.</div>'; return; }
+    $('dspList').innerHTML=rows.map((r,i)=>{
+      const has=!!tid(r), st=has?cst(r):'Tracking baqi';
+      const sl=has?slug(st):'notrack';
+      const ms=+r['track updated ms']||0;
+      const stale=isStale(r);
+      const wa=(typeof toWaNumber==='function')?toWaNumber(String(r['phone: #']||'')):'';
+      const link=String(r['track link']||'');
+      const oid=String(r['order id']||'');
+      let h=`<div class="dsp-row s-${sl}${stale?' stale':''}">`;
+      h+=`<div class="dsp-top"><b>${escHtml(r['customer: name']||'—')}</b><span class="dsp-st s-${sl}">${escHtml(st)}</span></div>`;
+      h+=`<div class="dsp-meta">📞 ${escHtml(r['phone: #']||'—')} · 📍 ${escHtml(r['city']||'—')} · 🆔 ${escHtml(oid||'—')}</div>`;
+      if(has){
+        h+=`<div class="dsp-meta">🚚 <strong>${escHtml(r['track courier']||'—')}</strong> · 🔢 <strong>${escHtml(tid(r))}</strong></div>`;
+        h+=`<div class="dsp-meta">🕒 ${escHtml(r['track updated']||'—')}${ms?(' · '+escHtml(agoText(new Date(ms)))):''}${stale?'<span class="dsp-stale">⚠️ '+Math.floor((Date.now()-ms)/86400000)+' din se update nahi</span>':''}</div>`;
+      } else {
+        h+=`<div class="dsp-meta">Store status Dispatched hai, par courier tracking abhi save nahi hui.</div>`;
+      }
+      h+=`<div class="dsp-acts">`;
+      if(has) h+=`<button type="button" class="dsp-a" data-act="copy" data-v="${escHtml(tid(r))}">⧉ Copy ID</button>`;
+      if(/^https:\/\//i.test(link)) h+=`<a class="dsp-a" href="${escHtml(link)}" target="_blank" rel="noopener noreferrer">🔗 Courier site</a>`;
+      if(wa) h+=`<a class="dsp-a wa" href="https://wa.me/${escHtml(wa)}" target="_blank" rel="noopener noreferrer">🟢 WhatsApp</a>`;
+      h+=`<button type="button" class="dsp-a" data-act="go" data-oid="${escHtml(oid)}" data-n="${escHtml(r['phone: #']||'')}">📂 Order kholein / status badlein</button>`;
+      h+=`</div></div>`;
+      return h;
+    }).join('');
+  }
+
+  /* ---------- events ---------- */
+  function open(){ filt='active'; $('dspSearch').value=''; render(); bg.style.display='flex'; }
+  function close(){ bg.style.display='none'; }
+  btn.onclick=open;
+  $('dspClose').onclick=close;
+  bg.addEventListener('click',e=>{ if(e.target===bg) close(); });
+  $('dspSearch').addEventListener('input',render);
+  $('dspChips').addEventListener('click',e=>{
+    const b=e.target.closest('.dsp-chip'); if(!b) return;
+    filt=b.dataset.f; render();
+  });
+  $('dspRefresh').onclick=()=>{ refreshDash(true); showEliteAlert('Refresh ho raha hai...'); };
+  $('dspList').addEventListener('click',e=>{
+    const b=e.target.closest('[data-act]'); if(!b) return;
+    if(b.dataset.act==='copy'){
+      const v=b.dataset.v||'';
+      copyText(v).then(()=>showEliteAlert('Tracking ID copy ho gayi: '+v+' ✅')).catch(()=>showEliteAlert('Copy nahi ho saka.'));
+    } else if(b.dataset.act==='go'){
+      const key=b.dataset.oid||b.dataset.n||'';
+      close();
+      $('searchInput').value=key;
+      setFilter('all');
+      const el=$('ordersBody'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+  });
+
+  /* ---------- hooks (baqi code ko chhue baghair) ---------- */
+  const _rt=renderTable;
+  renderTable=function(rows){
+    _rt(rows);
+    try{ paintBtn(); if(bg.style.display==='flex') render(); }catch(e){ console.error(e); }
+  };
+  const _ws=wipeScreen;
+  wipeScreen=function(){ _ws(); try{ close(); paintBtn(); }catch(e){} };
+  const _lk=showLock;
+  showLock=function(m){ try{ close(); }catch(e){} _lk(m); };
+  try{ paintBtn(); if(allOrders&&allOrders.length) renderTable(allOrders); }catch(e){}
+})();
+</script>
+
+
 </body>
 </html>

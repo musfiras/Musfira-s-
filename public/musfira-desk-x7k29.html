@@ -4059,7 +4059,12 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
 </script>
 
 
-<!-- ============ WA DISPATCH LINK -> musfiras.com/track ADD-ON ============ -->
+
+
+
+
+
+<!-- ============ WA DISPATCH LINK -> musfiras.com/track ADD-ON v2 ============ -->
 <script is:inline>
 (function(){
   if(window.__trkLinkAddon) return; window.__trkLinkAddon=true;
@@ -4068,18 +4073,32 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
   const TRACK_PAGE='https://www.musfiras.com/track';
 
   const key=s=>nd(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
-  const _send=sendStatusWA;
+  const siteLink=id=>TRACK_PAGE+'?id='+encodeURIComponent(String(id).trim());
+  const rowOf=rn=>allOrders.find(r=>r.rowNumber===parseInt(rn,10));
 
+  // 1) Popup khulte hi link ka box musfiras ke link se bharo
+  const _wa=handleWAClick;
+  handleWAClick=function(){
+    _wa.apply(this,arguments);
+    try{
+      if(String(arguments[0]).includes('dispatch')){
+        const row=rowOf(arguments[7]);
+        const id=row?String(row['track id']||'').trim():'';
+        if(id) document.getElementById('trackingLinkInput').value=siteLink(id);
+      }
+    }catch(e){ console.error(e); }
+  };
+
+  // 2) Message bhejte waqt bhi pakka karo
+  const _send=sendStatusWA;
   sendStatusWA=function(statusLow, name, phone, orderId, details, address, city, trackingId, courierName, trackingLink, rowNum){
     try{
       if(String(statusLow).includes('dispatch') && trackingId){
-        const row=allOrders.find(r=>r.rowNumber===parseInt(rowNum,10));
-        const savedId=row?String(row['track id']||'').trim():'';
-        if(savedId && key(savedId)===key(trackingId)){
-          // Tracking worker mein save hai: customer ko site ka tracking page jayega
-          trackingLink=TRACK_PAGE+'?id='+encodeURIComponent(String(trackingId).trim());
+        const row=rowOf(rowNum);
+        const saved=row?String(row['track id']||'').trim():'';
+        if(saved && key(saved)===key(trackingId)){
+          trackingLink=siteLink(trackingId);
         } else {
-          // Save nahi hai: purana courier link jayega, aur warning
           showEliteAlert('⚠️ Is order ki tracking worker mein save nahi hai, is liye courier ka link gaya. Pehle "📦 Add Courier Tracking" se save karein, phir dobara bhejein.');
         }
       }
@@ -4088,6 +4107,9 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
   };
 })();
 </script>
+
+
+
 
 </body>
 </html>

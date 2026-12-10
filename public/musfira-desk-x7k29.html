@@ -4109,6 +4109,193 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
 </script>
 
 
+<!-- ============ TRACKING BLOCKS (block dekhna + code se unblock) ADD-ON ============ -->
+<script is:inline>
+(function(){
+  if(window.__tbAddon) return; window.__tbAddon=true;
+  const $=id=>document.getElementById(id);
+  let blocks=[], busy=false, lastLoad=0, loading=false, term='';
+
+  /* ---------- CSS ---------- */
+  const css=document.createElement('style');
+  css.textContent=`
+#mDash .tb-btn{background:linear-gradient(135deg,#dc2626,#800000);color:#fff;border:none;padding:10px 16px;border-radius:30px;font-weight:700;cursor:pointer;font-size:12px;box-shadow:0 6px 16px rgba(220,38,38,.25);transition:transform .2s}
+#mDash .tb-btn:hover{transform:translateY(-1px)}
+#mDash .tb-btn.tb-zero{background:#f1f5f9;color:var(--text-muted);box-shadow:none;border:1px solid var(--border-color)}
+#mDash .tb-btn .tb-n{display:inline-block;background:#fff;color:#dc2626;border-radius:10px;padding:1px 8px;margin-left:6px;font-weight:800;font-size:11px}
+#mDash .tb-btn.tb-zero .tb-n{background:#e2e8f0;color:#475569}
+#mDash .tb-pop{max-width:640px;padding:22px 20px}
+#mDash .tb-sum{font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:10px;line-height:1.5}
+#mDash .tb-pop input.tb-q{margin-bottom:10px;text-transform:uppercase}
+#mDash .tb-list{max-height:52vh;overflow-y:auto;border:1px solid var(--border-color);border-radius:12px;margin-bottom:12px;-webkit-overflow-scrolling:touch}
+#mDash .tb-row{padding:10px 12px;border-bottom:1px solid #f1f5f9;border-left:4px solid #dc2626;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#mDash .tb-row:last-child{border-bottom:none}
+#mDash .tb-row.net{border-left-color:#7c3aed}
+#mDash .tb-row.hit{background:#fffbeb}
+#mDash .tb-info{min-width:0;flex:1 1 220px}
+#mDash .tb-top{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
+#mDash .tb-ref{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:800;background:#0f172a;color:#fff;padding:2px 9px;border-radius:6px;letter-spacing:.5px}
+#mDash .tb-type{font-size:10px;font-weight:800;text-transform:uppercase;padding:2px 8px;border-radius:10px;background:#fef2f2;color:#dc2626}
+#mDash .tb-row.net .tb-type{background:#f5f3ff;color:#7c3aed}
+#mDash .tb-meta{font-size:11.5px;font-weight:600;color:#475569;line-height:1.6;overflow-wrap:anywhere}
+#mDash .tb-meta strong{color:#0f172a;font-weight:800}
+#mDash .tb-un{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0;padding:7px 14px;border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+#mDash .tb-un:hover{background:#16a34a;color:#fff;border-color:#16a34a}
+#mDash .tb-un:disabled{opacity:.5;cursor:not-allowed}
+#mDash .tb-empty{padding:26px 10px;text-align:center;font-size:13px;font-weight:600;color:var(--text-muted)}
+#mDash .tb-foot{display:flex;gap:10px;flex-wrap:wrap}
+#mDash .tb-foot button{flex:1;min-width:110px}
+#mDash .tb-all{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;padding:11px 16px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer}
+#mDash .tb-all:hover{background:#dc2626;color:#fff;border-color:#dc2626}
+#mDash .tb-all:disabled{opacity:.5;cursor:not-allowed}
+`;
+  document.head.appendChild(css);
+
+  /* ---------- Popup ---------- */
+  const bg=document.createElement('div');
+  bg.id='tbPopupBg'; bg.className='tracking-popup-bg';
+  bg.innerHTML=`
+  <div class="tracking-popup tb-pop">
+    <h3>🚫 Tracking Page Blocks</h3>
+    <div class="tb-sum" id="tbSum"></div>
+    <input type="text" id="tbSearch" class="tb-q" placeholder="🔍 Customer wala code likhein (jaise A61FEF) ya jo ID usne dali thi..." autocomplete="off" spellcheck="false">
+    <div class="tb-list" id="tbList"></div>
+    <div class="tb-foot">
+      <button type="button" class="popup-cancel-btn" id="tbRefresh">🔄 Refresh</button>
+      <button type="button" class="tb-all" id="tbAll">Unblock ALL</button>
+      <button type="button" class="popup-confirm-btn" id="tbClose">Close</button>
+    </div>
+  </div>`;
+  ($('secureArea')||document.body).appendChild(bg);
+
+  /* ---------- Top button ---------- */
+  const nav=document.querySelector('#mDash .m-nav-btns');
+  const btn=document.createElement('button');
+  btn.type='button'; btn.className='tb-btn tb-zero'; btn.id='tbBtn';
+  if(nav) nav.insertBefore(btn,nav.firstChild);
+
+  /* ---------- helpers ---------- */
+  const normCode=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  function leftTxt(sec){
+    sec=Math.max(0,Math.floor(sec));
+    const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60);
+    return h>0?(h+' ghante '+m+' min'):(m+' min');
+  }
+  function paintBtn(){
+    btn.textContent='';
+    btn.appendChild(document.createTextNode('🚫 Tracking Blocks'));
+    const n=document.createElement('span'); n.className='tb-n'; n.textContent=blocks.length; btn.appendChild(n);
+    btn.classList.toggle('tb-zero',!blocks.length);
+  }
+
+  /* ---------- load ---------- */
+  function load(force){
+    if(!ADMIN_KEY) return Promise.resolve();
+    if(loading) return Promise.resolve();
+    if(!force && Date.now()-lastLoad<20000) return Promise.resolve();
+    loading=true;
+    return api({action:'trackBlocks'}).then(res=>{
+      if(isDenied(res)){ handleDenied(); return; }
+      if(res && res.status==='success' && Array.isArray(res.blocks)){
+        blocks=res.blocks; lastLoad=Date.now();
+        // left_sec abhi ki tarah chalta rahe: load ka waqt yaad rakho
+        blocks.forEach(b=>{ b._t=lastLoad; });
+        paintBtn();
+        if(bg.style.display==='flex') render();
+      } else if(bg.style.display==='flex'){
+        $('tbList').innerHTML='<div class="tb-empty">'+escHtml((res&&res.message)||'Blocks nahi aaye. Dobara try karein.')+'</div>';
+      }
+    }).catch(()=>{
+      if(bg.style.display==='flex') $('tbList').innerHTML='<div class="tb-empty">Network error. Refresh dabayein.</div>';
+    }).then(()=>{ loading=false; });
+  }
+
+  /* ---------- render ---------- */
+  function render(){
+    term=normCode($('tbSearch').value);
+    const rawTerm=nd($('tbSearch').value).toLowerCase().trim();
+    $('tbSum').textContent=blocks.length
+      ? (blocks.length+' block abhi lagay hue hain. Customer ka code (page par "Your code") search karein aur Unblock dabayein.')
+      : '✅ Abhi koi tracking block nahi hai.';
+    $('tbAll').disabled=busy||!blocks.length;
+    const list=blocks.filter(b=>{
+      if(!rawTerm) return true;
+      const code=normCode(b.ref), codeNoN=code.replace(/^N/,'');
+      return (term && (code.indexOf(term)>-1 || codeNoN.indexOf(term)>-1)) ||
+             String(b.tried||'').toLowerCase().indexOf(rawTerm)>-1;
+    });
+    if(!list.length){
+      $('tbList').innerHTML='<div class="tb-empty">'+(blocks.length?'Is code / search se koi block nahi mila.':'Koi block nahi.')+'</div>';
+      return;
+    }
+    const exact=term && list.length===1;
+    $('tbList').innerHTML=list.map(b=>{
+      const i=blocks.indexOf(b);
+      const left=Math.max(0,(b.left_sec||0)-Math.floor((Date.now()-(b._t||Date.now()))/1000));
+      const at=b.at?new Date(b.at).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',hour12:true}):'—';
+      return `<div class="tb-row${b.network?' net':''}${exact?' hit':''}">
+        <div class="tb-info">
+          <div class="tb-top"><span class="tb-ref">${escHtml(b.ref||'—')}</span><span class="tb-type">${b.network?'🌐 Poora network':'📱 Single device'}</span></div>
+          <div class="tb-meta">🔤 Aakhri galat ID: <strong>${escHtml(b.tried||'—')}</strong></div>
+          <div class="tb-meta">🕒 Block hua: ${escHtml(at)} · ⏳ Baqi: <strong>${escHtml(leftTxt(left))}</strong></div>
+        </div>
+        <button type="button" class="tb-un" data-i="${i}"${busy?' disabled':''}>🔓 Unblock</button>
+      </div>`;
+    }).join('');
+  }
+
+  /* ---------- unblock ---------- */
+  function unblock(payload,okMsg){
+    if(busy) return;
+    busy=true; render(); showLoader(true);
+    api(Object.assign({action:'trackUnblock'},payload)).then(res=>{
+      if(isDenied(res)){ bg.style.display='none'; handleDenied(); return; }
+      if(res && res.status==='success'){ showEliteAlert(okMsg); }
+      else showEliteAlert((res&&res.message)||'Unblock nahi hua. Dobara try karein.');
+    }).catch(()=>showEliteAlert('Network error. Unblock confirm nahi hua, Refresh karke check karein.'))
+      .then(()=>{ busy=false; showLoader(false); return load(true); })
+      .then(()=>{ if(bg.style.display==='flex') render(); });
+  }
+
+  /* ---------- events ---------- */
+  function open(){ $('tbSearch').value=''; bg.style.display='flex'; render(); load(true); }
+  function close(){ bg.style.display='none'; }
+  btn.onclick=open;
+  $('tbClose').onclick=close;
+  bg.addEventListener('click',e=>{ if(e.target===bg) close(); });
+  $('tbSearch').addEventListener('input',render);
+  $('tbRefresh').onclick=()=>{ $('tbList').innerHTML='<div class="tb-empty">⌛ Loading...</div>'; load(true); };
+  $('tbList').addEventListener('click',e=>{
+    const b=e.target.closest('.tb-un'); if(!b) return;
+    const blk=blocks[parseInt(b.dataset.i,10)]; if(!blk) return;
+    if(!confirm('Code '+blk.ref+' ko unblock karein?'+(blk.network?'\n\n⚠️ Ye poore network ka block hai, is network ke sab log dobara try kar sakenge.':''))) return;
+    unblock({key:blk.key},'Code '+blk.ref+' unblock ho gaya ✅');
+  });
+  $('tbAll').onclick=()=>{
+    if(!blocks.length) return;
+    if(!confirm('⚠️ Sab '+blocks.length+' tracking blocks hata diye jayen?')) return;
+    unblock({all:true},'Sab tracking blocks hata diye gaye ✅');
+  };
+
+  /* ---------- hooks (baqi code ko chhue baghair) ---------- */
+  const _rt=renderTable;
+  renderTable=function(rows){
+    _rt(rows);
+    try{ load(false); }catch(e){ console.error(e); }
+  };
+  const _ws=wipeScreen;
+  wipeScreen=function(){ _ws(); try{ blocks=[]; lastLoad=0; close(); paintBtn(); }catch(e){} };
+  const _lk=showLock;
+  showLock=function(m){ try{ close(); }catch(e){} _lk(m); };
+  paintBtn();
+  try{ if(allOrders&&allOrders.length) load(true); }catch(e){}
+})();
+</script>
+
+
+
+
+
 
 
 </body>

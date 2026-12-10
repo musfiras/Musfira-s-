@@ -4296,6 +4296,65 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
 
 
 
+<!-- ============ MOBILE NAV BUTTONS FIX (sirf CSS, mobile par) ============ -->
+<style>
+@media (max-width:768px){
+  /* Logo upar, buttons neeche ek saaf grid mein */
+  #mDash .m-nav{padding:14px 12px;gap:12px;flex-direction:column;align-items:stretch}
+  #mDash .m-logo{font-size:15px;text-align:center;letter-spacing:.6px;line-height:1.3}
+
+  /* 2 x 2 grid: sab buttons ek jaisi shape aur size */
+  #mDash .m-nav-btns{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    width:100%;
+  }
+  #mDash .m-nav-btns > button{
+    width:100%;
+    min-height:44px;
+    margin:0;
+    padding:10px 8px;
+    border-radius:14px;
+    font-size:12.5px;
+    font-weight:800;
+    line-height:1.2;
+    white-space:nowrap;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    text-align:center;
+    transform:none;
+  }
+  #mDash .m-nav-btns > button:hover{transform:none}
+
+  /* Count badge text ke saath ek hi line mein */
+  #mDash .dsp-btn .dsp-n,
+  #mDash .tb-btn .tb-n{margin-left:0;padding:1px 8px;font-size:11px}
+  #mDash .dsp-btn .dsp-w{margin-left:0}
+
+  /* Order: Refresh sab se upar (poori chaudai), phir Courier / Blocks, phir Lock */
+  #mDash .m-refresh-btn{order:1;grid-column:1 / -1;font-size:13px;min-height:46px}
+  #mDash .dsp-btn{order:2}
+  #mDash .tb-btn{order:3}
+  #mDash .m-lock-btn{order:4;grid-column:1 / -1;min-height:40px}
+
+  /* Tracking Blocks (0 hone par grey) bhi barabar dikhe */
+  #mDash .tb-btn.tb-zero{border-radius:14px}
+}
+
+/* Bahut chhoti screen (360px se kam) */
+@media (max-width:380px){
+  #mDash .m-nav-btns > button{font-size:11.5px;padding:9px 6px}
+}
+</style>
+
+
+
+
+
+
 
 
 </body>

@@ -236,6 +236,10 @@ const buckets = DELIVERY_BUCKETS.map((b) => ({ key: b.key, label: b.label }));
     .m-fb-btn, .m-fb-pill, .m-fb-chip, .m-fb-x, .m-fb-n, .m-fb-chip i { transition: none; }
     .m-fb-panel:not([hidden]) { animation: none; }
   }
+
+  /* FILHAL BAND: poora filter section home se chhupa hua (header wala filter baad mein).
+     Wapas lane ke liye sirf neeche wali line delete karo. */
+  #mFb, #mFbEmpty { display: none !important; }
 </style>
 
 <script is:inline define:vars={{ STOCK_URL, buckets }}>

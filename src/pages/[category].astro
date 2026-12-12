@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ProductSections from '../components/ProductSections.astro';
+import TypeTabs from '../components/TypeTabs.astro';
 import BagsCategoryBanner from '../components/BagsCategoryBanner.astro';
 import FashionCategoryBanner from '../components/FashionCategoryBanner.astro';
 import MusfirasChoiceCategoryBanner from '../components/MusfirasChoiceCategoryBanner.astro';
@@ -39,7 +40,10 @@ const Banner = bannerFor[c.slug];
   )}
 
   {hasProducts ? (
-    <ProductSections place={c.tag} title="" />
+    <>
+      <TypeTabs />
+      <ProductSections place={c.tag} title="" />
+    </>
   ) : (
     <p class="cat-empty">New arrivals are coming soon. Please check back shortly.</p>
   )}

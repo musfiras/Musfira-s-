@@ -1,0 +1,66 @@
+---
+// src/components/TypeTabs.astro : All / Handbags / Watches / Wallets / Jewellery buttons.
+// Har page pe khud dekhta hai kaun se products hain; 2 se kam type hon to chhupa rehta hai.
+---
+<nav class="m-tt" aria-label="Product type" hidden></nav>
+
+<style is:global>
+  .m-tt { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 14px 16px 6px; }
+  .m-tt[hidden], .m-tt-hide { display: none !important; }
+  .m-tt button { height: 36px; padding: 0 18px; border: 1px solid #efc6da; border-radius: 999px; background: #fff; color: #800000; font: 700 12px/1 'Montserrat', system-ui, sans-serif; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .m-tt button[aria-pressed="true"] { background: #e6007e; border-color: #e6007e; color: #fff; }
+</style>
+
+<script is:inline>
+(function () {
+  function init() {
+    var bar = document.querySelector('.m-tt');
+    if (!bar || bar.getAttribute('data-ready')) { return; }
+    bar.setAttribute('data-ready', '1');
+    var TYPES = [
+      ['Handbags', /\b(handbags?|bags?|totes?|satchels?|clutch(es)?|slings?|crossbody|backpacks?|hobo|purses?)\b/i],
+      ['Watches', /\b(watch(es)?|wristwatch(es)?|timepieces?|chronographs?)\b/i],
+      ['Wallets', /\b(wallets?|card ?holders?)\b/i],
+      ['Jewellery', /\b(jewell?ery|necklaces?|pendants?|rings?|earrings?|bracelets?|bangles?|anklets?)\b/i]
+    ];
+    var items = [].slice.call(document.querySelectorAll('.m-fitem')).filter(function (el) {
+      return !el.closest('.m-extra-sec');
+    }).map(function (el) {
+      var d = {};
+      try { d = JSON.parse(el.getAttribute('data-f') || '{}') || {}; } catch (e) {}
+      var name = d.n || el.textContent;
+      /* naam mein jo type lafz sab se aakhir mein ho wahi asal cheez hai ("Watch Pouch Bag" = bag) */
+      var best = '', at = -1;
+      TYPES.forEach(function (t) {
+        var m, re = new RegExp(t[1].source, 'gi');
+        while ((m = re.exec(name))) { if (m.index > at) { at = m.index; best = t[0]; } }
+      });
+      return { el: el, type: best };
+    });
+    var found = TYPES.map(function (t) { return t[0]; }).filter(function (n) {
+      return items.some(function (i) { return i.type === n; });
+    });
+    if (found.length < 2) { return; }
+
+    function show(type) {
+      items.forEach(function (i) { i.el.classList.toggle('m-tt-hide', !!type && i.type !== type); });
+      /* jis section (ya slider) mein kuch na bache wo poora chhup jaye */
+      [].forEach.call(document.querySelectorAll('.m-home-sec:not(.m-extra-sec)'), function (s) {
+        if (s.querySelector('.m-fitem')) { s.classList.toggle('m-tt-hide', !s.querySelector('.m-fitem:not(.m-tt-hide)')); }
+      });
+      [].forEach.call(bar.children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === type)); });
+    }
+    [''].concat(found).forEach(function (n) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = n || 'All';
+      b.setAttribute('data-t', n);
+      b.addEventListener('click', function () { show(n); });
+      bar.appendChild(b);
+    });
+    bar.hidden = false;
+    show('');
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
+</script>

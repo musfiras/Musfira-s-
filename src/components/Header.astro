@@ -1186,6 +1186,7 @@ import HelpLinks from './HelpLinks.astro';
         if (skip !== 'sale' && F.sale && !(p.o > p.p)) { return false; }
         return true;
     }
+    function hasType(k) { return DB.products.some(function (p) { return p._type.indexOf(k) > -1; }); }
     function filtering() { return !!(F.type || F.cat || F.col.length || F.max !== null || F.stock || F.sale || F.sort); }
     function sorted(list) {
         if (!F.sort) { return list; }
@@ -1219,7 +1220,8 @@ import HelpLinks from './HelpLinks.astro';
         var types = '';
         TYPES.forEach(function (t) {
             var n = count('type', function (p) { return p._type.indexOf(t[0]) > -1; });
-            if (n || F.type === t[0]) { types += btnHtml('type', t[0], t[1], F.type === t[0], n); }
+            /* ye chaaron naam hamesha dikhte hain; jis ka koi product hi nahi us par "Soon" */
+            types += btnHtml('type', t[0], t[1], F.type === t[0], hasType(t[0]) ? n : 'Soon');
         });
         var more = (F.cat ? 1 : 0) + F.col.length + (F.max !== null ? 1 : 0) + (F.stock ? 1 : 0) + (F.sale ? 1 : 0) + (F.sort ? 1 : 0);
         var h = '<div class="ms-row ms-cats">'
@@ -1271,7 +1273,12 @@ import HelpLinks from './HelpLinks.astro';
     }
     function renderFiltered(list, q, raw) {
         var n = list.length, h = '';
-        if (!n) {
+        var soon = F.type && !hasType(F.type) ? TYPES.filter(function (t) { return t[0] === F.type; })[0] : null;
+        if (soon) {
+            h = '<div class="ms-none"><div class="ms-none-t">' + soon[1] + ' coming soon</div>'
+                + '<div class="ms-none-s">We are adding new pieces. Meanwhile, explore what is in store.</div></div>'
+                + '<button type="button" class="ms-chip ms-chip-main ms-more" data-act="reset">View all products</button>';
+        } else if (!n) {
             h = '<div class="ms-none"><div class="ms-none-t">No products match these filters</div>'
                 + '<div class="ms-none-s">Remove a filter' + (raw.trim() ? ' or change your search' : '') + '.</div></div>'
                 + '<button type="button" class="ms-chip ms-chip-main ms-more" data-act="reset">Clear all filters</button>';

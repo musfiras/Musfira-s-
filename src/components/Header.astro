@@ -5,7 +5,7 @@
 // Google Fonts (Bodoni Moda + Montserrat) ab Layout.astro ke <head> mein hain.
 // openDrawer() aur #m-global-count cart script se aate hain (wo alag step mein).
 // HelpLinks: categories dropdown aur mobile drawer ke end mein Reviews + Need help?
-// SEARCH: file ke bilkul end mein (SEARCH block). Data /search-index.json se aata hai (src/pages/search-index.json.js).
+// SEARCH + SMART FILTER: file ke bilkul end mein (SEARCH block). Data /search-index.json se aata hai (src/pages/search-index.json.js).
 // [ROUNDNESS] Saare bade round corners kam kiye: ek jagah --r-* variables se badal sakte ho.
 import { site } from '../config/site.js';
 import HelpLinks from './HelpLinks.astro';
@@ -646,16 +646,17 @@ import HelpLinks from './HelpLinks.astro';
 </script>
 
 <!-- ======================= SEARCH (Musfira's) : smart, poori site ke har product par chalti hai ======================= -->
-<div id="msSearch" class="ms-overlay notranslate" translate="no" role="dialog" aria-modal="true" aria-label="Search products" aria-hidden="true">
+<div id="msSearch" class="ms-overlay notranslate" translate="no" role="dialog" aria-modal="true" aria-label="Search and filter products" aria-hidden="true">
     <div class="ms-panel">
         <div class="ms-bar">
             <span class="ms-ico" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
             </span>
-            <input class="ms-input" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search products, colours, price" aria-label="Search products">
+            <input class="ms-input" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search: bag, black, under 100" aria-label="Search products">
             <button type="button" class="ms-clear" aria-label="Clear search" hidden>&times;</button>
             <button type="button" class="ms-close" aria-label="Close search">&#10005;</button>
         </div>
+        <div class="ms-tools" hidden></div>
         <div class="ms-body" id="msBody" aria-live="polite"></div>
         <div class="drawer-foot ms-foot"><i></i><b>&#9670;</b><i></i></div>
     </div>
@@ -744,6 +745,31 @@ import HelpLinks from './HelpLinks.astro';
         .ms-new { font-size: 14px; }
         .ms-note { font-size: 13px; }
     }
+    /* ---------- SMART FILTER ---------- */
+    .ms-tools { flex: 0 0 auto; padding: 10px 18px 0; font-family: 'Montserrat', system-ui, sans-serif; }
+    .ms-tools[hidden], .ms-sheet[hidden] { display: none !important; }
+    .ms-row { display: flex; gap: 7px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .ms-row::-webkit-scrollbar { display: none; }
+    .ms-wrap { flex-wrap: wrap; overflow: visible; }
+    .ms-f { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border: 1px solid #efc6da; border-radius: 999px; background: #fff; color: #800000; font: 700 11.5px/1 'Montserrat', system-ui, sans-serif; white-space: nowrap; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: background .25s ease, color .25s ease, border-color .25s ease; }
+    .ms-f small { font-size: 10px; font-weight: 700; opacity: .55; }
+    .ms-f i { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(0,0,0,.22); }
+    .ms-f svg { width: 15px; height: 15px; }
+    .ms-f[aria-pressed="true"] { background: var(--brand-pink, #e6007e); border-color: var(--brand-pink, #e6007e); color: #fff; }
+    .ms-f[aria-pressed="true"] i { border-color: #fff; }
+    .ms-f:focus-visible { outline: 2px solid var(--brand-pink, #e6007e); outline-offset: 1px; }
+    .ms-main { border-color: var(--maroon, #a3301f); color: var(--maroon, #a3301f); }
+    .ms-main[aria-expanded="true"] { background: var(--maroon, #a3301f); color: #fff; }
+    .ms-main b { min-width: 17px; height: 17px; border-radius: 9px; background: var(--brand-pink, #e6007e); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; }
+    @media (hover: hover) { .ms-f:hover { border-color: var(--brand-pink, #e6007e); } }
+    .ms-sheet { max-height: 38vh; overflow-y: auto; overscroll-behavior: contain; margin-bottom: 6px; padding: 2px 10px; border: 1px solid #f6d9e6; border-radius: var(--r-panel); background: #fffafc; }
+    .ms-grp { margin: 9px 0 0; }
+    .ms-grp > span { display: block; margin: 0 2px 6px; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #a8505c; }
+    .ms-on .ms-f { height: 28px; padding: 0 10px; font-size: 11px; background: var(--pink-soft, #fde8f2); border-color: #f6b3d4; }
+    .ms-on .ms-reset { background: transparent; border-color: transparent; color: var(--brand-pink, #e6007e); text-decoration: underline; text-underline-offset: 3px; }
+    .ms-more { display: block; margin: 10px auto 4px; }
+    @media (max-width: 600px) { .ms-tools { padding: 8px 12px 0; } .ms-sheet { max-height: 34vh; } }
+
     @media (prefers-reduced-motion: reduce) {
         .ms-overlay, .ms-panel { transition-duration: .01s !important; }
         .ms-item { animation: none !important; }
@@ -814,6 +840,28 @@ import HelpLinks from './HelpLinks.astro';
     var DB = null, loading = false, failed = false, waiters = [];
     var isOpen = false, lastFocus = null, items = [], active = -1, locked = false, prev = {}, warmed = false;
 
+    /* ---------- smart filter: state ---------- */
+    var tools = root.querySelector('.ms-tools');
+    var F, sheetOpen = false, limit = MAX_RESULTS;
+    function resetF() { F = { type: '', cat: '', col: [], max: null, stock: false, sale: false, sort: '' }; limit = MAX_RESULTS; }
+    resetF();
+    /* Product type: naye lafz yahan add kar sakte ho (English, singular) */
+    var TYPES = [
+        ['bag', 'Handbags', 'handbag bag tote satchel clutch sling crossbody backpack hobo purse'],
+        ['watch', 'Watches', 'watch wristwatch timepiece chronograph'],
+        ['wallet', 'Wallets', 'wallet cardholder'],
+        ['jewel', 'Jewellery', 'jewellery jewelry necklace pendant ring earring bracelet bangle anklet']
+    ];
+    var FAM = [
+        ['black', 'Black', '#1a1a1a', 'black'], ['white', 'White', '#ffffff', 'white|ivory'],
+        ['beige', 'Beige', '#d9c3a5', 'beige|cream|nude|sand'], ['brown', 'Brown', '#8b5a3c', 'brown|camel|tan|coffee|chocolate|khaki|mocha'],
+        ['pink', 'Pink', '#f2a3c0', 'pink|blush|rose'], ['red', 'Red', '#c0272d', 'red|maroon|burgundy|wine'],
+        ['orange', 'Orange', '#e58a3c', 'orange|rust|coral'], ['yellow', 'Yellow', '#e8c547', 'yellow|mustard'],
+        ['green', 'Green', '#6b8e4e', 'green|olive|mint|sage'], ['blue', 'Blue', '#3b6ea8', 'blue|navy|teal|sky'],
+        ['purple', 'Purple', '#7a4fa3', 'purple|lavender|lilac|violet'], ['grey', 'Grey', '#9a9a9a', 'grey|gray|charcoal'],
+        ['gold', 'Gold', '#c9a24a', 'gold'], ['silver', 'Silver', '#c0c0c0', 'silver']
+    ];
+
     /* ---------- helpers ---------- */
     function digits(s) {
         s = String(s == null ? '' : s);
@@ -831,6 +879,7 @@ import HelpLinks from './HelpLinks.astro';
         return s.replace(/\s+/g, ' ').trim();
     }
     function stem(w) {
+        if (/(ch|sh|x|ss)es$/.test(w)) { return w.slice(0, -2); }
         return (w.length > 3 && w.charAt(w.length - 1) === 's' && w.charAt(w.length - 2) !== 's') ? w.slice(0, -1) : w;
     }
     function words(s) {
@@ -931,6 +980,34 @@ import HelpLinks from './HelpLinks.astro';
             p._cat = words(p.cats.join(' '));
             p._desc = words(p.d || '');
             p._nameN = norm(p.n);
+            /* type: pehle naam dekho, na mile to keywords, phir description, aakhir mein category */
+            var sources = [p.n, p.k, p.d, p.cats.join(' ')], si, list;
+            p._type = [];
+            for (si = 0; si < sources.length && !p._type.length; si++) {
+                list = words(String(sources[si] || '').replace(/card[\s_-]+holder/gi, 'cardholder').replace(/wrist[\s_-]+watch/gi, 'wristwatch'));
+                var hits = [];
+                TYPES.forEach(function (t) {
+                    var at = -1;
+                    words(t[2]).forEach(function (w) { var i = list.indexOf(w); if (i > -1 && (at < 0 || i < at)) { at = i; } });
+                    if (at > -1) { hits.push({ k: t[0], at: at }); }
+                });
+                hits.sort(function (a, b) { return a.at - b.at; });
+                /* description mein dusri cheezon ka zikar ho sakta hai, is liye sirf pehli */
+                if (si === 2) { hits = hits.slice(0, 1); }
+                p._type = hits.map(function (h) { return h.k; });
+            }
+            p._type.forEach(function (k) { p._kw = p._kw.concat(words(k === 'jewel' ? 'jewellery' : k)); });
+            var colText = p.c.join(' ').toLowerCase();
+            p._fam = FAM.filter(function (f) { return new RegExp('\\b(' + f[3] + ')\\b').test(colText); }).map(function (f) { return f[0]; });
+            p._in = {};
+            out.categories.forEach(function (c) {
+                var keys = [norm(c.slug), norm(c.title)];
+                var direct = p.cats.some(function (x) { return keys.indexOf(norm(x)) > -1; });
+                var loose = [words(c.slug), words(c.title)].some(function (w) {
+                    return w.length && w.every(function (t) { return p._cat.indexOf(t) > -1; });
+                });
+                if (direct || loose) { p._in[c.slug] = true; }
+            });
         });
         return out;
     }
@@ -1015,7 +1092,10 @@ import HelpLinks from './HelpLinks.astro';
             f = j === 0 ? 1 : 0.6;
             for (k = 0; k < FIELDS.length; k++) {
                 if (!useDesc && FIELDS[k][0] === '_desc') { continue; }
-                v = fieldScore(p[FIELDS[k][0]], vars[j], num, loose) * FIELDS[k][1] * f;
+                v = fieldScore(p[FIELDS[k][0]], vars[j], num, loose);
+                /* milte julte lafz sirf poore ya shuru se milen ("ring" ko "carrying" mein mat pakro) */
+                if (j > 0 && v < 0.8) { v = 0; }
+                v = v * FIELDS[k][1] * f;
                 if (v > best) { best = v; }
             }
         }
@@ -1096,6 +1176,118 @@ import HelpLinks from './HelpLinks.astro';
         return { kind: 'none', list: picks() };
     }
 
+    /* ---------- smart filter: matching + buttons ---------- */
+    function passes(p, skip) {
+        if (skip !== 'type' && F.type && p._type.indexOf(F.type) < 0) { return false; }
+        if (skip !== 'cat' && F.cat && !p._in[F.cat]) { return false; }
+        if (skip !== 'col' && F.col.length && !F.col.some(function (k) { return p._fam.indexOf(k) > -1; })) { return false; }
+        if (skip !== 'max' && F.max !== null && p.p > F.max) { return false; }
+        if (skip !== 'stock' && F.stock && p.stock === false) { return false; }
+        if (skip !== 'sale' && F.sale && !(p.o > p.p)) { return false; }
+        return true;
+    }
+    function filtering() { return !!(F.type || F.cat || F.col.length || F.max !== null || F.stock || F.sale || F.sort); }
+    function sorted(list) {
+        if (!F.sort) { return list; }
+        return list.slice().sort(function (a, b) {
+            var x = a.p, y = b.p, r = 0;
+            if (F.sort === 'low') { r = x.p - y.p; }
+            else if (F.sort === 'high') { r = y.p - x.p; }
+            else { r = Math.max(0, (y.o || 0) - y.p) - Math.max(0, (x.o || 0) - x.p); }
+            return r || (a.i - b.i);
+        });
+    }
+    function btnHtml(act, val, label, on, count, dot) {
+        return '<button type="button" class="ms-f" data-f="' + act + '" data-v="' + esc(val) + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+            + (dot ? '<i style="background:' + dot + '"></i>' : '') + esc(label)
+            + (count !== undefined ? '<small>' + count + '</small>' : '') + '</button>';
+    }
+    function grp(title, html) { return html ? '<div class="ms-grp"><span>' + title + '</span><div class="ms-row ms-wrap">' + html + '</div></div>' : ''; }
+    // base = jo products abhi search se match ho rahe hain. Jis button par 0 product hon wo dikhta hi nahi.
+    function renderTools(base) {
+        function count(skip, test) { return base.filter(function (p) { return passes(p, skip) && test(p); }).length; }
+        var focused = document.activeElement && tools.contains(document.activeElement) ? document.activeElement : null;
+        var fk = focused ? [focused.getAttribute('data-f'), focused.getAttribute('data-v')] : null;
+        var oldRow = tools.querySelector('.ms-cats'), oldSheet = tools.querySelector('.ms-sheet');
+        var x = oldRow ? oldRow.scrollLeft : 0, y = oldSheet ? oldSheet.scrollTop : 0;
+
+        var cats = '';
+        DB.categories.forEach(function (c) {
+            var n = count('cat', function (p) { return p._in[c.slug]; });
+            if (n || F.cat === c.slug) { cats += btnHtml('cat', c.slug, c.title, F.cat === c.slug, n); }
+        });
+        var types = '';
+        TYPES.forEach(function (t) {
+            var n = count('type', function (p) { return p._type.indexOf(t[0]) > -1; });
+            if (n || F.type === t[0]) { types += btnHtml('type', t[0], t[1], F.type === t[0], n); }
+        });
+        var more = (F.cat ? 1 : 0) + F.col.length + (F.max !== null ? 1 : 0) + (F.stock ? 1 : 0) + (F.sale ? 1 : 0) + (F.sort ? 1 : 0);
+        var h = '<div class="ms-row ms-cats">'
+            + '<button type="button" class="ms-f ms-main" data-f="sheet" data-v="" aria-expanded="' + sheetOpen + '">'
+            + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filters'
+            + (more ? '<b>' + more + '</b>' : '') + '</button>'
+            + btnHtml('all', '', 'All', !F.type && !F.cat) + types + '</div>';
+
+        var price = '';
+        [50, 75, 100, 150, 200, 300, 500].forEach(function (v) {
+            var n = count('max', function (p) { return p.p <= v; });
+            var useful = DB.products.some(function (p) { return p.p > v; });
+            if ((n && useful) || F.max === v) { price += btnHtml('max', v, 'Under AED ' + v, F.max === v, n); }
+        });
+        var cols = '';
+        FAM.forEach(function (f) {
+            var on = F.col.indexOf(f[0]) > -1;
+            var n = count('col', function (p) { return p._fam.indexOf(f[0]) > -1; });
+            if (n || on) { cols += btnHtml('col', f[0], f[1], on, n, f[2]); }
+        });
+        var quick = '';
+        var ns = count('stock', function (p) { return p.stock !== false; });
+        var nd = count('sale', function (p) { return p.o > p.p; });
+        if (ns || F.stock) { quick += btnHtml('stock', '1', 'In stock', F.stock, ns); }
+        if (nd || F.sale) { quick += btnHtml('sale', '1', 'On sale', F.sale, nd); }
+        var sorts = btnHtml('sort', 'low', 'Price: low to high', F.sort === 'low')
+            + btnHtml('sort', 'high', 'Price: high to low', F.sort === 'high')
+            + btnHtml('sort', 'save', 'Biggest saving', F.sort === 'save');
+        h += '<div class="ms-sheet"' + (sheetOpen ? '' : ' hidden') + '>'
+            + grp('Collections', cats) + grp('Budget', price) + grp('Colour', cols) + grp('Show only', quick) + grp('Sort by', sorts) + '</div>';
+
+        var on = '';
+        if (F.type) { TYPES.forEach(function (t) { if (t[0] === F.type) { on += btnHtml('type', t[0], t[1] + ' \u00d7', false); } }); }
+        if (F.cat) { DB.categories.forEach(function (c) { if (c.slug === F.cat) { on += btnHtml('cat', c.slug, c.title + ' \u00d7', false); } }); }
+        F.col.forEach(function (k) { FAM.forEach(function (f) { if (f[0] === k) { on += btnHtml('col', k, f[1] + ' \u00d7', false); } }); });
+        if (F.max !== null) { on += btnHtml('max', F.max, 'Under AED ' + F.max + ' \u00d7', false); }
+        if (F.stock) { on += btnHtml('stock', '1', 'In stock \u00d7', false); }
+        if (F.sale) { on += btnHtml('sale', '1', 'On sale \u00d7', false); }
+        if (on && !sheetOpen) { h += '<div class="ms-row ms-on">' + on + '<button type="button" class="ms-f ms-reset" data-f="reset" data-v="">Clear all</button></div>'; }
+
+        tools.innerHTML = h;
+        tools.hidden = false;
+        tools.querySelector('.ms-cats').scrollLeft = x;
+        tools.querySelector('.ms-sheet').scrollTop = y;
+        if (fk) {
+            var again = tools.querySelector('[data-f="' + fk[0] + '"][data-v="' + fk[1] + '"]');
+            if (again) { try { again.focus({ preventScroll: true }); } catch (e) {} }
+        }
+    }
+    function renderFiltered(list, q, raw) {
+        var n = list.length, h = '';
+        if (!n) {
+            h = '<div class="ms-none"><div class="ms-none-t">No products match these filters</div>'
+                + '<div class="ms-none-s">Remove a filter' + (raw.trim() ? ' or change your search' : '') + '.</div></div>'
+                + '<button type="button" class="ms-chip ms-chip-main ms-more" data-act="reset">Clear all filters</button>';
+        } else {
+            h = '<div class="ms-label"><span>' + n + (n === 1 ? ' product' : ' products') + '</span>'
+                + (filtering() ? '<button type="button" class="ms-link" data-act="reset">Clear all</button>' : '') + '</div>';
+            h += '<div class="ms-list" role="listbox">';
+            list.slice(0, limit).forEach(function (r, i) { h += itemHtml(r.p, q.toks, i); });
+            h += '</div>';
+            if (n > limit) { h += '<button type="button" class="ms-chip ms-more" data-act="more">Show more (' + (n - limit) + ')</button>'; }
+        }
+        body.innerHTML = h;
+        bindItems();
+        if (q.any && n) { setActive(0, false); }
+    }
+
     /* ---------- render ---------- */
     function hl(text, toks) {
         var t = String(text == null ? '' : text);
@@ -1167,10 +1359,9 @@ import HelpLinks from './HelpLinks.astro';
             rec.forEach(function (r) { h += '<button type="button" class="ms-chip" data-q="' + esc(r) + '">' + esc(r) + '</button>'; });
             h += '</div>';
         }
-        h += '<div class="ms-label"><span>Browse</span></div>' + browseChips();
         var pk = picks();
         if (pk.length) {
-            h += '<div class="ms-label"><span>Quick picks</span></div>' + listHtml(pk, []);
+            h += '<div class="ms-label"><span>Popular picks</span></div>' + listHtml(pk, []);
         }
         body.innerHTML = h;
         bindItems();
@@ -1216,11 +1407,18 @@ import HelpLinks from './HelpLinks.astro';
                 ? '<div class="ms-state">Search is unavailable right now.</div><div class="ms-chips" style="justify-content:center;"><a class="ms-chip ms-chip-main" href="/store/">Browse all products \u2192</a></div>'
                 : '<div class="ms-state">Loading\u2026</div>';
             items = []; active = -1;
+            tools.hidden = true;
             return;
         }
         var q = parse(raw);
-        if (!q.any) { renderHome(); return; }
-        var r = search(q);
+        var r = q.any ? search(q) : null;
+        var found = !r ? DB.products.map(function (p, i) { return { p: p, s: 1, i: i }; }) : (r.kind === 'none' ? [] : r.list);
+        renderTools(found.map(function (x) { return x.p; }));
+        if (filtering()) {
+            renderFiltered(sorted(found.filter(function (x) { return passes(x.p); })), q, raw);
+            return;
+        }
+        if (!r) { renderHome(); return; }
         if (r.kind === 'none') { renderNone(raw, r); } else { renderFound(r, q, raw); }
     }
 
@@ -1266,7 +1464,7 @@ import HelpLinks from './HelpLinks.astro';
         input.blur();
         unlockPage();
         setTimeout(function () {
-            if (!isOpen) { root.style.display = 'none'; input.value = ''; clearBtn.hidden = true; }
+            if (!isOpen) { root.style.display = 'none'; input.value = ''; clearBtn.hidden = true; resetF(); sheetOpen = false; }
         }, 380);
         if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
     }
@@ -1277,9 +1475,10 @@ import HelpLinks from './HelpLinks.astro';
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'ms-search-btn';
-        btn.setAttribute('aria-label', 'Search products');
+        btn.setAttribute('aria-label', 'Search and filter products');
+        btn.title = 'Search & Filter';
         btn.setAttribute('aria-haspopup', 'dialog');
-        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20l-4.2-4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="11" cy="11" r="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 21l-4.6-4.6M7.5 8.5h7M8.8 11.2h4.4M10.2 13.9h1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         right.insertBefore(btn, right.querySelector('.m-header-cart-wrapper') || null);
         btn.addEventListener('click', openSearch);
         btn.addEventListener('pointerenter', warm);
@@ -1289,7 +1488,25 @@ import HelpLinks from './HelpLinks.astro';
     window.addEventListener('load', function () { setTimeout(warm, 2500); });
 
     /* ---------- events ---------- */
-    input.addEventListener('input', render);
+    input.addEventListener('input', function () { limit = MAX_RESULTS; render(); });
+    tools.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('[data-f]') : null;
+        if (!b) { return; }
+        e.stopPropagation();
+        var act = b.getAttribute('data-f'), v = b.getAttribute('data-v');
+        if (act === 'sheet') { sheetOpen = !sheetOpen; input.blur(); }
+        else if (act === 'reset') { resetF(); }
+        else if (act === 'all') { F.type = ''; F.cat = ''; }
+        else if (act === 'type') { F.type = F.type === v ? '' : v; }
+        else if (act === 'cat') { F.cat = F.cat === v ? '' : v; }
+        else if (act === 'col') { var at = F.col.indexOf(v); if (at > -1) { F.col.splice(at, 1); } else { F.col.push(v); } }
+        else if (act === 'max') { F.max = F.max === Number(v) ? null : Number(v); }
+        else if (act === 'stock') { F.stock = !F.stock; }
+        else if (act === 'sale') { F.sale = !F.sale; }
+        else if (act === 'sort') { F.sort = F.sort === v ? '' : v; }
+        if (act !== 'sheet') { limit = MAX_RESULTS; }
+        render();
+    });
     clearBtn.addEventListener('click', function () { input.value = ''; render(); input.focus(); });
     closeBtn.addEventListener('click', closeSearch);
     root.addEventListener('click', function (e) { if (e.target === root) { closeSearch(); } });
@@ -1314,6 +1531,8 @@ import HelpLinks from './HelpLinks.astro';
     body.addEventListener('click', function (e) {
         var t = e.target;
         if (!t || !t.closest) { return; }
+        if (t.closest('[data-act="reset"]')) { e.stopPropagation(); resetF(); render(); return; }
+        if (t.closest('[data-act="more"]')) { e.stopPropagation(); var y = body.scrollTop; limit += MAX_RESULTS; render(); body.scrollTop = y; return; }
         var chip = t.closest('[data-q]');
         if (chip) { e.preventDefault(); input.value = chip.getAttribute('data-q'); render(); input.focus(); return; }
         if (t.closest('[data-act="clear-recent"]')) { clearRecent(); render(); return; }
@@ -1341,7 +1560,7 @@ import HelpLinks from './HelpLinks.astro';
         if (e.persisted && isOpen) {
             isOpen = false; unlockPage();
             root.classList.remove('is-open'); root.style.display = 'none';
-            input.value = ''; clearBtn.hidden = true;
+            input.value = ''; clearBtn.hidden = true; resetF(); sheetOpen = false;
         }
     });
 })();

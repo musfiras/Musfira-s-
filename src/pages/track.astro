@@ -170,6 +170,15 @@ import { site } from '../config/site.js';
       }catch(e){ return make(); }
     })();
 
+    // browser sirf yaad rakhta hai; asli faisla hamesha Worker ka hai
+    const store={
+      get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+      set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} },
+      del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+    };
+    const BLOCK_KEY="mfsTrackBlock", TRIED_KEY="mfsTrackTried";
+    const RECHECK_MS=60000;   // block ke dauran refresh par Worker se 1 minute mein zyada se zyada 1 baar poochhe
+
     function call(extra){
       return fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},cache:"no-store",
         body:JSON.stringify(Object.assign({action:"trackLookup",device:DEVICE},extra))}).then(r=>r.json());
@@ -226,12 +235,19 @@ import { site } from '../config/site.js';
       waiting=true; controls();
       countdown(sec,left=>message(lead+"Warning: only ONE attempt is left. Please check your ID. You can try in "+left+" second"+(left===1?"":"s")+".",true),ready);
     }
-    function block(sec,ref){
+    function block(sec,ref,saved){
       blockRef=ref||"";
+      if(!saved){ store.set(BLOCK_KEY,{until:Date.now()+sec*1000,ref:blockRef,checked:Date.now()}); store.set(TRIED_KEY,1); }
       blocked=true; waiting=false; final=false; activeId=""; $("result").hidden=true; controls();
       $("go").textContent="Track Parcel";
       countdown(sec,left=>message("Tracking is blocked because of too many wrong attempts. Try again in "+clock(left)+"."),
-        ()=>{ blocked=false; message(""); controls(); peek(); });
+        ()=>{ blocked=false; store.del(BLOCK_KEY); message(""); controls(); peek(); });
+    }
+    // Worker ne kaha block nahi (time khatam ya aap ne unblock kiya)
+    function unblocked(){
+      store.del(BLOCK_KEY);
+      if(!blocked) return;
+      stopTimer(); blocked=false; message(""); controls();
     }
     function show(d){
       stopTimer(); waiting=false; blocked=false; final=false; message(""); $("go").textContent="Track Parcel"; controls();
@@ -266,7 +282,8 @@ import { site } from '../config/site.js';
     }
     function handle(d){
       const s=d&&d.status;
-      if(s==="found"){ show(d); return; }
+      if(s==="found"){ store.del(TRIED_KEY); store.del(BLOCK_KEY); show(d); return; }
+      if(s==="wrong"||s==="warn_last"||s==="wait") store.set(TRIED_KEY,1);
       $("result").hidden=true; activeId="";
       if(s==="wrong") final=false;
       if(s==="blocked") block(d.retry_after,d.ref);
@@ -297,8 +314,12 @@ import { site } from '../config/site.js';
       call({peek:true}).then(d=>{
         if(busy||activeId) return;
         if(d.status==="blocked") block(d.retry_after,d.ref);
-        else if(d.status==="state"&&d.warn) lastAttempt(d.wait,"");
-        else if(d.status==="state"&&d.left===2) twoLeft("");
+        else if(d.status==="state"){
+          unblocked();
+          if(d.warn) lastAttempt(d.wait,"");
+          else if(d.left===2) twoLeft("");
+          else if(d.left>2) store.del(TRIED_KEY);
+        }
       }).catch(()=>{});
     }
     const refresh=()=>{ if(activeId) lookup(activeId,true); };
@@ -322,7 +343,14 @@ import { site } from '../config/site.js';
 
     const pre=new URLSearchParams(location.search).get("id");
     if(pre) $("tid").value=pre.slice(0,60);
-    peek();
+    // page khulne par: bina ghalat koshish wale customer ke liye koi request nahi
+    const saved=store.get(BLOCK_KEY);
+    if(saved&&saved.until>Date.now()){
+      block(Math.ceil((saved.until-Date.now())/1000),saved.ref,true);
+      if(Date.now()-(saved.checked||0)>=RECHECK_MS){
+        saved.checked=Date.now(); store.set(BLOCK_KEY,saved); peek();
+      }
+    }else if(saved||store.get(TRIED_KEY)){ store.del(BLOCK_KEY); peek(); }
   })();
   </script>
 </Layout>

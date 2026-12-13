@@ -1,9 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ProductSections from '../components/ProductSections.astro';
+import TypeTabs from '../components/TypeTabs.astro';
 ---
 <Layout shop={true} title="Store | Musfira's" description="Shop Musfira's: ladies bags, accessories and more. Free delivery all over UAE.">
   <h1 class="m-sr-only">Musfira's Store</h1>
+  <TypeTabs />
   {/* grid = 'shop-all', sliders = 'shop-all-slide-1', 'shop-all-slide-2' ... */}
   <ProductSections place="shop-all" title="" />
 </Layout>

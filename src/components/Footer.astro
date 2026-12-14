@@ -1,18 +1,13 @@
 ---
-// Footer.astro : header ke SAATH EK HI LINE MEIN.
+// Footer.astro : header ke SAATH EK HI LINE MEIN (alignment same), full pink + maroon theme.
 //
-// ALIGNMENT (asli masla yahi tha):
-//   Header ka container = max-width 1400px + side padding (20px / 14px / 10px), HOME ya hamburger left par,
-//   cart icon right par. Footer ab bilkul wahi container aur wahi padding use karta hai, upar se
-//   HOME / hamburger ka andar wala hissa (--mfs-lead-l) aur cart ka khali hissa (--mfs-lead-r) bhi jama hota hai.
-//   Natija: footer ka left edge HOME ke bilkul neeche, right edge cart icon ke bilkul neeche, har screen par.
-//   Header ke breakpoints (950 / 767 / 600 / 380) yahan bhi wahi hain, isliye scroll karne par dono ek line mein rehte hain.
-//
-// Links: agar koi page ka address alag ho to sirf neeche ki 2 lines (RETURNS_URL, REVIEWS_URL) badlein.
+// Sirf yahan se settings badlein:
 const year = new Date().getFullYear();
-const HOME_URL = 'https://www.musfiras.com/store';
-const RETURNS_URL = '/returns';
+const HOME_URL = 'https://www.musfiras.com';      // Home button + Website icon
+const RETURNS_URL = '/returns';                    // Return & Refund page ka address (agar alag ho to yahan badlein)
 const REVIEWS_URL = '/reviews';
+const USE_RETURNS_POPUP = true;                    // true = Return & Refund popup mein khulta hai, false = seedha page par jata hai
+const RETURN_DAYS = 30;
 const LOGO_URL = 'https://d1yei2z3i6k35z.cloudfront.net/13948987/69aa3fe0e2064_Musfiras_handbags_ladies_bags_1_1.png';
 
 const shop = [
@@ -22,7 +17,7 @@ const shop = [
   { label: "Musfira's Choice", href: '/musfiras_choice/' }
 ];
 const care = [
-  { label: 'Return & Refund', href: RETURNS_URL },
+  { label: 'Return & Refund', href: RETURNS_URL, returns: true },
   { label: 'FAQs', href: '/faqs' },
   { label: 'Contact Us', href: '/contact' }
 ];
@@ -31,8 +26,21 @@ const house = [
   { label: 'Terms & Conditions', href: '/terms' },
   { label: 'Privacy Policy', href: '/privacy' }
 ];
+
+// Jin pages par pink/maroon content theme lagni hai
+const themedPages = ['/about', '/terms', '/privacy', '/faqs', '/contact', '/reviews', RETURNS_URL];
+
+const returnSteps = [
+  { t: 'Contact us', d: `Within ${RETURN_DAYS} days of receiving your order, tap “Need help” or use our Contact page and share your order number and the reason for the return.` },
+  { t: 'Get approval', d: 'Our team will review your request and confirm the return details with you, usually within 1 to 2 working days.' },
+  { t: 'Pack it with care', d: 'Place the item in its original packaging with all tags, dust bags and accessories, exactly as you received it.' },
+  { t: 'Hand over to courier', d: 'We will arrange a pickup or share the return address. Keep the courier receipt until your refund is complete.' },
+  { t: 'Refund or exchange', d: 'Once the item passes a quick quality check, your refund or exchange is processed as described below.' }
+];
 ---
-<footer class="mfs-footer" aria-label="Site footer">
+<footer class="mfs-footer" aria-label="Site footer"
+  data-returns-popup={USE_RETURNS_POPUP ? '1' : '0'}
+  data-pages={JSON.stringify(themedPages)}>
   <div class="mfs-footer-inner">
 
     <!-- Brand -->
@@ -43,12 +51,12 @@ const house = [
       <p class="mfs-desc">Ladies' bags, jewellery and accessories, delivered across the UAE with care.</p>
     </div>
 
-    <!-- Trust strip: left edge se right edge tak -->
+    <!-- Trust strip -->
     <div class="mfs-trust">
-      <div class="mfs-trust-card">
+      <a href={RETURNS_URL} class="mfs-trust-card mfs-trust-link" data-mfs-returns aria-label={`${RETURN_DAYS}-Day Easy Returns, read our policy`}>
         <svg class="mfs-trust-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v5h5"/><path d="M3.6 9A9 9 0 1 1 3 12"/><path d="M12 7.5V12l3 2"/></svg>
-        <span class="mfs-trust-txt"><b>30-Day</b><small>Easy Returns</small></span>
-      </div>
+        <span class="mfs-trust-txt"><b>{RETURN_DAYS}-Day</b><small>Easy Returns</small></span>
+      </a>
       <div class="mfs-trust-card">
         <svg class="mfs-trust-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg>
         <span class="mfs-trust-txt"><b>Cash</b><small>on Delivery</small></span>
@@ -61,7 +69,7 @@ const house = [
 
     <div class="mfs-rule" aria-hidden="true"></div>
 
-    <!-- Link columns: pehla left edge par, aakhri right edge par -->
+    <!-- Link columns -->
     <nav class="mfs-cols" aria-label="Footer">
       <div class="mfs-col mfs-col-1">
         <h4>Shop</h4>
@@ -69,7 +77,7 @@ const house = [
       </div>
       <div class="mfs-col mfs-col-2">
         <h4>Customer Care</h4>
-        <ul>{care.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+        <ul>{care.map((l) => <li><a href={l.href} data-mfs-returns={l.returns ? '' : undefined}>{l.label}</a></li>)}</ul>
       </div>
       <div class="mfs-col mfs-col-3">
         <h4>Our House</h4>
@@ -77,7 +85,7 @@ const house = [
       </div>
     </nav>
 
-    <!-- Buttons (soft) : pills left edge se, social icons right edge tak -->
+    <!-- Buttons + socials -->
     <div class="mfs-actions">
       <div class="mfs-pills">
         <button type="button" class="mfs-pill" data-mfs-help>
@@ -104,7 +112,7 @@ const house = [
         <a href="https://www.pinterest.com/musfiras_com/" target="_blank" rel="noopener" class="mfs-social" aria-label="Pinterest">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.64 7.86 6.36 9.32-.09-.79-.16-2.01.04-2.87.18-.78 1.15-4.94 1.15-4.94s-.29-.58-.29-1.44c0-1.35.78-2.36 1.76-2.36.83 0 1.23.62 1.23 1.37 0 .84-.53 2.09-.81 3.25-.23.97.49 1.76 1.44 1.76 1.73 0 3.06-1.82 3.06-4.45 0-2.33-1.67-3.95-4.06-3.95-2.77 0-4.39 2.07-4.39 4.22 0 .83.32 1.73.72 2.22.08.1.09.18.06.28-.07.29-.23.94-.26 1.07-.04.17-.14.21-.32.13-1.18-.55-1.92-2.27-1.92-3.65 0-2.97 2.16-5.7 6.22-5.7 3.27 0 5.81 2.33 5.81 5.44 0 3.25-2.05 5.86-4.89 5.86-.96 0-1.86-.5-2.17-1.09l-.59 2.25c-.21.82-.79 1.84-1.18 2.47.89.27 1.83.42 2.81.42 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>
         </a>
-        <a href="https://www.musfiras.com/store" target="_blank" rel="noopener" class="mfs-social" aria-label="Website">
+        <a href={HOME_URL} target="_blank" rel="noopener" class="mfs-social" aria-label="Website">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>
         </a>
       </div>
@@ -112,20 +120,125 @@ const house = [
 
     <div class="mfs-copy">&#169; <span id="mfsYear">{year}</span> <span class="mfs-brand">Musfira's</span> &#183; All Rights Reserved</div>
   </div>
+
+  <!-- ============ Return & Refund popup ============ -->
+  <div class="mfs-modal" id="mfsReturns" role="dialog" aria-modal="true" aria-labelledby="mfsRetTitle" hidden>
+    <div class="mfs-modal-backdrop" data-mfs-close></div>
+    <div class="mfs-modal-panel" tabindex="-1">
+      <button type="button" class="mfs-modal-x" data-mfs-close aria-label="Close">&#10005;</button>
+
+      <div class="mfs-modal-head">
+        <div class="mfs-badge"><b>{RETURN_DAYS}</b><span>Days</span></div>
+        <div>
+          <h2 id="mfsRetTitle">Return &amp; Refund Policy</h2>
+          <p>Shop with confidence. If something isn't right, you have {RETURN_DAYS} days from delivery to let us make it right.</p>
+        </div>
+      </div>
+
+      <div class="mfs-modal-body">
+        <h3 class="mfs-h">Our promise</h3>
+        <p>At Musfira's every bag, piece of jewellery and accessory is chosen with love and checked before it leaves us. We know that buying online means you cannot hold the item first, so we keep our policy simple, fair and friendly. If you are not completely happy, you can return your order within <strong>{RETURN_DAYS} days</strong> of the delivery date.</p>
+
+        <h3 class="mfs-h">How to return, step by step</h3>
+        <ol class="mfs-steps">
+          {returnSteps.map((s) => <li><span class="mfs-step-t">{s.t}</span><span class="mfs-step-d">{s.d}</span></li>)}
+        </ol>
+
+        <h3 class="mfs-h">Good to know</h3>
+        <div class="mfs-acc">
+          <details open>
+            <summary>What can be returned?</summary>
+            <div>
+              <p>Items are eligible for return within {RETURN_DAYS} days of delivery when they are:</p>
+              <ul>
+                <li>Unused, unworn and in the same condition you received them</li>
+                <li>In the original packaging with tags, dust bags, boxes and any free gifts included</li>
+                <li>Free from perfume, makeup, stains, pet hair or any signs of use</li>
+              </ul>
+            </div>
+          </details>
+          <details>
+            <summary>What cannot be returned?</summary>
+            <div>
+              <ul>
+                <li>Items returned after the {RETURN_DAYS}-day window</li>
+                <li>Items that have been used, altered, damaged by the customer or washed</li>
+                <li>Pierced jewellery such as earrings, once the hygiene seal is opened</li>
+                <li>Personalised or custom-made orders, unless they arrive damaged or incorrect</li>
+                <li>Gift cards and clearance items marked “final sale”</li>
+              </ul>
+            </div>
+          </details>
+          <details>
+            <summary>Damaged, defective or wrong item</summary>
+            <div>
+              <p>If your order arrives damaged, faulty or is not what you ordered, please contact us as soon as possible and share clear photos of the item and the packaging. We will arrange a free replacement or a full refund, and we will cover the return shipping in these cases.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Refunds: how and when</summary>
+            <div>
+              <p>After your return arrives and passes inspection, we will notify you and process your refund within <strong>5 to 7 working days</strong>.</p>
+              <div class="mfs-table-wrap">
+                <table>
+                  <thead><tr><th>You paid by</th><th>Refund goes to</th></tr></thead>
+                  <tbody>
+                    <tr><td>Cash on Delivery</td><td>Bank transfer to the account you share with us, or store credit</td></tr>
+                    <tr><td>Card / online payment</td><td>Back to your original payment method (your bank may take a few extra days to show it)</td></tr>
+                    <tr><td>Store credit</td><td>Instantly added once the return is approved</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p>Original delivery charges are non-refundable unless the return is due to our error.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Exchanges</summary>
+            <div>
+              <p>Would you like a different colour or style? We are happy to exchange within {RETURN_DAYS} days, subject to stock. Tell us what you would like instead and we will guide you. If the new item costs more, we will share the difference; if it costs less, the balance is refunded or kept as store credit.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Return shipping costs</summary>
+            <div>
+              <p>If you are returning an item because you changed your mind, the return shipping fee is paid by the customer. For damaged, defective or incorrect items, Musfira's covers the full return cost.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Cancelling before it ships</summary>
+            <div>
+              <p>Changed your mind right after ordering? Contact us quickly. If your order has not been dispatched yet, we can cancel it at no charge.</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="mfs-note">
+          <strong>A small request:</strong> please record a short video while opening your parcel if you notice any damage. It helps us resolve your case even faster.
+        </div>
+
+        <div class="mfs-modal-cta">
+          <p>Need a hand with a return? We are here for you.</p>
+          <div>
+            <button type="button" class="mfs-pill" data-mfs-help-in-modal>Need help</button>
+            <a class="mfs-pill" href="/contact">Contact Us</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </footer>
 
 <style is:global>
   .mfs-footer {
     --mfs-pink: #e6007e;
     --mfs-maroon: var(--orange-maroon, #a3301f);
-    --mfs-soft-text: #a8505c;          /* buttons / links ka naram maroon */
+    --mfs-soft-text: #a8505c;
     --mfs-line: #f6d9e6;
     --mfs-soft: #fde8f2;
     --mfs-wash: #fff7fb;
-    /* Header ke saath alignment: nav-container padding + HOME/hamburger ka andar wala hissa + cart ka khali hissa */
     --mfs-np: 20px;
-    --mfs-lead-l: 13px;                /* HOME pill ka andar wala padding (desktop) */
-    --mfs-lead-r: 15px;                /* cart wrapper padding + icon ka khali hissa */
+    --mfs-lead-l: 13px;
+    --mfs-lead-r: 15px;
     width: 100%;
     box-sizing: border-box;
     background: #fff;
@@ -145,8 +258,7 @@ const house = [
     padding-left: calc(max(var(--mfs-np), env(safe-area-inset-left, 0px)) + var(--mfs-lead-l));
     padding-right: calc(max(var(--mfs-np), env(safe-area-inset-right, 0px)) + var(--mfs-lead-r));
   }
-  /* header ke breakpoints ke bilkul barabar */
-  @media (max-width: 950px) { .mfs-footer { --mfs-lead-l: 10px; } }              /* hamburger */
+  @media (max-width: 950px) { .mfs-footer { --mfs-lead-l: 10px; } }
   @media (max-width: 767px) { .mfs-footer { --mfs-lead-r: 14.5px; } }
   @media (max-width: 600px) { .mfs-footer { --mfs-np: 14px; } }
   @media (max-width: 380px) { .mfs-footer { --mfs-np: 10px; } }
@@ -167,8 +279,10 @@ const house = [
     display: flex; align-items: center; justify-content: center; gap: 12px;
     padding: 16px 14px; border: 1px solid #f6d3e3; border-radius: 16px;
     background: linear-gradient(135deg, #fffafc, #fdecf4);
+    text-decoration: none;
     transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease;
   }
+  .mfs-trust-link { cursor: pointer; }
   @media (hover: hover) { .mfs-trust-card:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(230,0,126,0.10); } }
   .mfs-trust-ico { width: 26px; height: 26px; flex: 0 0 auto; color: var(--mfs-pink); }
   .mfs-trust-txt { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
@@ -177,7 +291,7 @@ const house = [
 
   .mfs-rule { height: 1px; background: #f5eaf0; margin: 28px 0 30px; }
 
-  /* ---------- Columns: pehla left, beech wala center, aakhri right ---------- */
+  /* ---------- Columns ---------- */
   .mfs-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
   .mfs-col h4 { margin: 0 0 12px; font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif; font-size: 19px; font-weight: 600; letter-spacing: .3px; color: var(--mfs-pink); line-height: 1.2; }
   .mfs-col h4::after { content: ""; display: block; width: 24px; height: 2px; margin-top: 9px; border-radius: 2px; background: linear-gradient(90deg, var(--mfs-maroon), var(--mfs-pink)); }
@@ -188,7 +302,7 @@ const house = [
     color: var(--mfs-maroon); opacity: .92;
     transition: color .25s ease, transform .3s cubic-bezier(.22,.61,.36,1), opacity .25s ease;
   }
-  .mfs-col a:focus-visible, .mfs-pill:focus-visible, .mfs-social:focus-visible { outline: 2px solid #f6b3d4; outline-offset: 3px; border-radius: 8px; }
+  .mfs-col a:focus-visible, .mfs-pill:focus-visible, .mfs-social:focus-visible, .mfs-trust-link:focus-visible { outline: 2px solid #f6b3d4; outline-offset: 3px; border-radius: 8px; }
   @media (hover: hover) { .mfs-col a:hover { color: var(--mfs-pink); opacity: 1; transform: translateX(3px); } }
   .mfs-col a:active { color: var(--mfs-pink); }
 
@@ -202,7 +316,7 @@ const house = [
   .mfs-col-3 h4::after { margin-left: auto; }
   @media (hover: hover) { .mfs-col-3 a:hover { transform: translateX(-3px); } .mfs-col-2 a:hover { transform: translateY(-1px); } }
 
-  /* ---------- Buttons: naram (soft) ---------- */
+  /* ---------- Buttons ---------- */
   .mfs-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-top: 30px; }
   .mfs-pills { display: flex; flex-wrap: wrap; gap: 10px; }
   .mfs-pill {
@@ -235,6 +349,71 @@ const house = [
   .mfs-copy { margin-top: 28px; padding-top: 16px; border-top: 1px solid #f5eaf0; text-align: center; font-size: 11px; font-weight: 400; letter-spacing: .2px; color: #8a8a8a; }
   .mfs-copy .mfs-brand { color: var(--mfs-pink); font-weight: 600; opacity: .9; }
 
+  /* ---------- Return & Refund popup ---------- */
+  .mfs-modal[hidden] { display: none; }
+  .mfs-modal { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .mfs-modal-backdrop { position: absolute; inset: 0; background: rgba(60, 10, 30, .55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: mfsFade .25s ease; }
+  .mfs-modal-panel {
+    position: relative; width: 100%; max-width: 760px; max-height: min(90vh, 900px);
+    display: flex; flex-direction: column; overflow: hidden;
+    background: #fff; border-radius: 22px; border: 1px solid #f6d3e3;
+    box-shadow: 0 30px 80px rgba(163, 48, 31, .28); outline: none;
+    animation: mfsPop .35s cubic-bezier(.22,.61,.36,1);
+  }
+  @keyframes mfsFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes mfsPop { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+  .mfs-modal-x {
+    position: absolute; top: 12px; right: 12px; z-index: 2; width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.55); background: rgba(255,255,255,.2); color: #fff; font-size: 15px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: background .25s ease;
+  }
+  .mfs-modal-x:hover { background: rgba(255,255,255,.4); }
+
+  .mfs-modal-head {
+    display: flex; align-items: center; gap: 18px; padding: 26px 64px 24px 26px;
+    background: linear-gradient(135deg, var(--mfs-maroon), var(--mfs-pink)); color: #fff;
+  }
+  .mfs-badge { flex: 0 0 auto; width: 78px; height: 78px; border-radius: 50%; background: #fff; color: var(--mfs-pink); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+  .mfs-badge b { font-family: 'Bodoni Moda', Didot, Georgia, serif; font-size: 32px; font-weight: 700; }
+  .mfs-badge span { font-size: 10px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; margin-top: 3px; color: var(--mfs-maroon); }
+  .mfs-modal-head h2 { margin: 0 0 6px; font-family: 'Bodoni Moda', Didot, Georgia, serif; font-size: clamp(21px, 3.2vw, 28px); font-weight: 600; color: #fff; line-height: 1.2; }
+  .mfs-modal-head p { margin: 0; font-size: 13px; line-height: 1.55; color: rgba(255,255,255,.92); }
+
+  .mfs-modal-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 24px 26px 28px; color: #5a3a40; font-size: 14px; line-height: 1.75; }
+  .mfs-modal-body p { margin: 0 0 12px; }
+  .mfs-modal-body strong { color: var(--mfs-maroon); }
+  .mfs-h { margin: 22px 0 10px; font-family: 'Bodoni Moda', Didot, Georgia, serif; font-size: 19px; font-weight: 600; color: var(--mfs-pink); line-height: 1.25; }
+  .mfs-h::after { content: ""; display: block; width: 26px; height: 2px; margin-top: 7px; border-radius: 2px; background: linear-gradient(90deg, var(--mfs-maroon), var(--mfs-pink)); }
+  .mfs-modal-body > .mfs-h:first-child { margin-top: 0; }
+
+  .mfs-steps { list-style: none; counter-reset: s; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .mfs-steps li { counter-increment: s; position: relative; padding: 12px 14px 12px 56px; border: 1px solid #f6d3e3; border-radius: 14px; background: var(--mfs-wash); display: flex; flex-direction: column; gap: 2px; }
+  .mfs-steps li::before { content: counter(s); position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--mfs-maroon), var(--mfs-pink)); color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .mfs-step-t { font-weight: 800; font-size: 12.5px; letter-spacing: .5px; text-transform: uppercase; color: var(--mfs-maroon); }
+  .mfs-step-d { font-size: 13px; line-height: 1.6; color: #6b4b52; }
+
+  .mfs-acc { display: flex; flex-direction: column; gap: 10px; }
+  .mfs-acc details { border: 1px solid #f6d3e3; border-radius: 14px; background: #fff; overflow: hidden; }
+  .mfs-acc details[open] { background: var(--mfs-wash); border-color: #f1bfd7; }
+  .mfs-acc summary { list-style: none; cursor: pointer; padding: 14px 44px 14px 16px; position: relative; font-weight: 700; font-size: 13.5px; color: var(--mfs-maroon); }
+  .mfs-acc summary::-webkit-details-marker { display: none; }
+  .mfs-acc summary::after { content: "+"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 20px; font-weight: 400; color: var(--mfs-pink); transition: transform .25s ease; }
+  .mfs-acc details[open] summary::after { content: "\2212"; }
+  .mfs-acc details > div { padding: 0 16px 14px; font-size: 13.5px; }
+  .mfs-acc ul { margin: 0 0 8px; padding-left: 20px; }
+  .mfs-acc li { margin-bottom: 4px; }
+  .mfs-acc li::marker { color: var(--mfs-pink); }
+
+  .mfs-table-wrap { overflow-x: auto; margin: 4px 0 12px; border-radius: 12px; border: 1px solid #f6d3e3; }
+  .mfs-modal-body table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: #fff; }
+  .mfs-modal-body th { text-align: left; padding: 10px 12px; background: var(--mfs-soft); color: var(--mfs-maroon); font-weight: 800; letter-spacing: .4px; }
+  .mfs-modal-body td { padding: 10px 12px; border-top: 1px solid #f9e3ee; vertical-align: top; }
+
+  .mfs-note { margin: 18px 0 6px; padding: 14px 16px; border-left: 4px solid var(--mfs-pink); border-radius: 0 12px 12px 0; background: var(--mfs-wash); font-size: 13px; }
+  .mfs-modal-cta { margin-top: 20px; padding: 18px; border-radius: 16px; text-align: center; background: linear-gradient(135deg, #fffafc, #fdecf4); border: 1px solid #f6d3e3; }
+  .mfs-modal-cta p { margin: 0 0 12px; font-weight: 600; color: var(--mfs-maroon); }
+  .mfs-modal-cta > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
   /* ---------- Tablet / Phone ---------- */
   @media (max-width: 767px) {
     .mfs-footer { padding-top: 34px; }
@@ -246,7 +425,6 @@ const house = [
     .mfs-trust-txt small { font-size: 11px; }
     .mfs-rule { margin: 24px 0 26px; }
 
-    /* 2 columns: Shop left, Customer Care right (right edge cart ke neeche), Our House neeche poori chaudai mein */
     .mfs-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
     .mfs-col-2 { text-align: right; }
     .mfs-col-2 ul { align-items: flex-end; }
@@ -260,6 +438,14 @@ const house = [
     .mfs-pills { flex-wrap: nowrap; gap: 8px; }
     .mfs-pill { flex: 1 1 0; min-width: 0; padding: 11px 6px; gap: 6px; font-size: 9.5px; letter-spacing: 1px; }
     .mfs-socials { justify-content: center; gap: 12px; }
+
+    .mfs-modal { padding: 0; align-items: flex-end; }
+    .mfs-modal-panel { max-height: 94vh; border-radius: 22px 22px 0 0; }
+    .mfs-modal-head { padding: 22px 56px 20px 18px; gap: 14px; }
+    .mfs-badge { width: 62px; height: 62px; }
+    .mfs-badge b { font-size: 25px; }
+    .mfs-modal-body { padding: 20px 16px 26px; }
+    .mfs-modal-cta .mfs-pill { flex: 0 1 auto; padding: 11px 18px; }
   }
   @media (max-width: 380px) {
     .mfs-pill svg { display: none; }
@@ -267,21 +453,123 @@ const house = [
     .mfs-col h4 { font-size: 18px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .mfs-footer * { transition-duration: .01s !important; }
+    .mfs-footer *, .mfs-modal-panel, .mfs-modal-backdrop { transition-duration: .01s !important; animation-duration: .01s !important; }
   }
   @media print { .mfs-footer { display: none; } }
+
+  /* ==========================================================
+     CONTENT PAGES THEME (About, Terms, Privacy, FAQs, Contact,
+     Reviews, Returns): black & white se pink + maroon.
+     Sirf tab lagti hai jab body par .mfs-themed class ho.
+     ========================================================== */
+  body.mfs-themed {
+    --mfs-pink: #e6007e;
+    --mfs-maroon: var(--orange-maroon, #a3301f);
+    --mfs-body: #5a3a40;
+    background: #fffafc;
+  }
+  body.mfs-themed :is(main, article, .content, .page, .page-content, .entry-content, #content, #main, .container) :is(h1, h2, h3, h4, h5, h6):not(.mfs-footer *) {
+    font-family: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif;
+    color: var(--mfs-pink);
+    line-height: 1.25;
+  }
+  body.mfs-themed :is(main, article, .content, .page, .page-content, .entry-content, #content, #main, .container) h1:not(.mfs-footer *) {
+    color: var(--mfs-maroon);
+  }
+  body.mfs-themed :is(main, article, .content, .page, .page-content, .entry-content, #content, #main, .container) :is(p, li, td, th, dd, dt, label, span, small):not(.mfs-footer *) {
+    color: var(--mfs-body);
+  }
+  body.mfs-themed :is(main, article, .content, .page, .page-content, .entry-content, #content, #main, .container) :is(strong, b):not(.mfs-footer *) {
+    color: var(--mfs-maroon);
+  }
+  body.mfs-themed :is(main, article, .content, .page, .page-content, .entry-content, #content, #main, .container) a:not(.mfs-footer *):not([class*="btn"]):not([class*="button"]) {
+    color: var(--mfs-maroon);
+    text-decoration-color: rgba(230, 0, 126, .45);
+    text-underline-offset: 3px;
+  }
+  body.mfs-themed :is(main, article, .content, .page, .page-content, .entry-content, #content, #main, .container) a:not(.mfs-footer *):not([class*="btn"]):not([class*="button"]):hover {
+    color: var(--mfs-pink);
+  }
+  body.mfs-themed :is(main, article, .content, .page, .page-content, .entry-content, #content, #main, .container) :is(ul, ol) li::marker { color: var(--mfs-pink); }
+  body.mfs-themed :is(main, article, .content, .page, .page-content, .entry-content, #content, #main, .container) blockquote:not(.mfs-footer *) {
+    margin: 16px 0; padding: 14px 18px; border-left: 4px solid var(--mfs-pink);
+    background: #fff7fb; border-radius: 0 12px 12px 0; color: var(--mfs-body);
+  }
+  body.mfs-themed :is(main, article, .content, .page, .page-content, .entry-content, #content, #main, .container) hr:not(.mfs-footer *) {
+    border: 0; height: 2px; background: linear-gradient(90deg, rgba(230,0,126,0), var(--mfs-pink), rgba(230,0,126,0));
+  }
+  body.mfs-themed :is(main, article, .content, .page, .page-content, .entry-content, #content, #main, .container) table:not(.mfs-footer *) {
+    border-collapse: collapse; width: 100%; border: 1px solid #f6d3e3;
+  }
+  body.mfs-themed :is(main, article, .content, .page, .page-content, .entry-content, #content, #main, .container) th:not(.mfs-footer *) {
+    background: #fde8f2; color: var(--mfs-maroon); border: 1px solid #f6d3e3; padding: 10px 12px;
+  }
+  body.mfs-themed :is(main, article, .content, .page, .page-content, .entry-content, #content, #main, .container) td:not(.mfs-footer *) {
+    border: 1px solid #f9e3ee; padding: 10px 12px;
+  }
+  body.mfs-themed ::selection { background: #fde8f2; color: var(--mfs-maroon); }
 </style>
 
 <script is:inline>
   (function () {
+    var footer = document.querySelector('.mfs-footer');
+    if (!footer) return;
+
     var y = document.getElementById('mfsYear');
     if (y) { y.textContent = new Date().getFullYear(); }
-    // Need help: SupportChat khulta hai; chat na ho to Contact page
-    document.querySelectorAll('[data-mfs-help]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        if (typeof window.openSupportChat === 'function') { window.openSupportChat(); }
-        else { window.location.href = '/contact'; }
+
+    /* ---- Pages ko pink/maroon theme dena ---- */
+    try {
+      var pages = JSON.parse(footer.getAttribute('data-pages') || '[]');
+      var path = location.pathname.replace(/\/+$/, '').toLowerCase();
+      for (var i = 0; i < pages.length; i++) {
+        var p = String(pages[i]).replace(/\/+$/, '').toLowerCase();
+        if (p && (path === p || path.indexOf(p + '/') === 0)) { document.body.classList.add('mfs-themed'); break; }
+      }
+    } catch (e) {}
+
+    /* ---- Need help ---- */
+    function openHelp() {
+      if (typeof window.openSupportChat === 'function') { window.openSupportChat(); }
+      else { window.location.href = '/contact'; }
+    }
+    footer.querySelectorAll('[data-mfs-help]').forEach(function (b) { b.addEventListener('click', openHelp); });
+
+    /* ---- Return & Refund popup ---- */
+    var modal = document.getElementById('mfsReturns');
+    var usePopup = footer.getAttribute('data-returns-popup') === '1';
+    var lastFocus = null;
+
+    function openModal() {
+      if (!modal) return;
+      lastFocus = document.activeElement;
+      modal.hidden = false;
+      document.documentElement.style.overflow = 'hidden';
+      var panel = modal.querySelector('.mfs-modal-panel');
+      var body = modal.querySelector('.mfs-modal-body');
+      if (body) body.scrollTop = 0;
+      if (panel) panel.focus();
+    }
+    function closeModal() {
+      if (!modal || modal.hidden) return;
+      modal.hidden = true;
+      document.documentElement.style.overflow = '';
+      if (lastFocus && lastFocus.focus) { try { lastFocus.focus(); } catch (e) {} }
+    }
+
+    if (modal && usePopup) {
+      footer.querySelectorAll('[data-mfs-returns]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+          e.preventDefault();
+          openModal();
+        });
       });
-    });
+      modal.querySelectorAll('[data-mfs-close]').forEach(function (el) { el.addEventListener('click', closeModal); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+      var hb = modal.querySelector('[data-mfs-help-in-modal]');
+      if (hb) hb.addEventListener('click', function () { closeModal(); openHelp(); });
+      if (location.hash === '#return-refund') openModal();
+    }
   })();
 </script>

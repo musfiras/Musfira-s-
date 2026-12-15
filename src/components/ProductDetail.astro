@@ -32,7 +32,7 @@ const SHIP_LINE = `Free UAE delivery · Estimated ${p.deliveryText || '1–3 wor
           <div class="m-slider-container">
             <div class="m-track" onscroll="syncDots(this)">
               {p.images.map((src, i) => (
-                <img src={src} alt={`${p.name} ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+                <img src={src} data-src={src} alt={`${p.name} ${i + 1}`} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
               ))}
             </div>
 
@@ -56,7 +56,7 @@ const SHIP_LINE = `Free UAE delivery · Estimated ${p.deliveryText || '1–3 wor
               <div class="m-thumbs">
                 {p.images.map((src, i) => (
                   <button type="button" class={i === 0 ? 'm-thumb is-on' : 'm-thumb'} data-i={i} aria-label={`Photo ${i + 1}`}>
-                    <img src={src} alt="" width="56" height="56" loading="lazy" decoding="async" />
+                    <img src={src} data-src={src} alt="" width="56" height="56" loading="lazy" decoding="async" />
                   </button>
                 ))}
               </div>
@@ -1058,6 +1058,26 @@ body:has(.m-master-box),
 
 /* 5 ya us se kam bachein to "N left" halka orange (color pasand na ho to ye line hata dein) */
 .m-master-box .m-palette .m-swatch .m-sw-stock.m-sw-low { color: #c2410c !important; font-weight: 800 !important; }
+
+/* =====================================================
+   13) PHOTO SHIMMER + AUTO RETRY (main photo slider)
+       Photo aane tak halka shimmer. Fail ho to shimmer chalta rehta hai aur peeche khud retry hota hai,
+       customer ko kuch nahi dikhta, koi button nahi.
+       --m-img-ratio : photo aane se pehle shimmer box ki shape (square = 1 / 1, portrait = 4 / 5, 3 / 4 waghera).
+                       Apni photos ki shape ke hisaab se yahin se badlo, taake photo aane par layout na hile.
+   ===================================================== */
+.m-master-box { --m-img-ratio: 1 / 1; }
+
+.m-master-box .m-track img.m-imgload {
+  aspect-ratio: var(--m-img-ratio);
+  cursor: default;
+  background: linear-gradient(110deg, #f1f1f1 30%, #fafafa 50%, #f1f1f1 70%) !important;
+  background-size: 220% 100% !important;
+  animation: m-shimmer 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-master-box .m-track img.m-imgload { animation: none; }
+}
 </style>
 
 <script is:inline>
@@ -1119,6 +1139,64 @@ body:has(.m-master-box),
     var items = strip ? [].slice.call(strip.querySelectorAll('.m-thumb')) : [];
     var cur0 = 0;
 
+    /* ---------- PHOTO SHIMMER + AUTO RETRY (customer ko kuch nahi dikhta) ----------
+       Photo load na ho to shimmer (class m-imgload). Error aaye to shimmer chalta rehta hai aur peeche khud
+       dobara try hota hai: 1s, 2s, 4s, 8s, 15s, phir har 30s (zyada se zyada 20 baar), URL mein ?r= laga kar
+       taake browser purana fail na dikhaye. Net wapas aane ya tab wapas khulne par fauran dobara try.
+       Photo aane tak alt khali rakhte hain, taake toota icon kabhi na dikhe. */
+    var RETRY_DELAYS = [1000, 2000, 4000, 8000, 15000, 30000];
+    var RETRY_MAX = 20;
+
+    var bust = function (u, n) {
+      return u + (u.indexOf('?') > -1 ? '&' : '?') + 'r=' + n + '_' + Date.now();
+    };
+
+    var watchImg = function (im, hooks) {
+      hooks = hooks || {};
+      var orig = im.getAttribute('data-src') || im.getAttribute('src');
+      var alt0 = im.getAttribute('alt') || '';
+      var tries = 0, timer = 0;
+
+      var wait = function () {
+        im.classList.add('m-imgload');
+        im.setAttribute('alt', '');
+      };
+      var ok = function () {
+        clearTimeout(timer);
+        tries = 0;
+        im.classList.remove('m-imgload');
+        im.setAttribute('alt', alt0);
+        if (hooks.ok) hooks.ok();
+      };
+      var fail = function () {
+        clearTimeout(timer);
+        wait();
+        if (tries >= RETRY_MAX) return;
+        var d = RETRY_DELAYS[Math.min(tries, RETRY_DELAYS.length - 1)];
+        tries++;
+        timer = setTimeout(function () { im.src = bust(orig, tries); }, d);
+      };
+
+      /* fauran dobara try (net wapas aaya ya tab wapas khula) */
+      im.resume = function () {
+        if (!tries) return;
+        clearTimeout(timer);
+        tries = 0;
+        wait();
+        im.src = bust(orig, 0);
+      };
+
+      im.addEventListener('load', ok);
+      im.addEventListener('error', fail);
+
+      /* script se pehle hi load / fail ho chuki ho to */
+      if (im.complete) {
+        if (im.naturalWidth > 0) ok(); else fail();
+      } else {
+        wait();
+      }
+    };
+
     /* photo slider ke arrows: pehli photo par left hide, aakhri par right hide */
     var updateArrows = function (i) {
       if (arrPrev) arrPrev.classList.toggle('m-img-hide', i <= 0);
@@ -1152,17 +1230,23 @@ body:has(.m-master-box),
 
     items.forEach(function (el, i) { el.addEventListener('click', function () { go(i); }); });
 
-    /* lazy thumbnails: photo load ho jaye to placeholder band (is-ready) */
+    /* lazy thumbnails: photo load ho jaye to placeholder band (is-ready).
+       Fail ho to shimmer chalta rehta hai aur khud retry hota rehta hai. */
     items.forEach(function (el) {
       var im = el.querySelector('img');
       if (!im) return;
-      var done = function () { el.classList.add('is-ready'); };
-      if (im.complete && im.naturalWidth > 0) done();
-      else {
-        im.addEventListener('load', done);
-        im.addEventListener('error', done);
-      }
+      watchImg(im, { ok: function () { el.classList.add('is-ready'); } });
     });
+
+    /* main photos par bhi shimmer + auto retry */
+    imgs.forEach(function (im) { watchImg(im); });
+
+    /* net wapas aate hi ya tab wapas khulte hi jo photos fail thin, fauran dobara try */
+    var resumeAll = function () {
+      root.querySelectorAll('img.m-imgload').forEach(function (im) { if (im.resume) im.resume(); });
+    };
+    window.addEventListener('online', resumeAll);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) resumeAll(); });
 
     /* page load ke baad, khali waqt mein baqi thumbnails bhi load kar lo,
        taake scroll karne par khali na milein */
@@ -1548,9 +1632,9 @@ body:has(.m-master-box),
   }
   window.addEventListener('popstate', function () { if (isOpen) close(true); });
 
-  /* page ki photo par tap / click */
+  /* page ki photo par tap / click (photo abhi load na hui ho ya fail ho to popup nahi khulta) */
   track.addEventListener('click', function (e) {
-    if (e.target && e.target.tagName === 'IMG') open(curIndex());
+    if (e.target && e.target.tagName === 'IMG' && e.target.naturalWidth > 0) open(curIndex());
   });
 
   bX.addEventListener('click', function () { close(); });

@@ -92,8 +92,25 @@ html{scroll-behavior:smooth;}
 }
 @media(max-width:1024px){ .mfs-bs-img-wrap{aspect-ratio:2.8/1;} }
 @media(max-width:767px){ .mfs-bs-img-wrap{aspect-ratio:2.2/1;} }
-.mfs-bs-img-wrap img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .7s ease;}
+.mfs-bs-img-wrap img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .7s ease, opacity .35s ease;}
 .mfs-bs-img-wrap:hover img{transform:scale(1.03);}
+
+/* ===== Image shimmer + auto retry =====
+   Image aane tak shimmer chalta hai. Fail ho to shimmer chalta rehta hai aur peeche khud retry hota hai.
+   JS na chale to image normal dikhti rahegi (hidden sirf tab hoti hai jab shimmer lage). */
+.mfs-bs-img-wrap.mfs-img-loading{background-color:#eee;}
+.mfs-bs-img-wrap.mfs-img-loading img{opacity:0;}
+.mfs-bs-img-wrap.mfs-img-loading::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.65) 50%, rgba(255,255,255,0) 100%);
+  background-size:200% 100%;
+  background-position:200% 0;
+  animation:mfsImgShimmer 1.4s infinite linear;
+}
+@keyframes mfsImgShimmer{ to{background-position:-200% 0;} }
 
 .mfs-bs-content{
   display:flex;flex-direction:column;align-items:flex-start;
@@ -147,6 +164,7 @@ html{scroll-behavior:smooth;}
 @media(prefers-reduced-motion:reduce){
   .mfs-bs-img-wrap img,.mfs-bs-btn{transition:none;}
   .mfs-bs-img-wrap:hover img{transform:none;}
+  .mfs-bs-img-wrap.mfs-img-loading::after{animation:none;}
 }
 </style>
 
@@ -159,7 +177,7 @@ html{scroll-behavior:smooth;}
     {MFS_CATEGORY_CONFIG.bestSellers.map((item) => (
       <a href={item.href} class="mfs-bs-card">
         <div class="mfs-bs-img-wrap">
-          <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
+          <img src={item.image} data-src={item.image} alt={item.name} loading="lazy" decoding="async" />
         </div>
         <div class="mfs-bs-content">
           <div class="mfs-bs-name">{item.name}</div>
@@ -173,3 +191,85 @@ html{scroll-behavior:smooth;}
     ))}
   </div>
 </section>
+
+<script>
+  // ===== Category banner image: shimmer + AUTO retry (customer ko kuch nahi dikhta) =====
+  // Fail ho to shimmer chalta rehta hai aur peeche khud dobara try hota hai:
+  // 1s, 2s, 4s, 8s, 15s, phir har 30s (zyada se zyada 20 baar). Net wapas aane ya tab wapas khulne par fauran dobara try.
+  const BN_DELAYS = [1000, 2000, 4000, 8000, 15000, 30000];
+  const BN_MAX_TRIES = 20;
+  const bnTimers = new WeakMap<HTMLImageElement, number>();
+
+  function isBnImg(el: EventTarget | null): el is HTMLImageElement {
+    return el instanceof HTMLImageElement && !!el.closest(".mfs-bs-img-wrap");
+  }
+  function bnBox(img: HTMLImageElement) {
+    return img.closest<HTMLElement>(".mfs-bs-img-wrap");
+  }
+  function bnBust(url: string, n: number) {
+    return url + (url.includes("?") ? "&" : "?") + "r=" + n + "_" + Date.now();
+  }
+  function bnClear(img: HTMLImageElement) {
+    const t = bnTimers.get(img);
+    if (t) clearTimeout(t);
+    bnTimers.delete(img);
+  }
+
+  function bnOk(img: HTMLImageElement) {
+    bnClear(img);
+    img.dataset.tries = "0";
+    const box = bnBox(img);
+    if (box) box.classList.remove("mfs-img-loading");
+  }
+
+  function bnFail(img: HTMLImageElement) {
+    const box = bnBox(img);
+    if (!box) return;
+    box.classList.add("mfs-img-loading"); // shimmer chalta rahe, toota image kabhi nahi dikhta
+    const tries = Number(img.dataset.tries || "0");
+    if (tries >= BN_MAX_TRIES) return;
+    img.dataset.tries = String(tries + 1);
+    bnClear(img);
+    const delay = BN_DELAYS[Math.min(tries, BN_DELAYS.length - 1)];
+    const t = window.setTimeout(() => {
+      img.src = bnBust(img.dataset.src || img.src, tries + 1);
+    }, delay);
+    bnTimers.set(img, t);
+  }
+
+  // Fauran dobara try (net wapas aaya ya tab wapas khula)
+  function bnResume(img: HTMLImageElement) {
+    if (!Number(img.dataset.tries || "0")) return;
+    bnClear(img);
+    img.dataset.tries = "0";
+    const box = bnBox(img);
+    if (box) box.classList.add("mfs-img-loading");
+    img.src = bnBust(img.dataset.src || img.src, 0);
+  }
+  function bnResumeAll() {
+    document.querySelectorAll<HTMLImageElement>(".mfs-bs-img-wrap.mfs-img-loading img").forEach(bnResume);
+  }
+
+  // load/error bubble nahi hote, is liye capture mode
+  document.addEventListener("load", (e) => { if (isBnImg(e.target)) bnOk(e.target); }, true);
+  document.addEventListener("error", (e) => { if (isBnImg(e.target)) bnFail(e.target); }, true);
+  addEventListener("online", bnResumeAll);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) bnResumeAll(); });
+
+  // Page load par jo images abhi load nahi hui un par shimmer lagao
+  function bnInit() {
+    document.querySelectorAll<HTMLImageElement>(".mfs-bs-img-wrap img").forEach((img) => {
+      const box = bnBox(img);
+      if (!box || box.dataset.bnInit) return;
+      box.dataset.bnInit = "1";
+      if (img.complete) {
+        if (img.naturalWidth > 0) bnOk(img);
+        else bnFail(img);
+      } else {
+        box.classList.add("mfs-img-loading");
+      }
+    });
+  }
+  bnInit();
+  document.addEventListener("astro:page-load", bnInit);
+</script>

@@ -23,7 +23,7 @@ const colorText = p.colorLabel || `${n} ${n === 1 ? 'Color' : 'Colors'}`;
         <div class="m-save-float">SAVE AED {save}</div>
 
         <div class="m-img-container">
-          <img src={p.images[0]} alt={p.name} class="m-hero-img" loading="lazy" />
+          <img src={p.images[0]} data-src={p.images[0]} alt={p.name} class="m-hero-img" loading="lazy" />
         </div>
 
         <div class="m-product-info">
@@ -66,6 +66,14 @@ const colorText = p.colorLabel || `${n} ${n === 1 ? 'Color' : 'Colors'}`;
   }
   .m-master-box .m-pname-a { color: inherit !important; text-decoration: none !important; font-weight: inherit !important; }
 
+  /* ===== Mobile view: product name thora aur bold ===== */
+  @media (max-width: 768px) {
+    .m-master-box .m-main-card .m-pname-line {
+      font-weight: 900 !important;
+      -webkit-text-stroke: 0.25px currentColor;
+    }
+  }
+
   /* ===== Prices: left side ===== */
   .m-master-box .m-main-card .m-price-row {
     text-align: left !important;
@@ -87,6 +95,34 @@ const colorText = p.colorLabel || `${n} ${n === 1 ? 'Color' : 'Colors'}`;
     text-align: left !important;
     font-weight: 800 !important;
   }
+
+  /* ===== Image shimmer + retry =====
+     Image load hone tak shimmer chalta hai, load hote hi image fade-in hoti hai.
+     Agar JS na chale to image normal dikhti rahegi (hidden sirf tab hoti hai jab shimmer lage). */
+  .m-master-box .m-img-container { position: relative; }
+
+  .m-master-box .m-img-container.m-img-loading { background-color: #eee; }
+
+  .m-master-box .m-img-container .m-hero-img { transition: opacity .35s ease; }
+  .m-master-box .m-img-container.m-img-loading .m-hero-img { opacity: 0; }
+
+  .m-master-box .m-img-container.m-img-loading::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.65) 50%, rgba(255,255,255,0) 100%);
+    background-size: 200% 100%;
+    background-position: 200% 0;
+    animation: mImgShimmer 1.4s infinite linear;
+  }
+  @keyframes mImgShimmer {
+    to { background-position: -200% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-master-box .m-img-container.m-img-loading::after { animation: none; }
+  }
+
 </style>
 
 <script>
@@ -149,4 +185,84 @@ const colorText = p.colorLabel || `${n} ${n === 1 ? 'Color' : 'Colors'}`;
   }
   if (document.readyState === "complete") setTimeout(focusHash, 150);
   else addEventListener("load", () => setTimeout(focusHash, 150));
+
+  // ===== Product image: shimmer + AUTO retry (customer ko kuch nahi dikhta, sab khud hota hai) =====
+  // Image fail ho to shimmer chalta rehta hai aur peeche khud dobara try hota hai:
+  // 1s, 2s, 4s, 8s, 15s, phir har 30s (zyada se zyada 20 baar). Net wapas aane ya tab wapas khulne par fauran dobara try.
+  const IMG_DELAYS = [1000, 2000, 4000, 8000, 15000, 30000];
+  const IMG_MAX_TRIES = 20;
+  const imgTimers = new WeakMap<HTMLImageElement, number>();
+
+  function isCardImg(el: EventTarget | null): el is HTMLImageElement {
+    return el instanceof HTMLImageElement && el.classList.contains("m-hero-img");
+  }
+  function imgBox(img: HTMLImageElement) {
+    return img.closest<HTMLElement>(".m-img-container");
+  }
+  function bust(url: string, n: number) {
+    return url + (url.includes("?") ? "&" : "?") + "r=" + n + "_" + Date.now();
+  }
+  function clearTimer(img: HTMLImageElement) {
+    const t = imgTimers.get(img);
+    if (t) clearTimeout(t);
+    imgTimers.delete(img);
+  }
+
+  function imgOk(img: HTMLImageElement) {
+    clearTimer(img);
+    img.dataset.tries = "0";
+    const box = imgBox(img);
+    if (box) box.classList.remove("m-img-loading");
+  }
+
+  function imgFail(img: HTMLImageElement) {
+    const box = imgBox(img);
+    if (!box) return;
+    box.classList.add("m-img-loading"); // shimmer chalta rahe, toota image kabhi nahi dikhta
+    const tries = Number(img.dataset.tries || "0");
+    if (tries >= IMG_MAX_TRIES) return;
+    img.dataset.tries = String(tries + 1);
+    clearTimer(img);
+    const delay = IMG_DELAYS[Math.min(tries, IMG_DELAYS.length - 1)];
+    const t = window.setTimeout(() => {
+      img.src = bust(img.dataset.src || img.src, tries + 1);
+    }, delay);
+    imgTimers.set(img, t);
+  }
+
+  // Fauran dobara try (net wapas aaya ya tab wapas khula)
+  function imgResume(img: HTMLImageElement) {
+    if (!Number(img.dataset.tries || "0")) return; // jo fail hi nahi hui usay na chhedo
+    clearTimer(img);
+    img.dataset.tries = "0";
+    const box = imgBox(img);
+    if (box) box.classList.add("m-img-loading");
+    img.src = bust(img.dataset.src || img.src, 0);
+  }
+  function resumeAll() {
+    document.querySelectorAll<HTMLImageElement>(".m-img-container.m-img-loading .m-hero-img").forEach(imgResume);
+  }
+
+  // load/error bubble nahi hote, is liye capture mode: naye (dynamic) cards par bhi chalta hai
+  document.addEventListener("load", (e) => { if (isCardImg(e.target)) imgOk(e.target); }, true);
+  document.addEventListener("error", (e) => { if (isCardImg(e.target)) imgFail(e.target); }, true);
+  addEventListener("online", resumeAll);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) resumeAll(); });
+
+  // Page load par jo images abhi load nahi hui un par shimmer lagao
+  function initImgs() {
+    document.querySelectorAll<HTMLImageElement>(".m-hero-img").forEach((img) => {
+      const box = imgBox(img);
+      if (!box || box.dataset.imgInit) return;
+      box.dataset.imgInit = "1";
+      if (img.complete) {
+        if (img.naturalWidth > 0) imgOk(img);
+        else imgFail(img);
+      } else {
+        box.classList.add("m-img-loading");
+      }
+    });
+  }
+  initImgs();
+  document.addEventListener("astro:page-load", initImgs);
 </script>

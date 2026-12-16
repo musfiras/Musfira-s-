@@ -149,6 +149,33 @@ const colorText = p.colorLabel || `${n} ${n === 1 ? 'Color' : 'Colors'}`;
     .m-master-box > .m-card-offer { font-size: 11px !important; }
   }
 
+  /* ===== "Buy 2" line: ab normal jagah par, price ke neeche (har screen par same) ===== */
+  .m-item .m-master-box { display: flex; flex-direction: column; padding-bottom: 0 !important; }
+  .m-item .m-master-box > .m-main-card { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+  .m-item .m-master-box > .m-card-offer,
+  .m-item .m-master-box:not(:has(> .m-card-offer))::after {
+    display: block;
+    box-sizing: border-box;
+    flex: 0 0 20px;
+    height: 20px !important;
+    min-height: 0 !important;
+    line-height: 20px !important;
+    margin: 6px 0 10px !important;
+  }
+  /* jis card par offer nahi, us mein utni hi khali jagah */
+  .m-item .m-master-box:not(:has(> .m-card-offer))::after { content: ""; }
+  .m-item .m-master-box > .m-card-offer {
+    position: static !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  /* ===== Cards ke darmiyan gap kam, taake picture bari nazar aaye ===== */
+  .m-item .m-master-box { margin: -5px !important; height: calc(100% + 10px); }
+  @media (max-width: 768px) {
+    .m-item .m-master-box { margin: -2px !important; height: calc(100% + 4px); }
+  }
+
   /* ===== Image shimmer + retry =====
      Image load hone tak shimmer chalta hai, load hote hi image fade-in hoti hai.
      Agar JS na chale to image normal dikhti rahegi (hidden sirf tab hoti hai jab shimmer lage). */

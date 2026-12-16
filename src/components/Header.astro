@@ -118,12 +118,6 @@ import HelpLinks from './HelpLinks.astro';
     .mobile-side-drawer a, .mobile-side-drawer button { -webkit-tap-highlight-color: transparent; }
 
     .header-section { width: 100%; background: #fff; border-bottom: 1px solid #f0f0f0; position: fixed; top: 0; left: 0; z-index: 9999; box-sizing: border-box; height: 44px; height: calc(44px + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; display: flex; align-items: center; overflow: visible; transition: background-color .9s ease, border-color .9s ease, box-shadow .9s ease; }
-    /* scroll karte waqt bar chup jati hai (jaldi), sirf logo / cart / menu nazar aate hain */
-    .header-section.scrolling { background-color: transparent; border-bottom-color: transparent; transition: background-color .25s ease, border-color .25s ease, box-shadow .25s ease; }
-    .header-section.scrolling .brand-name-text,
-    .header-section.scrolling .tagline-container,
-    .header-section.scrolling .hamburger-btn,
-    .header-section.scrolling .m-header-cart-wrapper { filter: drop-shadow(0 0 3px rgba(255,255,255,0.95)) drop-shadow(0 0 6px rgba(255,255,255,0.8)); }
     body { padding-top: 46px !important; padding-top: calc(46px + env(safe-area-inset-top, 0px)) !important; }
 
     .nav-container { width: 100%; max-width: 1400px; margin: 0 auto; padding: 0 20px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); display: flex; justify-content: space-between; align-items: center; }
@@ -585,20 +579,6 @@ import HelpLinks from './HelpLinks.astro';
     function closeAbout() { document.getElementById("aboutModal").style.display = "none"; }
     window.onclick = function(e) { if(e.target == document.getElementById("aboutModal")) { closeAbout(); } };;
 
-    // Scroll pe bar chup jaye, scroll rukne ke baad slowly wapas aa jaye
-    (function () {
-        var hdr = document.querySelector(".header-section");
-        if (!hdr) { return; }
-        var stopTimer = null;
-        window.addEventListener("scroll", function () {
-            if ((window.pageYOffset || document.documentElement.scrollTop) > 5) {
-                hdr.classList.add("scrolling");
-            }
-            clearTimeout(stopTimer);
-            stopTimer = setTimeout(function () { hdr.classList.remove("scrolling"); }, 350);
-        }, { passive: true });
-    })();
-
     // Categories dropdown: hover on mouse, tap on touch, always re-opens, closes with X / outside click / Esc
     (function () {
         var dd = document.getElementById("mDropdown");
@@ -669,7 +649,6 @@ import HelpLinks from './HelpLinks.astro';
     .ms-search-btn:active { color: var(--brand-pink, #e6007e); transform: scale(.92); }
     .ms-search-btn:focus-visible { outline: 2px solid #fecce6; outline-offset: -2px; color: var(--brand-pink, #e6007e); }
     @media (hover: hover) { .ms-search-btn:hover { color: var(--brand-pink, #e6007e); } }
-    .header-section.scrolling .ms-search-btn { filter: drop-shadow(0 0 3px rgba(255,255,255,0.95)) drop-shadow(0 0 6px rgba(255,255,255,0.8)); }
     @media (max-width: 767px) { .ms-search-btn svg { width: 27px; height: 27px; } }
 
     /* ---------- Overlay + panel ---------- */
@@ -1228,7 +1207,7 @@ import HelpLinks from './HelpLinks.astro';
             + '<button type="button" class="ms-f ms-main" data-f="sheet" data-v="" aria-expanded="' + sheetOpen + '">'
             + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filters'
             + (more ? '<b>' + more + '</b>' : '') + '</button>'
-            + btnHtml('all', '', 'All', !F.type && !F.cat) + types + '</div>';
+            + btnHtml('all', '', 'All', !filtering() && !input.value.trim()) + types + '</div>';
 
         var price = '';
         [50, 75, 100, 150, 200, 300, 500].forEach(function (v) {
@@ -1359,17 +1338,33 @@ import HelpLinks from './HelpLinks.astro';
         res.slice(0, MAX_RESULTS).forEach(function (r, i) { h += itemHtml(r.p, toks, i); });
         return h + '</div>';
     }
+    /* "All": har type se bari bari ek product, sold out aakhir mein */
+    function mixed() {
+        var groups = {}, order = [], out = [], sold = [], more = true, i = 0;
+        DB.products.forEach(function (p) {
+            if (p.stock === false) { sold.push(p); return; }
+            var k = p._type[0] || p.cats[0] || 'other';
+            if (!groups[k]) { groups[k] = []; order.push(k); }
+            groups[k].push(p);
+        });
+        while (more) {
+            more = false;
+            order.forEach(function (k) { if (groups[k][i]) { out.push(groups[k][i]); more = true; } });
+            i++;
+        }
+        return out.concat(sold);
+    }
     function renderHome() {
-        var h = '', rec = getRecent();
+        var h = '', rec = getRecent(), all = mixed();
         if (rec.length) {
             h += '<div class="ms-label"><span>Recent</span><button type="button" class="ms-link" data-act="clear-recent">Clear</button></div><div class="ms-chips">';
             rec.forEach(function (r) { h += '<button type="button" class="ms-chip" data-q="' + esc(r) + '">' + esc(r) + '</button>'; });
             h += '</div>';
         }
-        var pk = picks();
-        if (pk.length) {
-            h += '<div class="ms-label"><span>Popular picks</span></div>' + listHtml(pk, []);
-        }
+        h += '<div class="ms-label"><span>All products (' + all.length + ')</span></div><div class="ms-list" role="listbox">';
+        all.slice(0, limit).forEach(function (p, i) { h += itemHtml(p, [], i); });
+        h += '</div>';
+        if (all.length > limit) { h += '<button type="button" class="ms-chip ms-more" data-act="more">Show more (' + (all.length - limit) + ')</button>'; }
         body.innerHTML = h;
         bindItems();
     }
@@ -1495,7 +1490,11 @@ import HelpLinks from './HelpLinks.astro';
     window.addEventListener('load', function () { setTimeout(warm, 2500); });
 
     /* ---------- events ---------- */
-    input.addEventListener('input', function () { limit = MAX_RESULTS; render(); });
+    input.addEventListener('input', function () {
+        limit = MAX_RESULTS; render();
+        /* purana filter naye search ko khali kar de to filter khud hata do */
+        if (input.value.trim() && filtering() && body.querySelector('.ms-none')) { resetF(); render(); }
+    });
     tools.addEventListener('click', function (e) {
         var b = e.target.closest ? e.target.closest('[data-f]') : null;
         if (!b) { return; }
@@ -1503,9 +1502,9 @@ import HelpLinks from './HelpLinks.astro';
         var act = b.getAttribute('data-f'), v = b.getAttribute('data-v');
         if (act === 'sheet') { sheetOpen = !sheetOpen; input.blur(); }
         else if (act === 'reset') { resetF(); }
-        else if (act === 'all') { F.type = ''; F.cat = ''; }
-        else if (act === 'type') { F.type = F.type === v ? '' : v; }
-        else if (act === 'cat') { F.cat = F.cat === v ? '' : v; }
+        else if (act === 'all') { resetF(); sheetOpen = false; input.value = ''; body.scrollTop = 0; }
+        else if (act === 'type') { F.type = F.type === v ? '' : v; F.cat = ''; F.col = []; F.max = null; }
+        else if (act === 'cat') { F.cat = F.cat === v ? '' : v; F.type = ''; }
         else if (act === 'col') { var at = F.col.indexOf(v); if (at > -1) { F.col.splice(at, 1); } else { F.col.push(v); } }
         else if (act === 'max') { F.max = F.max === Number(v) ? null : Number(v); }
         else if (act === 'stock') { F.stock = !F.stock; }

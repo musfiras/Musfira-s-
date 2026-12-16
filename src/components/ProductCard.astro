@@ -27,9 +27,9 @@ const colorText = p.colorLabel || `${n} ${n === 1 ? 'Color' : 'Colors'}`;
         </div>
 
         <div class="m-product-info">
-          <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 8px; gap: 4px;">
+          <div class="m-meta-row" style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 8px; gap: 4px;">
             <div class="m-txt-L m-colors-count" style="font-weight: 800; color: #e6007e; text-transform: uppercase; white-space: nowrap;">{colorText}</div>
-            <div class="m-stock-badge m-badge-L" style="margin: 0; padding: 2px 6px; white-space: nowrap;">
+            <div class="m-stock-badge m-badge-L" style="margin: 0; padding: 2px 0 2px 6px; white-space: nowrap;">
               <span class="m-dot-anim"></span> in stock
             </div>
           </div>
@@ -55,6 +55,23 @@ const colorText = p.colorLabel || `${n} ${n === 1 ? 'Color' : 'Colors'}`;
   .m-master-box.m-flash .m-main-card { animation: mCardFlash 2s ease; }
   @media (prefers-reduced-motion: reduce) { .m-master-box.m-flash .m-main-card { animation: none; } }
 
+  /* ===== Card: halka shadow. Offer line bhi card ke andar aati hai ===== */
+  .m-item .m-master-box {
+    position: relative;
+    box-sizing: border-box;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.07);
+    padding-bottom: 30px;
+  }
+  .m-master-box .m-img-container { border-radius: 10px 10px 0 0; }
+
+  /* ===== "1 Color" aur "In Stock": title aur price ke barabar padding ===== */
+  .m-master-box .m-main-card .m-meta-row {
+    box-sizing: border-box;
+    padding: 0 10px;
+  }
+
   /* ===== Poora card clickable ===== */
   .m-master-box .m-main-card { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
@@ -62,7 +79,7 @@ const colorText = p.colorLabel || `${n} ${n === 1 ? 'Color' : 'Colors'}`;
   .m-master-box .m-main-card .m-pname-line {
     color: #000 !important;
     font-weight: 800 !important;
-    padding: 0 6px !important;
+    padding: 0 10px !important;
   }
   .m-master-box .m-pname-a { color: inherit !important; text-decoration: none !important; font-weight: inherit !important; }
 
@@ -77,23 +94,58 @@ const colorText = p.colorLabel || `${n} ${n === 1 ? 'Color' : 'Colors'}`;
   /* ===== Prices: left side ===== */
   .m-master-box .m-main-card .m-price-row {
     text-align: left !important;
-    padding: 0 6px !important;
+    padding: 0 10px !important;
   }
   .m-master-box .m-main-card .m-old-p { margin-left: 6px !important; }
 
-  /* ===== Green bundle offer text: View Details button hat gaya, is liye ab upar aa gaya.
-     Left, thora bold. Position:absolute hi hai, is liye card ki height barabar rehti hai ===== */
+  /* ===== Green bundle offer text: card ke andar, price ke neeche. Left, thora bold ===== */
   .m-master-box > .m-card-offer {
-    top: 100% !important;
+    top: calc(100% - 30px) !important;
     left: 0 !important;
     right: auto !important;
     transform: none !important;
     width: 100% !important;
     max-width: 100% !important;
+    box-sizing: border-box !important;
     margin: 2px 0 0 !important;
-    padding: 2px 6px !important;
+    padding: 2px 10px !important;
     text-align: left !important;
     font-weight: 800 !important;
+  }
+
+  /* ===== Mobile: side padding thori kam ===== */
+  @media (max-width: 768px) {
+    .m-master-box .m-main-card .m-meta-row { padding: 0 8px; }
+    .m-master-box .m-main-card .m-pname-line,
+    .m-master-box .m-main-card .m-price-row { padding: 0 8px !important; }
+    .m-master-box > .m-card-offer { padding: 2px 8px !important; }
+  }
+
+  /* ===== Sab cards same size: offer ho ya na ho, naam 1 line ho ya 2 ===== */
+  .m-item-wrapper, .m-item-wrapper > .m-item { height: 100%; min-width: 0; }
+  .m-item .m-master-box { height: 100%; min-width: 0; }
+  .m-master-box .m-main-card .m-pname-line {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.3 !important;
+    height: 2.6em;
+  }
+  .m-master-box .m-main-card .m-price-row { white-space: nowrap; overflow: hidden; }
+  .m-master-box > .m-card-offer {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  /* ===== Choti screen (iPhone SE waghera) ===== */
+  @media (max-width: 400px) {
+    .m-master-box .m-main-card .m-colors-count,
+    .m-master-box .m-main-card .m-stock-badge { font-size: 10px !important; }
+    .m-master-box .m-main-card .m-new-p { font-size: 15px !important; }
+    .m-master-box .m-main-card .m-old-p { font-size: 11px !important; }
+    .m-master-box > .m-card-offer { font-size: 11px !important; }
   }
 
   /* ===== Image shimmer + retry =====

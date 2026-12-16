@@ -421,13 +421,13 @@ add({ id: 'PROD_08', name: 'Butterfly Jewelry Set', price: 69, delivery: { min: 
 
 
 
-// -------- HOME-TOP SLIDE 1  |  heading: "Trending Now"  |  placements: ['home-top-slide-1'] --------
+// -------- HOME-TOP SLIDE 1  |  heading: "New Arrivals"  |  placements: ['home-top-slide-1'] --------
 //  (SLIDER: ye 4 products ab home par slider me aate hain. Grid me nahi, kyunki 'home-top' nahi likha.
 //   Grid me bhi chahiye to placements me 'home-top' bhi add kar do.)
 
 
 
-// -------- HOME-TOP SLIDE 2  |  heading: "New Arrivals"  |  placements: ['home-top-slide-2'] --------
+// -------- HOME-TOP SLIDE 2  |  heading: "Trending Now"  |  placements: ['home-top-slide-2'] --------
 //  (is slide ke products yahan paste karo)
 
 add({ id: 'PROD_09', name: 'LIGE Roulette Dial Watch', price: 95, delivery: { min: 1, max: 3 }, category: 'watches', oldPrice: 135, offer2: 185, offer3: 270, stock: { 'Black': 10 }, sku: { 'Black': 'LRDW-BLK-BLK-GF-ZAM' }, colorImages: { 'Black': 'https://cdn.musfiras.com/watches/p-9-1.jpg' }, images: ['https://cdn.musfiras.com/watches/p-9-1.jpg', 'https://cdn.musfiras.com/watches/p-9-2.jpg', 'https://cdn.musfiras.com/watches/p-9-3.jpg'], placements: ['shop-all', 'home-top slide 2'], overview: 'An analog quartz timepiece featuring a roulette-wheel inspired dial layout, a polished stainless steel case, and a black leather strap.', highlights: ['Roulette-Inspired Dial: Distinctive wheel-style dial design paired with clean analog hands and stylized hour markers.', 'Quartz Movement: Battery-powered quartz movement built for steady, everyday timekeeping.', 'Case & Strap Build: Polished stainless steel case matched with a black leather strap for a comfortable fit.', 'Versatile Styling: Suited for casual outings, parties, events, and smart-casual wear.'], why: 'A roulette-dial analog quartz watch with a stainless steel case and black leather strap, with exact dial finish, strap feel, and fit depending on batch and wear.' });

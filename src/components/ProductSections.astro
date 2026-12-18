@@ -60,6 +60,20 @@ const sections = sectionsFor(place);
   .m-home-rule span{display:block;width:35px;height:1px;background:var(--pink,#e6007e);opacity:.4;}
   .m-home-rule i{color:var(--pink,#e6007e);font-size:8px;font-style:normal;font-weight:bold;}
 
+  /* ---------- SIDE JAGAH: screen ke left right ki khali jagah kam ----------
+     --side : grid aur slider dono ki side ki jagah (phone 14px, laptop ~27px, bari screen 28px).
+     Kam chahiye to clamp ke pehle number (14px) ya 28px chhota karo. */
+  .m-home-sec{ --side:clamp(14px,2vw,28px); }
+  .m-home-sec .m-super-grid{
+    width:100% !important;
+    max-width:none !important;
+    margin-left:0 !important;
+    margin-right:0 !important;
+    padding-left:var(--side) !important;
+    padding-right:var(--side) !important;
+    box-sizing:border-box !important;
+  }
+
   /* ---------- SLIDER: grid jaisa look, pura white background ----------
      --per : ek waqt mein kitne cards dikhein (mobile 2, baqi 4 = grid jaisa)
      --gap : cards ke beech ki jagah                                          */
@@ -89,13 +103,13 @@ const sections = sectionsFor(place);
     /* ZAROORI: snap ko track ki padding (12px) ka hisaab do. Iske bina page khulte hi
        slider 12px aage khisak jata tha (pehla card left se chipak jata aur teesra
        card right se jhankta, left arrow bhi dikh jata). */
-    scroll-padding-left:12px;
-    scroll-padding-right:12px;
+    scroll-padding-left:var(--side,12px);
+    scroll-padding-right:var(--side,12px);
     -webkit-overflow-scrolling:touch;
     overscroll-behavior-x:contain;
     scrollbar-width:none;
     /* neeche 26px: card ki hari "Buy 2 - Save" line kate nahi */
-    padding:2px 12px 26px;
+    padding:2px var(--side,12px) 26px;
     background:#ffffff;
   }
   .m-slider-track::-webkit-scrollbar{display:none;}

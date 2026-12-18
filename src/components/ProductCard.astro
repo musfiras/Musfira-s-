@@ -62,7 +62,7 @@ const colorText = p.colorLabel || `${n} ${n === 1 ? 'Color' : 'Colors'}`;
     background: #fff !important;
     border: 1px solid #eee !important;
     border-radius: 10px !important;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.10) !important;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.06) !important;
     padding-bottom: 30px !important;
   }
   .m-master-box .m-img-container { border-radius: 10px 10px 0 0; }
@@ -170,10 +170,10 @@ const colorText = p.colorLabel || `${n} ${n === 1 ? 'Color' : 'Colors'}`;
     padding-bottom: 0 !important;
   }
 
-  /* ===== Cards ke darmiyan gap kam, taake picture bari nazar aaye ===== */
-  .m-item .m-master-box { margin: -5px !important; height: calc(100% + 10px); }
+  /* ===== Card left-right se thora khula (width zyada), upar neeche same. Aur khula chahiye to -9px / -4px bara karo ===== */
+  .m-item .m-master-box { margin: -5px -9px !important; height: calc(100% + 10px); }
   @media (max-width: 768px) {
-    .m-item .m-master-box { margin: -2px !important; height: calc(100% + 4px); }
+    .m-item .m-master-box { margin: -2px -4px !important; height: calc(100% + 4px); }
   }
 
   /* ===== Image shimmer + retry =====

@@ -118,22 +118,9 @@ const sections = sectionsFor(place);
     min-width:0 !important;
   }
 
-  /* ---------- HINT: products halka sa hilte hain (slide ka ishara) ----------
-     Sirf tab jab slider sach mein slide hota ho, screen par ho, aur customer ne
-     abhi chhua na ho. Chhoote hi band ho jata hai. */
-  /* Sirf DAYEN taraf hilta hai (left nahi), taake teesra card kabhi right se jhankta na dikhe.
-     Khali jagah left ki padding mein hoti hai, is liye koi card kata hua nahi lagta. */
-  @keyframes mSlideNudge{
-    0%, 58%, 100% { transform:translateX(0); }
-    70%           { transform:translateX(8px); }
-    84%           { transform:translateX(0); }
-  }
-  .m-slider-wrap.m-can-slide.m-inview:not(.m-touched) .m-slider-track > .m-slide-item{
-    animation:mSlideNudge 3.4s ease-in-out infinite;
-  }
-  @media (prefers-reduced-motion:reduce){
-    .m-slider-wrap.m-can-slide .m-slider-track > .m-slide-item{ animation:none !important; }
-  }
+  /* ---------- PEEK: slider khud thora sarakta hai, agla product aadha nazar aata hai ----------
+     JS asli scroll karta hai (mmFlag). Is dauran snap band rehta hai, warna wapas khinch leta. */
+  .m-slider-track.m-nudging{ scroll-snap-type:none; }
 
   /* ---------- ARROWS (gol, pink border, pink arrow) ---------- */
   .m-slider-arrow{
@@ -181,6 +168,7 @@ const sections = sectionsFor(place);
 
     // ---- Arrows: start/end par hide, slide na ho to dono hide ----
     const update = () => {
+      if (track.classList.contains('m-nudging')) return;
       const max = track.scrollWidth - track.clientWidth;
       const can = max > 4;
       wrap.classList.toggle('m-can-slide', can);
@@ -201,22 +189,69 @@ const sections = sectionsFor(place);
     window.addEventListener('load', update);
     update();
 
-    // ---- Hint: sirf screen par dikhe tab hilao, chhoone par hamesha ke liye band ----
-    const touched = () => wrap.classList.add('m-touched');
-    ['pointerdown', 'touchstart', 'wheel'].forEach((ev) =>
-      track.addEventListener(ev, touched, { once: true, passive: true })
+    // ---- PEEK: har ~2 second baad slider right se left sarakta hai (agla product aadha nazar aata hai) ----
+    // Chalta hai sirf jab: slider screen par ho, tab khula ho, slider start par ho, aur customer ne abhi chhua na ho.
+    // Customer chhoo de ya mouse upar ho to ruk jata hai, 5 second khamoshi ke baad dobara shuru.
+    const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const EVERY = 2200;        // do peek ke beech ka waqt (ms) - 1500 se 3000 theek hai
+    const IDLE = 5000;         // customer ke chhone ke baad kitni der ruke (ms)
+    let inview = false, hovering = false, busy = false, lastTouch = 0;
+    const poke = () => { lastTouch = Date.now(); };
+    ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((ev) =>
+      track.addEventListener(ev, poke, { passive: true })
     );
-    prev.addEventListener('click', touched, { once: true });
-    next.addEventListener('click', touched, { once: true });
-    track.addEventListener('scroll', () => { if (track.scrollLeft > 8) touched(); }, { passive: true });
+    prev.addEventListener('click', poke);
+    next.addEventListener('click', poke);
+    wrap.addEventListener('mouseenter', () => { hovering = true; });
+    wrap.addEventListener('mouseleave', () => { hovering = false; poke(); });
+
+    const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+    const peek = () => {
+      const card = track.querySelector<HTMLElement>('.m-slide-item');
+      if (!card) return;
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 12;
+      const max = track.scrollWidth - track.clientWidth;
+      const dist = Math.min(card.offsetWidth * 0.5 + gap, max);   // aadha card + gap
+      if (dist < 20) return;
+      busy = true;
+      track.classList.add('m-nudging');
+      const OUT = 520, HOLD = 380, BACK = 520;
+      const t0 = performance.now();
+      const frame = (now: number) => {
+        const t = now - t0;
+        // customer ne chhua ya tab chhupa to fauran ruk jao
+        if (Date.now() - lastTouch < 300 || document.hidden) { done(); return; }
+        let x: number;
+        if (t < OUT) x = dist * ease(t / OUT);
+        else if (t < OUT + HOLD) x = dist;
+        else if (t < OUT + HOLD + BACK) x = dist * (1 - ease((t - OUT - HOLD) / BACK));
+        else { track.scrollLeft = 0; done(); return; }
+        track.scrollLeft = x;
+        requestAnimationFrame(frame);
+      };
+      const done = () => {
+        track.classList.remove('m-nudging');
+        busy = false;
+        update();
+      };
+      requestAnimationFrame(frame);
+    };
+
+    setInterval(() => {
+      if (REDUCED || busy || !inview || hovering || document.hidden) return;
+      if (Date.now() - lastTouch < IDLE) return;
+      if (!wrap.classList.contains('m-can-slide')) return;
+      if (track.scrollLeft > 4) return;                 // customer ne khud aage kiya hua hai
+      peek();
+    }, EVERY);
 
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((entries) => {
-        entries.forEach((en) => wrap.classList.toggle('m-inview', en.isIntersecting));
+        entries.forEach((en) => { inview = en.isIntersecting; });
       }, { threshold: 0.35 });
       io.observe(wrap);
     } else {
-      wrap.classList.add('m-inview');
+      inview = true;
     }
 
     // ---- Click safety: card par tap/click = product page (drag/swipe par nahi) ----

@@ -5,8 +5,10 @@
 // Label / link / delay / on-off src/config/site.js (reviews) se aata hai.
 import { site } from '../config/site.js';
 const r = site.reviews;
+// Abhi reviews 0 hain, is liye pill band. Wapas lagani ho to true ko false kar do.
+const HIDE_FOR_NOW = true;
 ---
-{r.show && (
+{r.show && !HIDE_FOR_NOW && (
   <a href={r.href} id="m-review-btn" class="m-sticky-btn" data-delay={r.delaySeconds} style="display:none;" aria-label={r.label}>
     <span class="m-sticky-star" aria-hidden="true">&#9733;</span><span class="m-sticky-label">{r.label}</span>
   </a>

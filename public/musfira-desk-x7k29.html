@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -4356,6 +4356,514 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
 
 
 
+
+<!-- =====================================================================
+     MUSFIRA DESK: SIDEBAR LAYOUT ADD-ON  (laptop + mobile)
+     ===================================================================== -->
+<script is:inline>
+(function(){
+  if(window.__sxAddon) return; window.__sxAddon=true;
+  try{ init(); }catch(e){ console.error('[sidebar add-on]',e); }
+
+  function init(){
+    const $=id=>document.getElementById(id);
+    const root=$('mDash'), sec=$('secureArea');
+    if(!root||!sec||!$('ordersBody')) return;
+
+    const LS_V='musfirasSxView_v1', LS_C='musfirasSxCollapsed_v1';
+    const VIEWS={
+      overview:{t:'Overview'},
+      orders:{t:'Orders'},
+      stock:{t:'Stock Manager'},
+      analytics:{t:'Analytics'}
+    };
+    const lsGet=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+    const lsSet=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+    const mk=(tag,cls,html)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; };
+    const gtxt=id=>{ const e=$(id); return e?String(e.textContent||'').trim():''; };
+    const gnum=s=>parseInt(String(nd(s)).replace(/[^\d]/g,''),10)||0;
+
+    let cur='overview', blank=false, actSig='', ovSig='';
+
+    /* ------------------------------------------------------------------ CSS */
+    const CSS=`
+#mDash.sx-on .m-nav{display:none!important}
+#mDash.sx-on[data-view="overview"] [data-sx]:not([data-sx~="overview"]),
+#mDash.sx-on[data-view="orders"] [data-sx]:not([data-sx~="orders"]),
+#mDash.sx-on[data-view="stock"] [data-sx]:not([data-sx~="stock"]),
+#mDash.sx-on[data-view="analytics"] [data-sx]:not([data-sx~="analytics"]){display:none!important}
+#mDash.sx-on [data-sx]{animation:sxIn .35s ease both}
+@keyframes sxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes sxPulse{0%,100%{box-shadow:0 0 0 0 rgba(230,0,126,.55)}50%{box-shadow:0 0 0 6px rgba(230,0,126,0)}}
+
+#mDash .sx-shell{display:flex;gap:16px;align-items:flex-start}
+#mDash .sx-main{flex:1 1 0;min-width:0}
+
+/* ---------- SIDEBAR ---------- */
+#mDash .sx-side{position:sticky;top:16px;flex:0 0 262px;width:262px;height:calc(100vh - 32px);display:flex;flex-direction:column;padding:14px 12px;border-radius:22px;color:#fff;overflow:hidden;
+ background:radial-gradient(420px 260px at 0% 0%,rgba(230,0,126,.28),transparent 65%),radial-gradient(380px 300px at 100% 100%,rgba(249,115,22,.16),transparent 60%),linear-gradient(165deg,#2b0e1d,#1c0a14 55%,#160710);
+ border:1px solid rgba(255,255,255,.08);box-shadow:0 24px 60px rgba(60,0,25,.30),inset 0 1px 0 rgba(255,255,255,.06);transition:flex-basis .25s,width .25s}
+@supports (height:100dvh){#mDash .sx-side{height:calc(100dvh - 32px)}}
+#mDash .sx-brand{display:flex;align-items:center;gap:10px;padding:2px 4px 12px}
+#mDash .sx-logo{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-weight:900;font-size:18px;flex-shrink:0;background:linear-gradient(135deg,#e6007e,#800000);box-shadow:0 8px 20px rgba(230,0,126,.35)}
+#mDash .sx-brand-t b{display:block;font-size:14px;font-weight:800;letter-spacing:.3px}
+#mDash .sx-brand-t span{font-size:10px;font-weight:600;color:#e8bfd3}
+#mDash .sx-collapse{margin-left:auto;width:28px;height:28px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;font-weight:800;flex-shrink:0}
+#mDash .sx-collapse:hover{background:rgba(255,255,255,.16)}
+#mDash .sx-search{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:0 11px;margin-bottom:8px}
+#mDash .sx-search input{background:none;border:none;outline:none;color:#fff;font-size:12.5px;font-weight:600;padding:10px 0;width:100%;min-width:0}
+#mDash .sx-search input::placeholder{color:#c79ab1}
+#mDash .sx-search:focus-within{border-color:rgba(230,0,126,.6);box-shadow:0 0 0 3px rgba(230,0,126,.15)}
+#mDash .sx-nav{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;margin:0 -4px;padding:0 4px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+#mDash .sx-sec{font-size:9.5px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#c79ab1;padding:12px 10px 5px}
+#mDash .sx-item{width:100%;display:flex;align-items:center;gap:11px;padding:9px 10px;margin:2px 0;border:none;border-radius:14px;background:transparent;color:#f6dce9;font-size:13px;font-weight:700;cursor:pointer;text-align:left;position:relative;transition:background .2s,color .2s}
+#mDash .sx-item:hover{background:rgba(255,255,255,.08)}
+#mDash .sx-item i{font-style:normal;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:rgba(255,255,255,.07);font-size:16px;flex-shrink:0;transition:.2s}
+#mDash .sx-item.on{background:linear-gradient(135deg,#fff,#ffe6f2);color:#800000;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+#mDash .sx-item.on i{background:linear-gradient(135deg,#ffd0e6,#ffb3d5)}
+#mDash .sx-l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mDash .sx-b,#mDash .sx-bb{font-style:normal;min-width:20px;height:20px;padding:0 7px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ea580c,#f97316);flex-shrink:0}
+#mDash .sx-b:empty,#mDash .sx-bb:empty{display:none}
+#mDash .sx-b.hot,#mDash .sx-bb.hot{background:linear-gradient(135deg,#e6007e,#dc2626);animation:sxPulse 1.8s infinite}
+#mDash .sx-car{font-size:10px;opacity:.7;transition:transform .2s;flex-shrink:0}
+#mDash .sx-grp.open .sx-car{transform:rotate(180deg)}
+#mDash .sx-grp .sx-subs{display:none;margin:2px 0 6px 27px;padding-left:12px;border-left:2px solid rgba(255,255,255,.12)}
+#mDash .sx-grp.open .sx-subs{display:block}
+#mDash .sx-subs button{width:100%;display:flex;align-items:center;gap:8px;padding:7px 10px;margin:1px 0;border:none;background:transparent;border-radius:10px;color:#e8bfd3;font-size:12px;font-weight:700;cursor:pointer;text-align:left}
+#mDash .sx-subs button:hover{background:rgba(255,255,255,.07)}
+#mDash .sx-subs button.on{background:rgba(230,0,126,.24);color:#fff}
+#mDash .sx-subs button em{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:800;color:#fdba74}
+#mDash .sx-foot{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1)}
+#mDash .sx-plan{background:linear-gradient(135deg,rgba(230,0,126,.22),rgba(249,115,22,.14));border:1px solid rgba(255,255,255,.1);border-radius:15px;padding:11px 12px;margin-bottom:9px}
+#mDash .sx-plan-t{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800}
+#mDash .sx-bar{height:7px;border-radius:5px;background:rgba(255,255,255,.12);margin:8px 0 6px;overflow:hidden}
+#mDash .sx-bar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#e6007e,#f97316);transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+#mDash .sx-plan small{font-size:10px;font-weight:600;color:#e8bfd3}
+#mDash .sx-user{display:flex;align-items:center;gap:10px;padding:2px 4px}
+#mDash .sx-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:linear-gradient(135deg,#e6007e,#f97316);flex-shrink:0}
+#mDash .sx-user b{display:block;font-size:12px;font-weight:800}
+#mDash .sx-user small{font-size:10px;font-weight:600;color:#e8bfd3}
+
+/* ---------- RAIL (chhoti laptop screen / collapse) ---------- */
+#mDash.sx-rail .sx-side{flex-basis:78px;width:78px;padding:12px 8px}
+#mDash.sx-rail .sx-brand{flex-direction:column;gap:8px;padding-bottom:10px}
+#mDash.sx-rail .sx-brand-t,#mDash.sx-rail .sx-l,#mDash.sx-rail .sx-car,#mDash.sx-rail .sx-sec,#mDash.sx-rail .sx-search,#mDash.sx-rail .sx-plan,#mDash.sx-rail .sx-user div,#mDash.sx-rail .sx-subs,#mDash.sx-rail .sx-grp.open .sx-subs{display:none}
+#mDash.sx-rail .sx-collapse{margin-left:0}
+#mDash.sx-forced .sx-collapse{display:none}
+#mDash.sx-rail .sx-item{justify-content:center;padding:7px 0}
+#mDash.sx-rail .sx-b{position:absolute;top:3px;right:8px;min-width:10px;width:10px;height:10px;padding:0;font-size:0;border:2px solid #1c0a14}
+#mDash.sx-rail .sx-user{justify-content:center}
+
+/* ---------- HEADER ---------- */
+#mDash .sx-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:2px 2px 16px}
+#mDash .sx-h1{font-size:28px;font-weight:800;color:var(--maroon);letter-spacing:-.4px;line-height:1.1}
+#mDash .sx-h2{font-size:13px;font-weight:600;color:var(--text-muted);margin-top:4px}
+#mDash .sx-acts{display:flex;gap:8px;flex-wrap:wrap}
+#mDash .sx-act{border:1px solid var(--border-color);background:#fff;color:#334155;padding:10px 16px;border-radius:30px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:var(--shadow);transition:.2s}
+#mDash .sx-act:hover{border-color:var(--maroon);color:var(--maroon)}
+#mDash .sx-act.pri{background:linear-gradient(135deg,var(--maroon),var(--purple-postex));color:#fff;border:none;box-shadow:0 8px 20px rgba(93,37,178,.25)}
+#mDash .sx-act.pri:hover{color:#fff;filter:brightness(1.08)}
+
+/* ---------- OVERVIEW ---------- */
+#mDash .sx-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin-bottom:16px}
+#mDash .sx-tile{--tc:#800000;text-align:left;position:relative;overflow:hidden;background:#fff;border:1px solid var(--border-color);border-radius:18px;padding:16px 16px 14px 18px;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s,box-shadow .2s;font-family:inherit;color:inherit}
+#mDash .sx-tile::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--tc)}
+#mDash .sx-tile:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(15,23,42,.12)}
+#mDash .sx-tile-ic{font-size:20px}
+#mDash .sx-tile-l{font-size:10.5px;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-top:8px}
+#mDash .sx-tile-v{font-size:30px;font-weight:800;letter-spacing:-.5px;color:var(--tc);line-height:1.1;margin-top:2px}
+#mDash .sx-tile-s{font-size:11px;font-weight:700;color:#475569;margin-top:4px;overflow-wrap:anywhere}
+#mDash .sx-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+#mDash .sx-card{background:#fff;border:1px solid var(--border-color);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;min-width:0}
+#mDash .sx-card h3{padding:14px 18px;border-bottom:1px solid var(--border-color);font-size:14px;font-weight:800;color:var(--maroon);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#mDash .sx-more{background:#f1f5f9;border:1px solid var(--border-color);color:var(--purple-postex);padding:5px 12px;border-radius:14px;font-size:11px;font-weight:800;cursor:pointer}
+#mDash .sx-more:hover{background:var(--purple-postex);color:#fff;border-color:var(--purple-postex)}
+#mDash .sx-li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid #f1f5f9;cursor:pointer;font-size:13px;width:100%;background:none;border-left:none;border-right:none;border-top:none;text-align:left;font-family:inherit;color:inherit}
+#mDash .sx-li:last-child{border-bottom:none}
+#mDash .sx-li:hover{background:#fafbfd}
+#mDash .sx-li b{font-weight:800;color:#0f172a;overflow-wrap:anywhere}
+#mDash .sx-li small{display:block;font-size:11px;font-weight:600;color:var(--text-muted);margin-top:1px}
+#mDash .sx-r{font-weight:800;color:var(--maroon);white-space:nowrap;text-align:right;font-size:12.5px}
+#mDash .sx-r.red{color:#dc2626}
+#mDash .sx-r.org{color:#ea580c}
+#mDash .sx-empty{padding:24px 18px;text-align:center;font-size:12.5px;font-weight:600;color:var(--text-muted)}
+
+/* ---------- MOBILE PARTS (laptop par hidden) ---------- */
+#mDash .sx-topbar,#mDash .sx-bot,#mDash .sx-ovbg{display:none}
+
+@media (max-width:900px){
+  #mDash.sx-on{padding:8px;border-radius:0}
+  #mDash .sx-shell{display:block}
+  #mDash .sx-main{padding-bottom:92px}
+  #mDash .sx-side{position:fixed;top:0;left:0;bottom:0;height:auto;width:min(310px,86vw);flex:none;border-radius:0 24px 24px 0;z-index:9100;transform:translateX(-105%);transition:transform .3s cubic-bezier(.22,1,.36,1);padding-top:14px}
+  #mDash.sx-open .sx-side{transform:none}
+  #mDash .sx-ovbg{display:block;position:fixed;inset:0;z-index:9050;background:rgba(15,23,42,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s}
+  #mDash.sx-open .sx-ovbg{opacity:1;pointer-events:auto}
+  #mDash .sx-search input{font-size:16px}
+  #mDash .sx-collapse{display:none}
+  #mDash .sx-topbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:7000;margin:0 0 10px;padding:9px 10px;border-radius:16px;color:#fff;background:linear-gradient(135deg,#2b0e1d,#1c0a14);box-shadow:0 10px 26px rgba(60,0,25,.3)}
+  #mDash .sx-topbar button{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer;flex-shrink:0}
+  #mDash .sx-topbar .sx-tt{flex:1;min-width:0}
+  #mDash .sx-topbar .sx-tt b{display:block;font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #mDash .sx-topbar .sx-tt small{font-size:10px;font-weight:600;color:#e8bfd3}
+  #mDash .sx-h1{display:none}
+  #mDash .sx-head{margin-bottom:12px;align-items:center}
+  #mDash .sx-h2{margin-top:0;font-size:12px}
+  #mDash .sx-act{padding:8px 13px;font-size:11px}
+  #mDash .sx-two{grid-template-columns:1fr}
+  #mDash .sx-tiles{grid-template-columns:repeat(2,1fr);gap:9px}
+  #mDash .sx-tile{padding:13px 12px 11px 15px;border-radius:15px}
+  #mDash .sx-tile-v{font-size:26px}
+  #mDash .sx-bot{display:flex;position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:8000;gap:2px;padding:6px;border-radius:20px;background:linear-gradient(135deg,rgba(43,14,29,.97),rgba(28,10,20,.97));box-shadow:0 14px 40px rgba(60,0,25,.45);border:1px solid rgba(255,255,255,.1)}
+  #mDash .sx-bot button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:none;background:none;color:#e8bfd3;font-size:9.5px;font-weight:800;border-radius:14px;position:relative;cursor:pointer;min-width:0}
+  #mDash .sx-bot button i{font-style:normal;font-size:18px;line-height:1.1}
+  #mDash .sx-bot button.on{background:linear-gradient(135deg,#fff,#ffe6f2);color:#800000}
+  #mDash .sx-bb{position:absolute;top:1px;right:calc(50% - 26px);min-width:16px;height:16px;padding:0 4px;font-size:9px;border-radius:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  #mDash.sx-on [data-sx]{animation:none}
+  #mDash .sx-b.hot,#mDash .sx-bb.hot{animation:none}
+}`;
+    const st=document.createElement('style'); st.id='sxStyle'; st.textContent=CSS; document.head.appendChild(st);
+
+    /* ------------------------------------------------------- SIDEBAR HTML */
+    const side=mk('aside','sx-side'); side.id='sxSide'; side.setAttribute('aria-label','Main navigation');
+    side.innerHTML=
+      '<div class="sx-brand"><div class="sx-logo">M</div>'+
+        '<div class="sx-brand-t"><b>Musfira\u2019s</b><span>Orders control center</span></div>'+
+        '<button type="button" class="sx-collapse" id="sxCollapse" data-act="collapse" title="Sidebar chhota / bara">\u2039</button></div>'+
+      '<div class="sx-search"><span>\uD83D\uDD0D</span><input type="text" id="sxSearch" placeholder="Search orders, phone, SKU..." autocomplete="off"></div>'+
+      '<nav class="sx-nav">'+
+        '<button type="button" class="sx-item" data-v="overview" title="Overview"><i>\uD83C\uDFE0</i><span class="sx-l">Overview</span></button>'+
+        '<div class="sx-grp" data-g="orders">'+
+          '<button type="button" class="sx-item" data-v="orders" title="Orders"><i>\uD83D\uDECD\uFE0F</i><span class="sx-l">Orders</span><em class="sx-b" data-b="orders"></em><span class="sx-car">\u25BE</span></button>'+
+          '<div class="sx-subs">'+
+            '<button type="button" data-o="all"><span>All orders</span><em data-b="oAll"></em></button>'+
+            '<button type="button" data-o="pending"><span>\u23F3 Pending</span><em data-b="oPending"></em></button>'+
+            '<button type="button" data-o="dispatched"><span>\uD83D\uDE9A Dispatched</span><em data-b="oDispatched"></em></button>'+
+            '<button type="button" data-o="delivered"><span>\u2705 Delivered</span><em data-b="oDelivered"></em></button>'+
+            '<button type="button" data-o="cancelled"><span>\u274C Cancelled</span><em data-b="oCancelled"></em></button>'+
+          '</div></div>'+
+        '<div class="sx-grp" data-g="stock">'+
+          '<button type="button" class="sx-item" data-v="stock" title="Stock"><i>\uD83D\uDCE6</i><span class="sx-l">Stock</span><em class="sx-b" data-b="stock"></em><span class="sx-car">\u25BE</span></button>'+
+          '<div class="sx-subs">'+
+            '<button type="button" data-s="all"><span>All products</span><em data-b="sAll"></em></button>'+
+            '<button type="button" data-s="low"><span>\u26A0\uFE0F Low stock</span><em data-b="sLow"></em></button>'+
+            '<button type="button" data-s="out"><span>\u274C Out of stock</span><em data-b="sOut"></em></button>'+
+          '</div></div>'+
+        '<button type="button" class="sx-item" data-v="analytics" title="Analytics"><i>\uD83D\uDCC8</i><span class="sx-l">Analytics</span></button>'+
+        '<div class="sx-sec">Courier</div>'+
+        '<button type="button" class="sx-item" data-act="courier" title="Courier Orders"><i>\uD83D\uDE9A</i><span class="sx-l">Courier Orders</span><em class="sx-b" data-b="courier"></em></button>'+
+        '<button type="button" class="sx-item" data-act="blocks" title="Tracking Blocks"><i>\uD83D\uDEAB</i><span class="sx-l">Tracking Blocks</span><em class="sx-b" data-b="blocks"></em></button>'+
+        '<div class="sx-sec">System</div>'+
+        '<button type="button" class="sx-item" data-act="refresh" title="Refresh Desk"><i>\uD83D\uDD04</i><span class="sx-l">Refresh Desk</span></button>'+
+        '<button type="button" class="sx-item" data-act="lock" title="Lock"><i>\uD83D\uDD12</i><span class="sx-l">Lock</span></button>'+
+      '</nav>'+
+      '<div class="sx-foot">'+
+        '<div class="sx-plan"><div class="sx-plan-t"><b>Delivery rate</b><span id="sxRate">0%</span></div>'+
+          '<div class="sx-bar"><i id="sxRateBar"></i></div><small id="sxRateTxt">0 of 0 orders delivered</small></div>'+
+        '<div class="sx-user"><span class="sx-av">MA</span><div><b>Admin</b><small>Musfira\u2019s Desk</small></div></div>'+
+      '</div>';
+
+    const ovbg=mk('div','sx-ovbg'); ovbg.id='sxOvBg';
+
+    const topbar=mk('div','sx-topbar');
+    topbar.innerHTML=
+      '<button type="button" data-act="menu" aria-label="Menu">\u2630</button>'+
+      '<div class="sx-tt"><b id="sxTopT">Overview</b><small>Musfira\u2019s Desk</small></div>'+
+      '<button type="button" data-act="refresh" aria-label="Refresh">\uD83D\uDD04</button>';
+
+    const bot=mk('nav','sx-bot'); bot.setAttribute('aria-label','Quick navigation');
+    bot.innerHTML=
+      '<button type="button" data-v="overview"><i>\uD83C\uDFE0</i><span>Home</span></button>'+
+      '<button type="button" data-v="orders"><i>\uD83D\uDECD\uFE0F</i><span>Orders</span><em class="sx-bb" data-b="orders"></em></button>'+
+      '<button type="button" data-v="stock"><i>\uD83D\uDCE6</i><span>Stock</span><em class="sx-bb" data-b="stock"></em></button>'+
+      '<button type="button" data-v="analytics"><i>\uD83D\uDCC8</i><span>Stats</span></button>'+
+      '<button type="button" data-act="menu"><i>\u2630</i><span>Menu</span><em class="sx-bb" data-b="menu"></em></button>';
+
+    const head=mk('div','sx-head');
+    head.innerHTML='<div><div class="sx-h1" id="sxH1">Overview</div><div class="sx-h2" id="sxH2"></div></div><div class="sx-acts" id="sxActs"></div>';
+
+    const ov=mk('section','sx-ov'); ov.dataset.sx='overview';
+    ov.innerHTML=
+      '<div class="sx-tiles" id="sxTiles"></div>'+
+      '<div class="sx-two">'+
+        '<div class="sx-card"><h3><span>\u23F3 Pending orders (sab se purane pehle)</span><button type="button" class="sx-more" data-go="pending">Sab dekhein \u2192</button></h3><div id="sxPend"></div></div>'+
+        '<div class="sx-card"><h3><span>\uD83D\uDCE6 Stock jis par dhyan chahiye</span><button type="button" class="sx-more" data-go="stock">Stock kholein \u2192</button></h3><div id="sxStk"></div></div>'+
+      '</div>';
+
+    /* ----------------------------------------- baqi sections ko view dena */
+    const cp=root.querySelector('.m-control-panel'), anx=$('anx'), fb=root.querySelector('.filter-bar'),
+          oc=$('ordersBody').closest('.m-table-card'), sk=$('stockSection');
+    [[cp,'analytics'],[anx,'analytics'],[fb,'orders'],[oc,'orders'],[sk,'stock']].forEach(p=>{ if(p[0]) p[0].dataset.sx=p[1]; });
+
+    /* ---------------------------------------------------- DOM mein lagana */
+    const shell=mk('div','sx-shell');
+    const main=mk('div','sx-main');
+    main.appendChild(topbar); main.appendChild(head);
+    [ov,cp,anx,fb,sk,oc].forEach(e=>{ if(e) main.appendChild(e); });
+    shell.appendChild(side); shell.appendChild(main); shell.appendChild(ovbg); shell.appendChild(bot);
+    sec.insertBefore(shell,sec.firstChild);
+    root.classList.add('sx-on');
+
+    /* ------------------------------------------------------------ helpers */
+    function counts(){
+      if(blank) return {all:0,pend:0,disp:0,dl:0,cx:0,nNew:0,low:0,out:0,sAll:0,ca:0,stale:0,bl:0,aP:'AED 0',aD:'AED 0',aL:'AED 0'};
+      const m=/^\((\d+)\)/.exec(document.title||'');
+      const dn=document.querySelector('#dspBtn .dsp-n'), dw=document.querySelector('#dspBtn .dsp-w'), tn=document.querySelector('#tbBtn .tb-n');
+      return {
+        all:gnum(gtxt('fcAll')), pend:gnum(gtxt('fcPending')), disp:gnum(gtxt('fcDispatched')), dl:gnum(gtxt('fcDelivered')), cx:gnum(gtxt('fcCancelled')),
+        nNew:m?parseInt(m[1],10):0,
+        low:gnum(gtxt('sfcLow')), out:gnum(gtxt('sfcOut')), sAll:gnum(gtxt('sfcAll')),
+        ca:dn?gnum(dn.textContent):0, stale:dw?gnum(dw.textContent):0, bl:tn?gnum(tn.textContent):0,
+        aP:gtxt('aPending')||'AED 0', aD:gtxt('aDispatched')||'AED 0', aL:gtxt('aDelivered')||'AED 0'
+      };
+    }
+    function bset(key,val,hot,keep0){
+      root.querySelectorAll('[data-b="'+key+'"]').forEach(e=>{
+        e.textContent=(val>0||(keep0&&val===0))?String(val):'';
+        e.classList.toggle('hot',!!hot);
+      });
+    }
+    function paintBadges(){
+      const c=counts();
+      bset('orders',c.nNew>0?c.nNew:c.pend,c.nNew>0);
+      bset('stock',c.low+c.out,c.out>0);
+      bset('courier',c.ca,c.stale>0);
+      bset('blocks',c.bl,c.bl>0);
+      bset('menu',c.bl+c.stale,true);
+      bset('oAll',c.all,false,true); bset('oPending',c.pend,false,true); bset('oDispatched',c.disp,false,true);
+      bset('oDelivered',c.dl,false,true); bset('oCancelled',c.cx,false,true);
+      bset('sAll',c.sAll,false,true); bset('sLow',c.low,false,true); bset('sOut',c.out,false,true);
+      const pct=c.all?Math.round(c.dl/c.all*100):0;
+      $('sxRate').textContent=pct+'%'; $('sxRateBar').style.width=pct+'%';
+      $('sxRateTxt').textContent=c.dl+' of '+c.all+' orders delivered';
+    }
+    function paintNav(){
+      root.querySelectorAll('[data-v]').forEach(b=>{ const on=b.dataset.v===cur; b.classList.toggle('on',on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+      side.querySelectorAll('.sx-grp').forEach(g=>g.classList.toggle('open',g.dataset.g===cur));
+      side.querySelectorAll('[data-o]').forEach(b=>b.classList.toggle('on',cur==='orders'&&b.dataset.o===currentFilter));
+      side.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',cur==='stock'&&b.dataset.s===stockFilter));
+    }
+    function paintHead(){
+      $('sxH1').textContent=VIEWS[cur].t;
+      $('sxTopT').textContent=VIEWS[cur].t;
+      let sub='';
+      if(cur==='overview'){
+        sub=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric'})+' \u00B7 aaj ka snapshot';
+      } else if(cur==='orders'){ sub=gtxt('filterInfo')||'Live orders stream'; }
+      else if(cur==='stock'){ sub=gtxt('stockInfo')||gtxt('stockMini')||'Stock lines'; }
+      else { sub=(gtxt('anxScope')||'Daily view')+' \u00B7 revenue, trends aur top products'; }
+      $('sxH2').textContent=sub;
+    }
+    function paintActs(){
+      const hasMark=!!document.querySelector('#dkNewBar .dk-markall');
+      const sig=cur+'|'+(cur==='orders'&&hasMark?1:0);
+      if(sig===actSig) return;
+      actSig=sig;
+      const box=$('sxActs'); box.textContent='';
+      const add=(label,fn,pri)=>{ const b=mk('button','sx-act'+(pri?' pri':'')); b.type='button'; b.textContent=label; b.onclick=fn; box.appendChild(b); };
+      if(cur==='orders' && hasMark) add('\uD83D\uDC41 Mark all seen',()=>{ const m=document.querySelector('#dkNewBar .dk-markall'); if(m) m.click(); });
+      if(cur==='stock'){
+        add('\uD83D\uDCE5 Import from store',()=>{ try{ openImport(); }catch(e){} });
+        add('\u2795 Add product',()=>{ try{ openStockPopup('add'); }catch(e){} },true);
+      }
+      add('\uD83D\uDD04 Refresh',()=>{ refreshDash(); },cur==='overview'||cur==='analytics');
+    }
+
+    function todayStats(){
+      const now=new Date(); let c=0, rev=0;
+      (allOrders||[]).forEach(r=>{
+        const d=parseDate(r['date & time']);
+        if(!d||isNaN(d.getTime())) return;
+        if(d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate()){
+          if(String(r['status']||'Pending').toLowerCase().includes('cancel')) return;
+          c++; rev+=getPriceFromRow(r);
+        }
+      });
+      return {c:c,rev:rev};
+    }
+    function openOrder(r){
+      const si=$('searchInput'), id=orderIdOf(r);
+      const v=id||String(r['phone: #']||'');
+      if(si) si.value=v;
+      const sq=$('sxSearch'); if(sq) sq.value=v;
+      setFilter('all');
+    }
+    function clickBtn(id,msg){ const b=$(id); if(b) b.click(); else showEliteAlert(msg); }
+
+    function paintOverview(){
+      if(cur!=='overview') return;
+      const tb=$('sxTiles'), pb=$('sxPend'), kb=$('sxStk');
+      if(!tb||!pb||!kb) return;
+      const c=counts(), td=blank?{c:0,rev:0}:todayStats();
+      const pendRows=blank?[]:(allOrders||[]).filter(r=>String(r['status']||'Pending').toLowerCase().includes('pending'))
+        .map(r=>({r:r,d:parseDate(r['date & time'])}))
+        .sort((a,b)=>(a.d&&!isNaN(a.d.getTime())?a.d.getTime():Infinity)-(b.d&&!isNaN(b.d.getTime())?b.d.getTime():Infinity))
+        .slice(0,5);
+      const stk=blank?[]:(stockLoaded?(stockAttn||[]).slice(0,6):null);
+      const sig=JSON.stringify([c,td,pendRows.map(x=>x.r.rowNumber+':'+x.r['status']),stk&&stk.map(a=>a.product+a.color+a.left)]);
+      if(sig===ovSig) return;
+      ovSig=sig;
+
+      const tiles=[
+        {i:'\uD83D\uDD14',l:'New orders',v:c.nNew,s:c.nNew?'Action required':'Sab dekh liye',c:'#e6007e',f:()=>go('orders')},
+        {i:'\u23F3',l:'Pending',v:c.pend,s:c.aP,c:'#ea580c',f:()=>setFilter('pending')},
+        {i:'\uD83D\uDE9A',l:'Dispatched',v:c.disp,s:c.aD,c:'#0369a1',f:()=>setFilter('dispatched')},
+        {i:'\u2705',l:'Delivered',v:c.dl,s:c.aL,c:'#16a34a',f:()=>setFilter('delivered')},
+        {i:'\uD83D\uDCC5',l:'Today\u2019s orders',v:td.c,s:'AED '+fmtN(td.rev),c:'#800000',f:()=>go('orders')},
+        {i:'\uD83D\uDCE6',l:'Stock alerts',v:c.low+c.out,s:c.out+' out \u00B7 '+c.low+' low',c:'#dc2626',f:()=>{ go('stock'); setStockFilter(c.out>0?'out':'low'); }},
+        {i:'\uD83D\uDE9B',l:'Courier active',v:c.ca,s:c.stale?('\u26A0\uFE0F '+c.stale+' atke hue'):'Sab theek',c:'#5d25b2',f:()=>clickBtn('dspBtn','Courier panel abhi load nahi hua.')},
+        {i:'\uD83D\uDEAB',l:'Tracking blocks',v:c.bl,s:c.bl?'Unblock karein':'Koi block nahi',c:'#475569',f:()=>clickBtn('tbBtn','Blocks panel abhi load nahi hua.')}
+      ];
+      tb.textContent='';
+      tiles.forEach(t=>{
+        const b=mk('button','sx-tile'); b.type='button'; b.style.setProperty('--tc',t.c);
+        const a=mk('div','sx-tile-ic'); a.textContent=t.i;
+        const l=mk('div','sx-tile-l'); l.textContent=t.l;
+        const v=mk('div','sx-tile-v'); v.textContent=String(t.v);
+        const s=mk('div','sx-tile-s'); s.textContent=t.s;
+        b.appendChild(a); b.appendChild(l); b.appendChild(v); b.appendChild(s);
+        b.onclick=t.f; tb.appendChild(b);
+      });
+
+      pb.textContent='';
+      if(!pendRows.length){ const e=mk('div','sx-empty'); e.textContent='\u2705 Koi pending order nahi.'; pb.appendChild(e); }
+      pendRows.forEach(x=>{
+        const r=x.r, b=mk('button','sx-li'); b.type='button';
+        const L=mk('div'), n=mk('b'), sm=mk('small');
+        n.textContent=String(r['customer: name']||'\u2014');
+        sm.textContent=String(r['city']||'\u2014')+' \u00B7 '+(x.d&&!isNaN(x.d.getTime())?agoText(x.d):'\u2014');
+        L.appendChild(n); L.appendChild(sm);
+        const R=mk('div','sx-r'); const p=getPriceFromRow(r); R.textContent=p>0?('AED '+fmtN(p)):'\u2014';
+        b.appendChild(L); b.appendChild(R);
+        b.onclick=()=>openOrder(r);
+        pb.appendChild(b);
+      });
+
+      kb.textContent='';
+      if(stk===null){ const e=mk('div','sx-empty'); e.textContent='Stock load ho raha hai...'; kb.appendChild(e); }
+      else if(!stk.length){ const e=mk('div','sx-empty'); e.textContent='\u2705 Sab stock theek hai.'; kb.appendChild(e); }
+      else stk.forEach(a=>{
+        const b=mk('button','sx-li'); b.type='button';
+        const L=mk('div'), n=mk('b'), sm=mk('small');
+        n.textContent=String(a.product||'');
+        sm.textContent=(a.color&&a.color!=='-')?String(a.color):'(no color)';
+        L.appendChild(n); L.appendChild(sm);
+        const R=mk('div','sx-r '+(a.state==='low'?'org':'red')); R.textContent=a.state==='out'?'\u274C Out':(a.left+' left');
+        b.appendChild(L); b.appendChild(R);
+        b.onclick=()=>{ go('stock'); jumpToProd(a.product); };
+        kb.appendChild(b);
+      });
+    }
+    function refresh(){
+      paintBadges(); paintNav(); paintHead(); paintActs(); paintOverview();
+    }
+
+    /* ------------------------------------------------------- navigation */
+    function openDrawer(){ root.classList.add('sx-open'); try{ document.body.style.overflow='hidden'; }catch(e){} }
+    function closeDrawer(){ root.classList.remove('sx-open'); try{ document.body.style.overflow=''; }catch(e){} }
+
+    function go(v,push){
+      if(!VIEWS[v]) v='overview';
+      const changed=(v!==cur);
+      cur=v; root.dataset.view=v; lsSet(LS_V,v);
+      if(v==='stock'){ try{ if(!stockPanelOpen) toggleStockPanel(true); }catch(e){} }
+      if(push!==false && location.hash!=='#'+v){ try{ history.pushState({sx:v},'','#'+v); }catch(e){} }
+      closeDrawer();
+      ovSig=''; actSig='';
+      refresh();
+      if(changed && push!==false) window.scrollTo(0,0);
+      if(v==='analytics') setTimeout(()=>{ try{ window.dispatchEvent(new Event('resize')); }catch(e){} },80);
+    }
+    function act(a){
+      if(a==='menu'){ if(root.classList.contains('sx-open')) closeDrawer(); else openDrawer(); return; }
+      if(a==='collapse'){ lsSet(LS_C,lsGet(LS_C)==='1'?'0':'1'); applyRail(); return; }
+      closeDrawer();
+      if(a==='refresh') refreshDash();
+      else if(a==='lock') lockDash();
+      else if(a==='courier') clickBtn('dspBtn','Courier panel abhi load nahi hua.');
+      else if(a==='blocks') clickBtn('tbBtn','Blocks panel abhi load nahi hua.');
+    }
+    function onNav(e){
+      const b=e.target.closest('button'); if(!b) return;
+      if(b.dataset.v){ go(b.dataset.v); return; }
+      if(b.dataset.o){ setFilter(b.dataset.o); closeDrawer(); return; }
+      if(b.dataset.s){ go('stock'); setStockFilter(b.dataset.s); closeDrawer(); return; }
+      if(b.dataset.act) act(b.dataset.act);
+    }
+    side.addEventListener('click',onNav);
+    bot.addEventListener('click',onNav);
+    topbar.addEventListener('click',onNav);
+    ovbg.addEventListener('click',closeDrawer);
+    ov.addEventListener('click',e=>{
+      const b=e.target.closest('[data-go]'); if(!b) return;
+      if(b.dataset.go==='pending') setFilter('pending'); else go('stock');
+    });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeDrawer(); });
+    window.addEventListener('popstate',()=>{ const v=(location.hash||'').replace('#',''); go(VIEWS[v]?v:'overview',false); });
+
+    /* ---------------------------------------------------- sidebar search */
+    const sq=$('sxSearch'), si=$('searchInput');
+    const mqMob=window.matchMedia('(max-width:900px)');
+    sq.addEventListener('input',()=>{
+      if(si) si.value=sq.value;
+      if(!mqMob.matches && sq.value.trim()) go('orders');
+      doSearch();
+    });
+    sq.addEventListener('keydown',e=>{ if(e.key==='Enter'){ if(si) si.value=sq.value; go('orders'); doSearch(); sq.blur(); } });
+    if(si) si.addEventListener('input',()=>{ sq.value=si.value; });
+
+    /* ------------------------------------------------- rail / responsive */
+    const mqRail=window.matchMedia('(min-width:901px) and (max-width:1279px)');
+    function applyRail(){
+      const forced=mqRail.matches, mob=mqMob.matches, user=lsGet(LS_C)==='1';
+      root.classList.toggle('sx-forced',forced);
+      root.classList.toggle('sx-rail',!mob&&(forced||user));
+      if(!mob) closeDrawer();
+      const cb=$('sxCollapse'); if(cb) cb.textContent=(root.classList.contains('sx-rail')?'\u203A':'\u2039');
+    }
+    let rt=null;
+    window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(applyRail,120); });
+    applyRail();
+
+    /* ------------------------------------- baqi code ko chhue baghair hooks */
+    const _rt=renderTable;
+    renderTable=function(){ const r=_rt.apply(this,arguments); try{ blank=false; refresh(); }catch(e){ console.error(e); } return r; };
+    const _rs=renderStock;
+    renderStock=function(){ const r=_rs.apply(this,arguments); try{ refresh(); }catch(e){ console.error(e); } return r; };
+    const _sf=setFilter;
+    setFilter=function(){ try{ go('orders'); }catch(e){} return _sf.apply(this,arguments); };
+    const _jp=jumpToProd;
+    jumpToProd=function(){ try{ go('stock'); }catch(e){} return _jp.apply(this,arguments); };
+    const _cs=clearSearch;
+    clearSearch=function(){ const r=_cs.apply(this,arguments); try{ sq.value=''; }catch(e){} return r; };
+    const _sl=showLock;
+    showLock=function(){ try{ closeDrawer(); }catch(e){} return _sl.apply(this,arguments); };
+    const _ws=wipeScreen;
+    wipeScreen=function(){
+      const r=_ws.apply(this,arguments);
+      try{
+        blank=true; ovSig='';
+        ['sxTiles','sxPend','sxStk'].forEach(id=>{ const e=$(id); if(e) e.textContent=''; });
+        refresh();
+      }catch(e){}
+      return r;
+    };
+
+    // Badges jo baad mein khud badalte hain (title, courier, blocks)
+    function obs(el){ if(!el) return; try{ new MutationObserver(()=>{ try{ paintBadges(); ovSig=''; paintOverview(); }catch(e){} }).observe(el,{childList:true,subtree:true,characterData:true}); }catch(e){} }
+    obs(document.querySelector('title')); obs($('dspBtn')); obs($('tbBtn'));
+
+    /* ----------------------------------------------------------- shuru */
+    const h=(location.hash||'').replace('#','');
+    const saved=lsGet(LS_V);
+    const start=VIEWS[h]?h:(VIEWS[saved]?saved:'overview');
+    go(start,false);
+    try{ history.replaceState({sx:start},'','#'+start); }catch(e){}
+  }
+})();
+</script>
 
 </body>
 </html>

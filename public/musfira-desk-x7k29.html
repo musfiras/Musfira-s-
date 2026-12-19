@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -4357,6 +4357,18 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
 <!-- =====================================================================
      MUSFIRA DESK: SIDEBAR LAYOUT ADD-ON  (laptop + mobile)
      ===================================================================== -->
@@ -4861,6 +4873,493 @@ setTimeout(()=>{ if(ADMIN_KEY){ refreshDash(); } else { showLock(""); } }, 300);
     const start=VIEWS[h]?h:(VIEWS[saved]?saved:'overview');
     go(start,false);
     try{ history.replaceState({sx:start},'','#'+start); }catch(e){}
+  }
+})();
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- =====================================================================
+     MUSFIRA DESK: LOW READS ADD-ON (Worker v11 ke saath)
+     Kahan paste karna hai: sab se aakhri </script> (Sidebar add-on) ke baad, </body> se pehle.
+     ===================================================================== -->
+<script is:inline>
+(function(){
+  if(window.__awAddon) return; window.__awAddon=true;
+  const $=id=>document.getElementById(id);
+
+  // ---------- SETTINGS ----------
+  const AUTO_POLL=false;       // false = bina action ke bilkul khamoshi (koi read nahi). true = har POLL_SEC par sirf readVersion
+  const POLL_SEC=60;
+
+  // ---------- STATE ----------
+  const AW={
+    kind:'active',      // 'active' | 'status' (Delivered/Cancelled ka server page) | 'search' (server search)
+    active:[], paged:[], status:'', q:'', qNorm:'', more:false, next:0, busy:false,
+    summary:null, sumId:0, synKey:'', synRows:[], warned:false, stockWarned:false, ver:null
+  };
+  const DF=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit'});
+  const z2=n=>String(n).padStart(2,'0');
+
+  function stOf(r){
+    const s=String((r&&r.status)||'Pending').toLowerCase();
+    if(s.includes('deliver')) return 'Delivered';
+    if(s.includes('cancel')) return 'Cancelled';
+    if(s.includes('dispatch')) return 'Dispatched';
+    return 'Pending';
+  }
+  function dayOf(r){
+    const ms=+r['created ms']||0;
+    if(ms>0){ try{ return DF.format(new Date(ms)); }catch(e){} }
+    const d=parseDate(r['date & time']);
+    if(d&&!isNaN(d.getTime())) return d.getFullYear()+'-'+z2(d.getMonth()+1)+'-'+z2(d.getDate());
+    return '0000-00-00';
+  }
+  function sortRows(a){
+    return a.sort((x,y)=>((+y['created ms']||0)-(+x['created ms']||0))||(y.rowNumber-x.rowNumber));
+  }
+  function mergeRows(base,extra){
+    const seen={}, out=[];
+    base.concat(extra).forEach(r=>{ if(seen[r.rowNumber]) return; seen[r.rowNumber]=1; out.push(r); });
+    return sortRows(out);
+  }
+  function rebuild(){
+    if(AW.kind==='search') allOrders=AW.paged.slice();
+    else if(AW.kind==='status') allOrders=mergeRows(AW.active,AW.paged);
+    else allOrders=AW.active;
+  }
+
+  // ---------- SYNTHETIC ROWS ----------
+  // Purane Delivered / Cancelled orders browser mein load nahi hote. Counts aur analytics ke liye
+  // readSummary se "hawai" rows banti hain (cards mein kabhi nahi dikhti, sirf ginti / revenue / chart mein).
+  function makeSyn(){
+    const S=AW.summary;
+    if(!S||!Array.isArray(S.days)||AW.kind==='search') return [];
+    const real={};
+    allOrders.forEach(r=>{
+      const st=stOf(r); if(st!=='Delivered'&&st!=='Cancelled') return;
+      const k=dayOf(r)+'|'+st, e=real[k]||(real[k]={c:0,r:0});
+      e.c++; e.r+=getPriceFromRow(r);
+    });
+    const key=AW.sumId+'#'+JSON.stringify(real);
+    if(key===AW.synKey) return AW.synRows;
+    const out=[]; let n=0;
+    S.days.forEach(day=>{
+      ['Delivered','Cancelled'].forEach(st=>{
+        const c=(day.c&&day.c[st])||0, rev=(day.r&&day.r[st])||0;
+        const e=real[day.d+'|'+st]||{c:0,r:0};
+        const sc=c-e.c; if(sc<=0) return;
+        const sr=Math.max(0,rev-e.r), each=Math.floor(sr/sc), rem=sr-each*sc;
+        const p=String(day.d).split('-');
+        const ts=(p.length===3&&p[0]!=='0000')?(p[2]+'/'+p[1]+'/'+p[0]+', 12:00:00'):'N/A';
+        for(let i=0;i<sc;i++){
+          out.push({rowNumber:-(++n),__syn:1,status:st,'date & time':ts,'product details':'Grand Total: AED '+(each+(i===0?rem:0)),'customer: name':'','phone: #':'','created ms':0});
+        }
+      });
+    });
+    AW.synKey=key; AW.synRows=out;
+    return out;
+  }
+
+  // ---------- HOOKS: filter / search ----------
+  const _mf=matchesFilter;
+  matchesFilter=function(row,f){ if(row&&row.__syn) return false; return _mf(row,f); };
+  const _ms=matchesSearch;
+  matchesSearch=function(row,term){
+    if(AW.kind==='search' && term && term===AW.qNorm) return true;   // server ne already dhoond liya
+    return _ms(row,term);
+  };
+
+  // ---------- SERVER PAGE / SEARCH ----------
+  function fetchPage(more){
+    if(AW.busy) return Promise.resolve();
+    AW.busy=true; showLoader(true);
+    const p={action:'readRows'};
+    if(AW.kind==='status') p.status=AW.status; else p.q=AW.q;
+    if(more && AW.next) p.before=AW.next;
+    return api(p).then(res=>{
+      if(isDenied(res)){ handleDenied(); return; }
+      let rows=null, mo=false, nx=0;
+      if(res && res.status==='success' && Array.isArray(res.rows)){ rows=res.rows; mo=!!res.more; nx=res.next||0; }
+      else if(Array.isArray(res)){ rows=res; }   // purana worker: poora array
+      if(!rows){ showEliteAlert((res&&res.message)||'Orders nahi aaye. Worker v11 deploy hai?'); return; }
+      AW.paged=more?mergeRows(AW.paged,rows):sortRows(rows.slice());
+      AW.more=mo; AW.next=nx;
+      rebuild(); renderTable(allOrders);
+    }).catch(()=>showEliteAlert('Network error. Dobara try karein.'))
+      .then(()=>{ AW.busy=false; showLoader(false); });
+  }
+  function serverSearch(raw){
+    const t=nd(raw).trim();
+    if(t.length<2){ showEliteAlert('Search ke liye kam az kam 2 harf likhein.'); return; }
+    AW.kind='search'; AW.q=t; AW.qNorm=t.toLowerCase(); AW.paged=[]; AW.more=false; AW.next=0;
+    currentFilter='all';
+    const a=$('searchInput'), b=$('sxSearch'); if(a) a.value=t; if(b) b.value=t;
+    fetchPage(false);
+  }
+  function leaveSearch(){
+    AW.kind='active'; AW.paged=[]; AW.more=false; AW.next=0; AW.q=''; AW.qNorm='';
+    rebuild();
+  }
+  ['searchInput','sxSearch'].forEach(id=>{
+    const el=$(id); if(!el) return;
+    el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); serverSearch(el.value); } });
+  });
+  const _ds=doSearch;
+  doSearch=function(){
+    if(AW.kind==='search' && !getSearchTerm()){ leaveSearch(); }
+    return _ds.apply(this,arguments);
+  };
+  const _cl=clearSearch;
+  clearSearch=function(){
+    if(AW.kind==='search'){ leaveSearch(); }
+    return _cl.apply(this,arguments);
+  };
+  const _sf=setFilter;
+  setFilter=function(f){
+    if(AW.kind==='search') return _sf.apply(this,arguments);
+    if(f==='delivered'||f==='cancelled'){
+      AW.kind='status'; AW.status=(f==='delivered'?'Delivered':'Cancelled'); AW.paged=[]; AW.more=false; AW.next=0;
+      rebuild();
+      const r=_sf.apply(this,arguments);
+      fetchPage(false);
+      return r;
+    }
+    if(AW.kind==='status'){ AW.kind='active'; AW.paged=[]; AW.more=false; AW.next=0; rebuild(); }
+    return _sf.apply(this,arguments);
+  };
+  const _lm=loadMore;
+  loadMore=function(){
+    if(AW.kind!=='active'){ fetchPage(true); return; }
+    return _lm.apply(this,arguments);
+  };
+
+  // ---------- REFRESH ----------
+  refreshDash=function(silent){
+    if(!ADMIN_KEY){ showLock(""); return; }
+    if(!silent) showLoader(true);
+    const needSum=!silent || !AW.summary;
+    Promise.all([
+      api({action:'readRows'}),
+      needSum?api({action:'readSummary'}):Promise.resolve(null)
+    ]).then(arr=>{
+      const data=arr[0], sum=arr[1];
+      if(!Array.isArray(data)){ handleDenied(); return; }
+      showApp();
+      if(!silent) selectedRows.clear();
+      if(sum){
+        if(sum.status==='success'){ AW.summary=sum; AW.sumId++; }
+        else {
+          AW.summary=null;
+          if(!AW.warned && sum.status==='not_ready'){ AW.warned=true; showEliteAlert('Summary abhi ban rahi hai: counts / analytics abhi sirf active orders ke hain.'); }
+        }
+      }
+      AW.active=data;
+      const fresh={}; data.forEach(r=>{ fresh[r.rowNumber]=r; });
+      AW.paged=AW.paged.map(r=>fresh[r.rowNumber]||r);   // action ke baad taaza row (koi extra read nahi)
+      rebuild();
+      renderTable(allOrders); renderStock(); showLoader(false);
+      loadStock();
+    }).catch(()=>{ showLoader(false); if(!silent) showEliteAlert("Network error. Please try again."); });
+  };
+
+  // ---------- STOCK: Sold server ke counter se ----------
+  const _cs=computeStock;
+  computeStock=function(){
+    const r=_cs();
+    try{
+      allStock.forEach(s=>{
+        const e=r.map[sKey(s.product,s.color)]; if(!e) return;
+        if(typeof s.sold==='number') e.sold=s.sold;
+        else { e.sold=0; if(!AW.stockWarned){ AW.stockWarned=true; showEliteAlert('Stock counters abhi tayyar nahi: Sold sahi nahi dikh sakta. Worker mein rebuildAgg chalayein.'); } }
+        e.last=(s.lastSoldMs>0)?new Date(s.lastSoldMs):null;
+      });
+    }catch(e){ console.error(e); }
+    return r;
+  };
+
+  // ---------- RENDER WRAPPER ----------
+  function paintTop(){
+    const box=$('anxProd'), S=AW.summary;
+    if(!box||!S||!Array.isArray(S.top)||!S.top.length) return;
+    const mx=S.top[0].qty||1;
+    box.innerHTML=S.top.map(p=>'<div class="anx-prow"><span class="anx-pn" title="'+escHtml(p.name)+'">'+escHtml(p.name)+'</span><span class="anx-pv">'+fmtN(p.qty)+' pcs</span><div class="anx-pbar"><i style="--w:'+Math.max(6,Math.round(p.qty/mx*100))+'%"></i></div></div>').join('');
+  }
+  function post(){
+    // payment / delivery split purane orders ka server par nahi hota: ye card chhupa do
+    const dp=$('anxDP'); if(dp){ const c=dp.closest('.anx-card'); if(c) c.style.display='none'; }
+    paintTop();
+    const pag=$('paginatorArea');
+    if(pag){
+      const b=pag.querySelector('button');
+      if(AW.kind!=='active'){ pag.style.display=AW.more?'block':'none'; if(b) b.textContent='🔽 Load older orders'; }
+      else if(b) b.textContent='🔽 Load More Orders';
+    }
+    const fi=$('filterInfo');
+    if(fi){
+      const term=getSearchTerm();
+      if(AW.kind==='search') fi.innerText+=' · 🔎 Server search "'+AW.q+'" (Clear = wapas active orders)';
+      else if(AW.kind==='status') fi.innerText+=AW.more?' · purane orders ke liye Load older':'';
+      else if(term) fi.innerText+=' · Enter dabayein = poori history mein dhoondein';
+      else if(AW.summary) fi.innerText+=' · active orders (purane Delivered / Cancelled filter se)';
+    }
+  }
+  const _rt=renderTable;
+  renderTable=function(rows){
+    if(rows===allOrders) rows=allOrders.concat(makeSyn());
+    const r=_rt.call(this,rows);
+    try{ post(); }catch(e){ console.error(e); }
+    return r;
+  };
+
+  // ---------- WIPE ----------
+  const _ws=wipeScreen;
+  wipeScreen=function(){
+    AW.kind='active'; AW.active=[]; AW.paged=[]; AW.more=false; AW.next=0; AW.q=''; AW.qNorm='';
+    AW.summary=null; AW.synKey=''; AW.synRows=[]; AW.warned=false; AW.stockWarned=false; AW.ver=null;
+    return _ws.apply(this,arguments);
+  };
+
+  // ---------- AUTO (default band) ----------
+  if(AUTO_POLL){
+    setInterval(()=>{
+      if(!ADMIN_KEY || document.hidden || AW.busy) return;
+      api({action:'readVersion'}).then(res=>{
+        if(!res||res.status!=='success') return;
+        if(AW.ver===null){ AW.ver=res.ver; return; }
+        if(res.ver!==AW.ver){ AW.ver=res.ver; refreshDash(true); }
+      }).catch(()=>{});
+    },POLL_SEC*1000);
+  }
+})();
+</script>
+
+
+
+
+
+
+
+<!-- =====================================================================
+     MUSFIRA DESK: SHEET ARCHIVE ADD-ON (Worker v11.1 ke saath)
+     Kahan paste karna hai: LOW READS add-on ke BAAD, </body> se pehle (naya alag <script> block).
+     Ye add-on sirf Worker se baat karta hai. Sheet ka link / key dashboard mein kahin nahi.
+     ===================================================================== -->
+<script is:inline>
+(function(){
+  if(window.__shAddon) return; window.__shAddon=true;
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const S={rows:[],status:'',q:'',more:false,next:0,busy:false,sel:{},preview:null,armed:0,count:null};
+
+  // ---------- STYLE ----------
+  const st=document.createElement('style');
+  st.textContent=`
+  #shOv{display:none;position:fixed;inset:0;z-index:99990;overflow:auto;background:#fbf4f6;color:#2b1d22;font-family:system-ui,Segoe UI,Arial,sans-serif;-webkit-overflow-scrolling:touch}
+  #shOv .sh-wrap{max-width:900px;margin:0 auto;padding:14px 12px 60px}
+  #shOv .sh-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  #shOv .sh-top b{font-size:18px;color:#800000}
+  #shOv .sh-box{background:#fff;border:1px solid #f0d9e0;border-radius:14px;padding:12px;margin-bottom:12px}
+  #shOv .sh-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  #shOv input,#shOv select{padding:9px 10px;border:1px solid #d9c3cb;border-radius:10px;font-size:14px;background:#fff;color:#2b1d22;max-width:100%}
+  #shOv input[type=number]{width:80px}
+  #shOv .sh-q{flex:1;min-width:150px}
+  #shOv button,#shLaunch{padding:9px 14px;border:0;border-radius:10px;background:#800000;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+  #shOv button.sh-alt{background:#efe1e6;color:#800000}
+  #shOv button:disabled{opacity:.45;cursor:not-allowed}
+  #shOv a.sh-link{color:#800000;font-weight:600;text-decoration:none;font-size:14px}
+  #shOv .sh-msg{margin-top:8px;font-size:14px;line-height:1.5}
+  #shOv .sh-card{background:#fff;border:1px solid #f0d9e0;border-radius:14px;padding:12px;margin-bottom:10px}
+  #shOv .sh-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  #shOv .sh-id{font-weight:700;color:#800000}
+  #shOv .sh-chip{font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;background:#e7f6ec;color:#16803c}
+  #shOv .sh-chip.c{background:#fde8e8;color:#c62828}
+  #shOv .sh-sub{font-size:13px;color:#7a6168;margin-top:4px;line-height:1.5}
+  #shOv ul{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.5}
+  #shOv .sh-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
+  #shLaunch{position:fixed;left:12px;bottom:12px;z-index:9000;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  #shLaunch.sh-in{position:static;box-shadow:none;width:100%;margin:6px 0}
+  @media (prefers-color-scheme: dark){
+    #shOv{background:#1a1316;color:#f1e6ea}
+    #shOv .sh-box,#shOv .sh-card{background:#251b20;border-color:#3b2a31}
+    #shOv input,#shOv select{background:#1a1316;color:#f1e6ea;border-color:#4a3640}
+    #shOv .sh-top b,#shOv .sh-id,#shOv a.sh-link{color:#ff9fb2}
+    #shOv button.sh-alt{background:#3b2a31;color:#ffb3c2}
+    #shOv .sh-sub{color:#b9a3ab}
+  }`;
+  document.head.appendChild(st);
+
+  // ---------- OVERLAY (Sheet Mode) ----------
+  const ov=document.createElement('div'); ov.id='shOv';
+  ov.innerHTML=`
+  <div class="sh-wrap">
+    <div class="sh-top">
+      <b>🗂️ Sheet Orders <span id="shCount" style="font-size:13px;font-weight:500;opacity:.8"></span></b>
+      <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <a id="shOpen" class="sh-link" target="_blank" rel="noopener" style="display:none">Google Sheet kholein ↗</a>
+        <button id="shClose" class="sh-alt">↩ Worker (live) par wapas</button>
+      </span>
+    </div>
+    <div class="sh-box">
+      <b>📦 Purane orders Sheet mein bhejein</b>
+      <div class="sh-row">
+        <input id="shDays" type="number" min="7" value="60"> <span>din se purane Delivered / Cancelled</span>
+        <button id="shPrev" class="sh-alt">Preview</button>
+        <button id="shGo" disabled>Archive karein</button>
+      </div>
+      <div id="shMsg" class="sh-msg"></div>
+    </div>
+    <div class="sh-box">
+      <b>📄 Sheet ke orders (sirf dekhna + Restore)</b>
+      <div class="sh-row">
+        <input id="shQ" class="sh-q" placeholder="Naam / phone / Order ID / item">
+        <select id="shSt"><option value="">Sab</option><option value="Delivered">Delivered</option><option value="Cancelled">Cancelled</option></select>
+        <button id="shFind">Dhoondein</button>
+        <button id="shRestSel" class="sh-alt">Selected ko Restore</button>
+      </div>
+    </div>
+    <div id="shList"></div>
+    <div style="text-align:center"><button id="shMore" class="sh-alt" style="display:none">🔽 Aur purane orders</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+
+  // ---------- LAUNCHER (sidebar mein, na mile to neeche float) ----------
+  const btn=document.createElement('button'); btn.id='shLaunch'; btn.type='button'; btn.textContent='🗂️ Sheet Orders / Archive';
+  const sb=document.querySelector('#sidebar, .sidebar, aside, [id*="sidebar" i]');
+  if(sb){ btn.classList.add('sh-in'); sb.appendChild(btn); } else document.body.appendChild(btn);
+
+  // ---------- HELPERS ----------
+  const toast=m=>{ if(typeof showEliteAlert==='function') showEliteAlert(m); else alert(m); };
+  function call(p){
+    return api(p).then(r=>{ if(typeof isDenied==='function' && isDenied(r)){ handleDenied(); return null; } return r; }).catch(()=>null);
+  }
+  function msg(t,bad){ const m=$('shMsg'); m.textContent=t||''; m.style.color=bad?'#c62828':''; }
+
+  // ---------- OPEN / CLOSE ----------
+  function openSheet(){
+    ov.style.display='block'; document.body.style.overflow='hidden';
+    loadInfo(); load(false);
+  }
+  function closeSheet(){ ov.style.display='none'; document.body.style.overflow=''; }
+  btn.addEventListener('click',openSheet);
+  $('shClose').addEventListener('click',closeSheet);
+
+  function loadInfo(){
+    call({action:'archiveInfo'}).then(r=>{
+      if(!r||r.status!=='success'){ if(r&&r.message) msg(r.message,true); return; }
+      S.count=r.count; $('shCount').textContent='· Sheet mein '+r.count+' orders';
+      const a=$('shOpen'); if(r.sheetUrl){ a.href=r.sheetUrl; a.style.display=''; }
+    });
+  }
+
+  // ---------- SHEET SE ORDERS ----------
+  function load(more){
+    if(S.busy) return; S.busy=true;
+    if(!more){ S.rows=[]; S.sel={}; S.next=0; $('shList').innerHTML='<div class="sh-box">Sheet se load ho raha hai… (1 se 3 second)</div>'; }
+    const p={action:'archiveList',limit:50,status:S.status,q:S.q};
+    if(more&&S.next) p.before=S.next;
+    call(p).then(r=>{
+      S.busy=false;
+      if(!r||r.status!=='success'||!Array.isArray(r.rows)){ $('shList').innerHTML=''; msg((r&&r.message)||'Sheet se orders nahi aaye. Worker v11.1 aur ARCHIVE secrets check karein.',true); return; }
+      const seen={}; S.rows.forEach(x=>{ seen[x['order id']]=1; });
+      r.rows.forEach(x=>{ if(!seen[x['order id']]) S.rows.push(x); });
+      S.more=!!r.more; S.next=r.next||0;
+      render();
+    });
+  }
+  function itemsOf(det){
+    let s=String(det||'').replace(/\s*\{ZM:[^}]*\}/g,'');
+    if(s.indexOf(' | Items: ')>-1) s=s.split(' | Items: ')[1];
+    return s.split(' | Total Qty:')[0].split(' | ').filter(Boolean);
+  }
+  function card(r){
+    const id=r['order id'], det=String(r['product details']||'');
+    const g=det.match(/Grand Total:\s*(AED\s*[\d,]+)/i);
+    const c=String(r.status||'').toLowerCase().indexOf('cancel')>-1;
+    const tr=r['track id']?('<div class="sh-sub">🚚 '+esc(r['track courier'])+' · '+esc(r['track id'])+(r['track status']?' · '+esc(r['track status']):'')+'</div>'):'';
+    return '<div class="sh-card"><div class="sh-h"><span><input type="checkbox" class="sh-ck" data-id="'+esc(id)+'"'+(S.sel[id]?' checked':'')+'> <span class="sh-id">#'+esc(id)+'</span></span><span class="sh-chip'+(c?' c':'')+'">'+esc(r.status||'')+'</span></div>'+
+      '<div class="sh-sub">'+esc(r['date & time'])+' · '+esc(r['customer: name'])+' · '+esc(r['phone: #'])+' · '+esc(r.city)+'</div>'+
+      '<div class="sh-sub">'+esc(r.address)+'</div>'+
+      '<ul>'+itemsOf(det).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+tr+
+      '<div class="sh-foot"><b>'+(g?esc(g[1]):'')+'</b><button class="sh-rest" data-id="'+esc(id)+'">↩ Restore to Worker</button></div></div>';
+  }
+  function render(){
+    $('shList').innerHTML=S.rows.length?S.rows.map(card).join(''):'<div class="sh-box">Sheet mein koi order nahi mila.</div>';
+    $('shMore').style.display=S.more?'inline-block':'none';
+  }
+  $('shList').addEventListener('click',e=>{
+    const b=e.target.closest('.sh-rest'); if(b){ restore([b.getAttribute('data-id')]); }
+  });
+  $('shList').addEventListener('change',e=>{
+    const c=e.target.closest('.sh-ck'); if(!c) return;
+    const id=c.getAttribute('data-id'); if(c.checked) S.sel[id]=1; else delete S.sel[id];
+  });
+  $('shMore').addEventListener('click',()=>load(true));
+  function find(){ S.q=$('shQ').value.trim(); S.status=$('shSt').value; if(S.q&&S.q.length<2){ toast('Search ke liye kam az kam 2 harf likhein.'); return; } load(false); }
+  $('shFind').addEventListener('click',find);
+  $('shSt').addEventListener('change',find);
+  $('shQ').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); find(); } });
+
+  // ---------- RESTORE ----------
+  function restore(ids){
+    ids=ids.filter(Boolean); if(!ids.length){ toast('Pehle orders select karein.'); return; }
+    if(ids.length>30){ toast('Ek baar mein 30 se zyada restore nahi ho sakte.'); return; }
+    msg('Restore ho raha hai…');
+    call({action:'archiveRestore',orderIds:ids}).then(r=>{
+      if(!r||r.status!=='success'){ msg((r&&r.message)||'Restore nahi hua.',true); return; }
+      const ok=r.restored||[];
+      S.rows=S.rows.filter(x=>ok.indexOf(x['order id'])<0); ok.forEach(i=>{ delete S.sel[i]; });
+      render(); loadInfo();
+      msg('✅ '+ok.length+' order wapas Worker mein aa gaye (dashboard par Pending / active list mein dikhenge).'+(r.warn?' ⚠️ '+r.warn:''));
+      if(typeof refreshDash==='function') refreshDash(true);
+    });
+  }
+  $('shRestSel').addEventListener('click',()=>restore(Object.keys(S.sel)));
+
+  // ---------- ARCHIVE (preview -> tasdeeq -> batch loop) ----------
+  function days(){ const d=parseInt($('shDays').value,10); return d>=7?d:60; }
+  $('shDays').addEventListener('input',()=>{ S.preview=null; S.armed=0; $('shGo').disabled=true; $('shGo').textContent='Archive karein'; });
+  $('shPrev').addEventListener('click',()=>{
+    msg('Ginti ho rahi hai…');
+    call({action:'archivePreview',days:days()}).then(r=>{
+      if(!r||r.status!=='success'){ msg((r&&r.message)||'Preview nahi aaya.',true); return; }
+      S.preview=r; S.armed=0;
+      msg('Delivered: '+r.delivered+' · Cancelled: '+r.cancelled+' ('+r.days+' din se purane). Pending / Dispatched kabhi archive nahi hote.');
+      const g=$('shGo'); g.disabled=!(r.total>0); g.textContent=r.total>0?('Archive karein ('+r.total+' orders)'):'Archive karein';
+    });
+  });
+  $('shGo').addEventListener('click',()=>{
+    const g=$('shGo');
+    if(!S.preview||!(S.preview.total>0)) return;
+    if(!S.armed){ S.armed=1; g.textContent='Haan, pakka Sheet mein bhejein'; setTimeout(()=>{ if(S.armed===1){ S.armed=0; g.textContent='Archive karein ('+S.preview.total+' orders)'; } },6000); return; }
+    S.armed=2; g.disabled=true; runArchive();
+  });
+  async function runArchive(){
+    let moved=0, guard=0;
+    while(guard++<250){
+      const r=await call({action:'archiveRun',days:days(),confirm:true});
+      if(!r||r.status!=='success'){ msg((r&&r.message)||'Archive ruk gaya.',true); break; }
+      moved+=r.moved||0;
+      msg('📦 '+moved+' orders Sheet mein safe ho chuke…');
+      if(!r.hasMore||!(r.moved>0)){ msg('✅ Archive mukammal: '+moved+' orders Sheet mein, D1 se hat gaye. Stock / analytics waise ke waise.'); break; }
+    }
+    S.preview=null; S.armed=0; $('shGo').textContent='Archive karein'; $('shGo').disabled=true;
+    loadInfo(); load(false);
+    if(typeof refreshDash==='function') refreshDash(false);
   }
 })();
 </script>
